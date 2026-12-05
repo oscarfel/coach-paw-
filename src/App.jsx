@@ -14545,6 +14545,7 @@ function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
 // Choisir les clients suivis de près (« Suivi ») et ceux laissés en autonomie
 function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
   const [enCours, setEnCours] = useState(null);
+  const [recherche, setRecherche] = useState("");
   const changer = async (c, valeur) => {
     if ((c.suivi || "suivi") === valeur) return;
     setEnCours(c.id);
@@ -14561,8 +14562,12 @@ function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
   const nbSuivis = clients.filter((c) => c.suivi !== "autonome").length;
   return (
     <FeuilleBas titre="Clients suivis" sousTitre={`${nbSuivis} en suivi · ${clients.length - nbSuivis} en autonomie. Les clients en autonomie n'apparaissent plus dans « À traiter » ni dans les bilans en attente.`} couleur="#8CBEFF" onClose={onClose}>
+      <div style={{ position: "relative", marginBottom: 10 }}>
+        <Search size={16} color={C.textDim} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)" }} />
+        <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher un client" style={{ ...inputStyle, paddingLeft: 38 }} />
+      </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        {clients.map((c) => {
+        {clients.filter((c) => `${c.prenom} ${c.nom}`.toLowerCase().includes(recherche.trim().toLowerCase())).map((c) => {
           const auto = c.suivi === "autonome";
           return (
             <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", opacity: enCours === c.id ? 0.6 : 1 }}>
@@ -14801,6 +14806,36 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
         return `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, "fr");
   }
 
+  // Tableau de bord : clients les plus récemment actifs d'abord (séance ou connexion)
+  const activiteDe = (c) => { const sd = dernierSeanceParClient[c.id] || "", cn = String(derniereConnexionParClient[c.id] || "").slice(0, 10); return sd > cn ? sd : cn; };
+  const parActiviteRecente = (a, b) => { const x = activiteDe(a), y = activiteDe(b); return x === y ? trierClients(a, b) : x < y ? 1 : -1; };
+  // Ligne compacte d'un client (tableau de bord)
+  const ligneClient = (c) => {
+    const derniereDate = dernierSeanceParClient[c.id];
+    const joursSince = derniereDate ? Math.floor((new Date(todayIso()) - new Date(derniereDate)) / 86400000) : null;
+    const actif = joursSince !== null && joursSince <= 2;
+    const nv = nouveautesParClient[c.id]?.n || 0;
+    return (
+      <div key={c.id} onClick={() => setSelectedClient(c)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 14, cursor: "pointer", background: "rgba(255,255,255,0.04)", border: `1px solid ${nv ? "rgba(245,184,51,0.4)" : "rgba(255,255,255,0.07)"}` }}>
+        <div style={{ position: "relative", flexShrink: 0 }}>
+          <AvatarInitiales prenom={c.prenom} nom={c.nom} photo={c.photo_url} size={36} ring={nv ? "#F5B833" : undefined} />
+          {nv > 0 && <span style={{ position: "absolute", top: -5, right: -7, minWidth: 20, height: 18, padding: "0 4px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,#FFD25A,#F59A20)", color: "#2A1600", fontSize: 10.5, fontWeight: 900, border: "2px solid #0B1029" }}>+{nv}</span>}
+        </div>
+        <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+          <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.prenom} {c.nom}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11.5, fontWeight: 600, marginTop: 1, whiteSpace: "nowrap", overflow: "hidden" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 4, color: actif ? C.green : joursSince === null ? C.textDim : C.red }}>
+              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "currentColor" }} />
+              {joursSince === null ? "Jamais actif" : joursSince === 0 ? "Actif aujourd'hui" : `Actif il y a ${joursSince} j`}
+            </span>
+            {derniereConnexionParClient[c.id] && <span style={{ color: C.textDim, overflow: "hidden", textOverflow: "ellipsis" }}>· Connecté {formatDerniereConnexion(derniereConnexionParClient[c.id])}</span>}
+          </div>
+        </div>
+        <ChevronRight size={16} color={C.textDim} />
+      </div>
+    );
+  };
+
   // Carte d'un client (liste Clients + tableau de bord)
   const carteClient = (c) => (
                   <Card key={c.id} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -14983,34 +15018,72 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
               </Card>
             )}
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "4px 2px 10px" }}>
-              <div style={{ fontSize: 17, fontWeight: 800, color: C.textOnBg }}>Clients en suivi <span style={{ color: C.textOnBgMuted, fontWeight: 700 }}>· {clientsSuivis.length}</span></div>
-              <button onClick={() => setGestionSuivi(true)} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>
-            </div>
-            {clientsSuivis.length === 0 ? (
-              <Card style={{ marginBottom: 16 }}><div style={{ color: C.textMuted, fontSize: 13.5, textAlign: "center" }}>Aucun client en suivi</div></Card>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
-                {[...clientsSuivis].sort(trierClients).map((c) => carteClient(c))}
+            <Card style={{ marginBottom: 16, padding: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>Clients en suivi <span style={{ color: C.textMuted, fontWeight: 700 }}>· {clientsSuivis.length}</span></div>
+                <button onClick={() => setGestionSuivi(true)} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>
               </div>
-            )}
+              {clientsSuivis.length === 0 ? (
+                <div style={{ color: C.textMuted, fontSize: 13.5 }}>Aucun client en suivi</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {[...clientsSuivis].sort(parActiviteRecente).slice(0, 5).map((c) => ligneClient(c))}
+                </div>
+              )}
+              <button onClick={() => setCoachTab("clients")} style={{ width: "100%", marginTop: 10, background: "rgba(127,160,255,0.08)", border: "1px solid rgba(127,160,255,0.3)", color: "#7FA0FF", borderRadius: 12, padding: "10px", fontSize: 13.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <Search size={14} /> Voir et rechercher tous mes clients ({clientsActifs.length})
+              </button>
+            </Card>
 
             {clientsAutonomes.length > 0 && (
-              <>
-                <Card onClick={() => setVoirAutonomes(!voirAutonomes)} style={{ padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-                  <IconBadge icon={User} color="#B9C4E0" size={40} iconSize={19} />
+              <Card style={{ marginBottom: 16, padding: 14 }}>
+                <div onClick={() => setVoirAutonomes(!voirAutonomes)} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
                   <div style={{ flex: 1, textAlign: "left" }}>
-                    <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>Clients en autonomie</div>
-                    <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600 }}>{clientsAutonomes.length} client{clientsAutonomes.length > 1 ? "s" : ""} · pas d'alertes</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>Clients en autonomie <span style={{ color: C.textMuted, fontWeight: 700 }}>· {clientsAutonomes.length}</span></div>
+                    <div style={{ fontSize: 12, color: C.textDim, fontWeight: 600 }}>Pas d'alertes pour eux</div>
                   </div>
                   <ChevronDown size={18} color={C.textDim} style={{ transform: voirAutonomes ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
-                </Card>
+                </div>
                 {voirAutonomes && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, animation: "carteIn .2s ease" }}>
-                    {[...clientsAutonomes].sort(trierClients).map((c) => carteClient(c))}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10, animation: "carteIn .2s ease" }}>
+                    {[...clientsAutonomes].sort(parActiviteRecente).map((c) => ligneClient(c))}
                   </div>
                 )}
-              </>
+              </Card>
+            )}
+
+            {(recentSeances.length > 0 || recentBilans.length > 0) && (
+              <Card>
+                <SectionHead icon={Flame} title="Activité récente" color="#F5C542" />
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {[
+                    ...recentSeances.map((s) => ({ type: "seance", date: s.date, data: s })),
+                    ...recentBilans.map((b) => ({ type: "bilan", date: b.date, data: b })),
+                  ]
+                    // parseDateFlexible gère aussi l'ancien format "JJ/MM/AAAA" des bilans —
+                    // une simple comparaison de chaînes triait mal ce format face aux dates ISO.
+                    .sort((a, b) => (parseDateFlexible(b.date) || 0) - (parseDateFlexible(a.date) || 0))
+                    .slice(0, 6)
+                    .map((item) => {
+                      const c = clients.find((cl) => cl.id === item.data.profil_id);
+                      const estSeance = item.type === "seance";
+                      return (
+                        <div key={`${item.type}-${item.data.id}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                          <IconBadge icon={estSeance ? Dumbbell : ClipboardList} color={estSeance ? "#7FA0FF" : "#3AD6A0"} size={36} iconSize={17} />
+                          <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                            <div style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.35 }}>
+                              <span style={{ color: C.text, fontWeight: 800 }}>{c ? c.prenom : "Un client"}</span>{estSeance ? (item.data.enregistree_auto ? ` n'a pas validé « ${item.data.nom_programme} » (enregistrée auto)` : ` a terminé « ${item.data.nom_programme} »`) : " a rempli son bilan de semaine"}
+                            </div>
+                            <div style={{ fontSize: 12, color: C.textDim, marginTop: 1 }}>{formatDateDisplay(item.data.date)}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  {recentSeances.length === 0 && recentBilans.length === 0 && (
+                    <div style={{ fontSize: 13, color: C.textDim }}>Aucune activité récente</div>
+                  )}
+                </div>
+              </Card>
             )}
           </>
         ) : (
