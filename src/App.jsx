@@ -14383,7 +14383,8 @@ const semaineDuPlanAu = (planDebut, dIso) => Math.floor(joursEntre(String(planDe
 
 function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
   const [alertes, setAlertes] = useState(null); // [{ client, raisons: [{ texte, couleur, poids }], score }]
-  const [toutVoir, setToutVoir] = useState(false);
+  const [toutVoir, setToutVoir] = useState(true);
+  const [ouvert, setOuvert] = useState(false);
   const cleIgnore = `a_traiter_ignore_${todayIso()}`;
   const [ignores, setIgnores] = useState(() => { try { return JSON.parse(localStorage.getItem(cleIgnore) || "[]"); } catch { return []; } });
 
@@ -14484,10 +14485,24 @@ function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
   const affiches = toutVoir ? visibles : visibles.slice(0, 5);
   const traites = (alertes || []).length - visibles.length;
 
+  const n = alertes ? visibles.length : null;
+  const couleur = n ? "#FF6B84" : "#3AD6A0";
   return (
-    <Card style={{ marginBottom: 16, border: visibles.length ? "1.5px solid rgba(255,93,108,0.55)" : "1.5px solid rgba(58,214,160,0.55)" }}>
+    <>
+    <Card onClick={() => setOuvert(true)} style={{ marginBottom: 16, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, border: `1.5px solid ${n ? "rgba(255,93,108,0.55)" : "rgba(58,214,160,0.5)"}` }}>
+      <IconBadge icon={n ? AlertCircle : CheckCircle2} color={couleur} size={40} iconSize={19} />
+      <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+        <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>À traiter aujourd'hui</div>
+        <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600 }}>{n === null ? "Analyse en cours…" : n ? `${n} client${n > 1 ? "s" : ""} à relancer` : "Rien à traiter ✅"}</div>
+      </div>
+      {n > 0 && <span style={{ minWidth: 30, height: 30, padding: "0 8px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: "#FFF", background: "#FF5D6C", boxShadow: "0 0 12px rgba(255,93,108,0.5)" }}>{n}</span>}
+      <ChevronRight size={18} color={C.textDim} />
+    </Card>
+    {ouvert && (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 150, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setOuvert(false)}>
+    <Card onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 440, maxHeight: "85vh", overflowY: "auto", textAlign: "left", border: visibles.length ? "1.5px solid rgba(255,93,108,0.55)" : "1.5px solid rgba(58,214,160,0.55)" }}>
       <SectionHead icon={visibles.length ? AlertCircle : CheckCircle2} title="À traiter aujourd'hui" count={alertes && visibles.length ? visibles.length : null} color={visibles.length ? "#FF6B84" : "#3AD6A0"}
-        action={onGerer && <button onClick={onGerer} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>} />
+        action={<button onClick={() => setOuvert(false)} style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, padding: 0 }}><X size={16} /></button>} />
       {nbAutonomes > 0 && <div style={{ fontSize: 12, color: C.textDim, margin: "-6px 0 10px" }}>{nbAutonomes} client{nbAutonomes > 1 ? "s" : ""} en autonomie non suivi{nbAutonomes > 1 ? "s" : ""} ici</div>}
       {alertes === null ? (
         <div style={{ fontSize: 13.5, color: C.textMuted }}>Analyse de tes clients…</div>
@@ -14496,7 +14511,7 @@ function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {affiches.map(({ client, raisons }) => (
-            <div key={client.id} style={{ ...ROW_STYLE, alignItems: "flex-start", justifyContent: "flex-start", cursor: "pointer", gap: 10, animation: "carteIn .25s ease" }} onClick={() => onOuvrir(client)}>
+            <div key={client.id} style={{ ...ROW_STYLE, alignItems: "flex-start", justifyContent: "flex-start", cursor: "pointer", gap: 10, animation: "carteIn .25s ease" }} onClick={() => { setOuvert(false); onOuvrir(client); }}>
               <AvatarInitiales prenom={client.prenom} nom={client.nom} photo={client.photo_url} size={38} ring={raisons[0].couleur} />
               <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                 <div style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{client.prenom} {client.nom}</div>
@@ -14521,6 +14536,9 @@ function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
         </div>
       )}
     </Card>
+    </div>
+    )}
+    </>
   );
 }
 
@@ -14588,6 +14606,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
   const [derniereConnexionParClient, setDerniereConnexionParClient] = useState({});
   const [tendancePoidsParClient, setTendancePoidsParClient] = useState({});
   const [gestionSuivi, setGestionSuivi] = useState(false);
+  const [voirAutonomes, setVoirAutonomes] = useState(false);
 
   useEffect(() => {
     supabase
@@ -14711,7 +14730,9 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
     }
   };
 
-  const clientsSuivis = useMemo(() => clients.filter((c) => c.suivi !== "autonome"), [clients]);
+  const clientsActifs = useMemo(() => clients.filter((c) => !c.masque), [clients]); // hors clients archivés
+  const clientsSuivis = useMemo(() => clientsActifs.filter((c) => c.suivi !== "autonome"), [clientsActifs]);
+  const clientsAutonomes = useMemo(() => clientsActifs.filter((c) => c.suivi === "autonome"), [clientsActifs]);
   const bilansEnAttente = useMemo(() => {
     const today = new Date();
     return clientsSuivis
@@ -14762,8 +14783,11 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
         const matchGroupe = selectedGroupe === "Tous" || (selectedGroupe === "Sans dossier" ? !c.groupe : c.groupe === selectedGroupe);
         return matchSearch && matchGroupe;
       })
-      .sort((a, b) => {
-        // Les clients avec du nouveau d'abord (le plus récent en premier), puis par ordre alphabétique
+      .sort((a, b) => trierClients(a, b));
+  }, [clients, searchQuery, selectedGroupe, nouveautesParClient, dernierSeanceParClient, derniereConnexionParClient]);
+
+  // Ordre des clients : avec du nouveau d'abord, puis par activité
+  function trierClients(a, b) {
         const na = nouveautesParClient[a.id], nb = nouveautesParClient[b.id];
         if (na?.n && nb?.n) return nb.dernier - na.dernier;
         if (na?.n) return -1;
@@ -14775,173 +14799,10 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
         const ca = derniereConnexionParClient[a.id] || "", cb = derniereConnexionParClient[b.id] || "";
         if (ca !== cb) return ca < cb ? 1 : -1;
         return `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, "fr");
-      });
-  }, [clients, searchQuery, selectedGroupe, nouveautesParClient, dernierSeanceParClient, derniereConnexionParClient]);
-
-  if (selectedClient) {
-    return (
-      <ClientDetailView
-        client={selectedClient}
-        onBack={() => setSelectedClient(null)}
-        onLogout={onLogout}
-        fireToast={fireToast}
-        onDeleted={() => { setSelectedClient(null); loadClients(); }}
-      />
-    );
   }
 
-  return (
-    <div style={appShellStyle}>
-      <FontImports />
-      <div style={{ width: "100%", maxWidth: 440, padding: "24px 16px 40px", textAlign: "left" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 20 }}>
-          <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={true} coachTab={coachTab} setCoachTab={setCoachTab} tachesEnAttenteCount={tachesEnAttenteCount} />
-          <div>
-            <div style={{ fontFamily: FONT_BODY, fontSize: 13.5, color: C.textOnBgMuted, fontWeight: 600 }}>Espace coach</div>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1.15, color: C.textOnBg }}>
-              {coachTab === "dashboard" ? "Tableau de bord" : coachTab === "clients" ? "Mes clients" : coachTab === "taches" ? "Mes tâches" : coachTab === "programmes" ? "Programmes muscu" : coachTab === "programmes-course" ? "Programmes course" : coachTab === "alimentation-aliments" ? "Mes aliments" : coachTab === "alimentation-recettes" ? "Recettes" : coachTab === "alimentation-courses" ? "Liste de courses" : coachTab === "alimentation-supplements" ? "Suppléments" : coachTab === "outils-drive" ? "Drive" : coachTab === "outils-automatisation" ? "Automatisation" : coachTab === "vod" ? "VOD" : "Notifications"}
-            </div>
-          </div>
-        </div>
-
-        {loading ? (
-          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
-        ) : coachTab === "taches" ? (
-          <TachesView coachId={coachProfil.id} fireToast={fireToast} />
-        ) : coachTab === "programmes" ? (
-          <ProgrammesModelesView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
-        ) : coachTab === "programmes-course" ? (
-          <ProgrammesCourseView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
-        ) : coachTab === "alimentation-aliments" ? (
-          <MesAlimentsView coachId={coachProfil.id} fireToast={fireToast} />        ) : coachTab === "alimentation-recettes" ? (
-          <RecettesCoachView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
-        ) : coachTab === "alimentation-courses" ? (
-          <CoursesCoachView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
-        ) : coachTab === "alimentation-supplements" ? (
-          <AlimentationView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="supplements" />
-        ) : coachTab === "outils-drive" ? (
-          <OutilsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="drive" />
-        ) : coachTab === "outils-automatisation" ? (
-          <OutilsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="automatisation" />
-        ) : coachTab === "vod" ? (
-          <VODView coachId={coachProfil.id} fireToast={fireToast} />
-        ) : coachTab === "notifications" ? (
-          <NotificationsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
-        ) : coachTab === "dashboard" ? (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-              <Card style={{ padding: 16, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
-                <IconBadge icon={User} color="#7FA0FF" size={38} />
-                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{clientsSuivis.length}<span style={{ fontSize: 18, color: C.textDim, fontWeight: 700 }}> / {clients.length}</span></div>
-                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Clients en suivi</div>
-                <div style={{ fontSize: 12, color: "#7FA0FF", fontWeight: 700, marginTop: 4 }}>Gérer →</div>
-              </Card>
-              <Card style={{ padding: 16, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.85)" : "1.5px solid rgba(58,214,160,0.7)", boxShadow: bilansEnAttente.length > 0 ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(240,84,110,0.3), 0 0 24px rgba(240,84,110,0.45), 0 10px 28px rgba(0,0,0,0.4)" : "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 22px rgba(58,214,160,0.4), 0 10px 28px rgba(0,0,0,0.4)" }}>
-                <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={38} />
-                <div style={{ fontSize: 44, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{bilansEnAttente.length}</div>
-                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Bilans en attente</div>
-              </Card>
-            </div>
-
-            <ATraiterCoach clients={clientsSuivis} onOuvrir={setSelectedClient} onGerer={() => setGestionSuivi(true)} nbAutonomes={clients.length - clientsSuivis.length} />
-            {gestionSuivi && (
-              <GestionSuiviClients clients={clients} fireToast={fireToast} onClose={() => setGestionSuivi(false)}
-                onChange={(id, v) => setClients((prev) => prev.map((c) => (c.id === id ? { ...c, suivi: v } : c)))} />
-            )}
-
-            {tachesApercu.length > 0 && (
-              <Card style={{ marginBottom: 16 }}>
-                <SectionHead icon={ClipboardList} title="Tes prochaines tâches" count={tachesApercu.length} action={
-                  <button onClick={() => setCoachTab("taches")} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13.5, fontWeight: 700, padding: 0 }}>Voir tout</button>
-                } />
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {tachesApercu.map((t) => (
-                    <div key={t.id} style={ROW_STYLE}>
-                      <span style={{ fontSize: 14.5, color: C.text, fontWeight: 600, textAlign: "left" }}>{t.titre}</span>
-                      {t.date_echeance && <span style={{ fontSize: 12.5, color: "#F5C542", fontWeight: 700, background: "rgba(245,197,66,0.14)", borderRadius: 999, padding: "3px 10px", flexShrink: 0 }}>{formatDateDisplay(t.date_echeance)}</span>}
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            )}
-
-            {(recentSeances.length > 0 || recentBilans.length > 0) && (
-              <Card>
-                <SectionHead icon={Flame} title="Activité récente" color="#F5C542" />
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {[
-                    ...recentSeances.map((s) => ({ type: "seance", date: s.date, data: s })),
-                    ...recentBilans.map((b) => ({ type: "bilan", date: b.date, data: b })),
-                  ]
-                    // parseDateFlexible gère aussi l'ancien format "JJ/MM/AAAA" des bilans —
-                    // une simple comparaison de chaînes triait mal ce format face aux dates ISO.
-                    .sort((a, b) => (parseDateFlexible(b.date) || 0) - (parseDateFlexible(a.date) || 0))
-                    .slice(0, 6)
-                    .map((item) => {
-                      const c = clients.find((cl) => cl.id === item.data.profil_id);
-                      const estSeance = item.type === "seance";
-                      return (
-                        <div key={`${item.type}-${item.data.id}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <IconBadge icon={estSeance ? Dumbbell : ClipboardList} color={estSeance ? "#7FA0FF" : "#3AD6A0"} size={36} iconSize={17} />
-                          <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                            <div style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.35 }}>
-                              <span style={{ color: C.text, fontWeight: 800 }}>{c ? c.prenom : "Un client"}</span>{estSeance ? (item.data.enregistree_auto ? ` n'a pas validé « ${item.data.nom_programme} » (enregistrée auto)` : ` a terminé « ${item.data.nom_programme} »`) : " a rempli son bilan de semaine"}
-                            </div>
-                            <div style={{ fontSize: 12, color: C.textDim, marginTop: 1 }}>{formatDateDisplay(item.data.date)}</div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  {recentSeances.length === 0 && recentBilans.length === 0 && (
-                    <div style={{ fontSize: 13, color: C.textDim }}>Aucune activité récente</div>
-                  )}
-                </div>
-              </Card>
-            )}
-          </>
-        ) : (
-          <>
-            <button
-              onClick={() => setShowAddForm(true)}
-              style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}
-            >
-              <Plus size={20} strokeWidth={3} /> Ajouter un client
-            </button>
-
-            {showAddForm && (
-              <AddClientForm
-                coachProfilId={coachProfil.id}
-                onClose={() => setShowAddForm(false)}
-                onCreated={loadClients}
-                fireToast={fireToast}
-                groupesDisponibles={groupesDisponibles}
-              />
-            )}
-
-            <div style={{ position: "relative", marginBottom: 10 }}>
-              <Search size={18} color="#9DB8FF" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher un client..."
-                style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 18, padding: "14px 14px 14px 42px", color: C.text, fontSize: 15 }}
-              />
-            </div>
-
-            <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 14, paddingBottom: 2 }}>
-              {["Tous", ...groupesDisponibles, "Sans dossier", "Archivés"].map((g) => (
-                <PillButton key={g} active={selectedGroupe === g} onClick={() => setSelectedGroupe(g)} onBg style={{ whiteSpace: "nowrap" }}>
-                  {g}
-                </PillButton>
-              ))}
-            </div>
-
-            {clientsFiltres.length === 0 ? (
-              <Card><div style={{ color: C.textMuted, fontSize: 13, textAlign: "center" }}>Aucun client trouvé</div></Card>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {clientsFiltres.map((c) => (
+  // Carte d'un client (liste Clients + tableau de bord)
+  const carteClient = (c) => (
                   <Card key={c.id} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <div onClick={() => setSelectedClient(c)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
@@ -15031,7 +14892,170 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
                       </button>
                     )}
                   </Card>
-                ))}
+  );
+
+  if (selectedClient) {
+    return (
+      <ClientDetailView
+        client={selectedClient}
+        onBack={() => setSelectedClient(null)}
+        onLogout={onLogout}
+        fireToast={fireToast}
+        onDeleted={() => { setSelectedClient(null); loadClients(); }}
+      />
+    );
+  }
+
+  return (
+    <div style={appShellStyle}>
+      <FontImports />
+      <div style={{ width: "100%", maxWidth: 440, padding: "24px 16px 40px", textAlign: "left" }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 20 }}>
+          <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={true} coachTab={coachTab} setCoachTab={setCoachTab} tachesEnAttenteCount={tachesEnAttenteCount} />
+          <div>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 13.5, color: C.textOnBgMuted, fontWeight: 600 }}>Espace coach</div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1.15, color: C.textOnBg }}>
+              {coachTab === "dashboard" ? "Tableau de bord" : coachTab === "clients" ? "Mes clients" : coachTab === "taches" ? "Mes tâches" : coachTab === "programmes" ? "Programmes muscu" : coachTab === "programmes-course" ? "Programmes course" : coachTab === "alimentation-aliments" ? "Mes aliments" : coachTab === "alimentation-recettes" ? "Recettes" : coachTab === "alimentation-courses" ? "Liste de courses" : coachTab === "alimentation-supplements" ? "Suppléments" : coachTab === "outils-drive" ? "Drive" : coachTab === "outils-automatisation" ? "Automatisation" : coachTab === "vod" ? "VOD" : "Notifications"}
+            </div>
+          </div>
+        </div>
+
+        {loading ? (
+          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
+        ) : coachTab === "taches" ? (
+          <TachesView coachId={coachProfil.id} fireToast={fireToast} />
+        ) : coachTab === "programmes" ? (
+          <ProgrammesModelesView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
+        ) : coachTab === "programmes-course" ? (
+          <ProgrammesCourseView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
+        ) : coachTab === "alimentation-aliments" ? (
+          <MesAlimentsView coachId={coachProfil.id} fireToast={fireToast} />        ) : coachTab === "alimentation-recettes" ? (
+          <RecettesCoachView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
+        ) : coachTab === "alimentation-courses" ? (
+          <CoursesCoachView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
+        ) : coachTab === "alimentation-supplements" ? (
+          <AlimentationView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="supplements" />
+        ) : coachTab === "outils-drive" ? (
+          <OutilsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="drive" />
+        ) : coachTab === "outils-automatisation" ? (
+          <OutilsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} section="automatisation" />
+        ) : coachTab === "vod" ? (
+          <VODView coachId={coachProfil.id} fireToast={fireToast} />
+        ) : coachTab === "notifications" ? (
+          <NotificationsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
+        ) : coachTab === "dashboard" ? (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+              <Card style={{ padding: 16, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <IconBadge icon={User} color="#7FA0FF" size={38} />
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#7FA0FF", background: "rgba(127,160,255,0.12)", border: "1px solid rgba(127,160,255,0.4)", borderRadius: 999, padding: "4px 10px" }}>Gérer</span>
+                </div>
+                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{clientsActifs.length}</div>
+                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Clients</div>
+              </Card>
+              <Card style={{ padding: 16, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.85)" : "1.5px solid rgba(58,214,160,0.7)", boxShadow: bilansEnAttente.length > 0 ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(240,84,110,0.3), 0 0 24px rgba(240,84,110,0.45), 0 10px 28px rgba(0,0,0,0.4)" : "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 22px rgba(58,214,160,0.4), 0 10px 28px rgba(0,0,0,0.4)" }}>
+                <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={38} />
+                <div style={{ fontSize: 44, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{bilansEnAttente.length}</div>
+                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Bilans en attente</div>
+              </Card>
+            </div>
+
+            <ATraiterCoach clients={clientsSuivis} onOuvrir={setSelectedClient} nbAutonomes={clientsAutonomes.length} />
+            {gestionSuivi && (
+              <GestionSuiviClients clients={clientsActifs} fireToast={fireToast} onClose={() => setGestionSuivi(false)}
+                onChange={(id, v) => setClients((prev) => prev.map((c) => (c.id === id ? { ...c, suivi: v } : c)))} />
+            )}
+
+            {tachesApercu.length > 0 && (
+              <Card style={{ marginBottom: 16 }}>
+                <SectionHead icon={ClipboardList} title="Tes prochaines tâches" count={tachesApercu.length} action={
+                  <button onClick={() => setCoachTab("taches")} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13.5, fontWeight: 700, padding: 0 }}>Voir tout</button>
+                } />
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {tachesApercu.map((t) => (
+                    <div key={t.id} style={ROW_STYLE}>
+                      <span style={{ fontSize: 14.5, color: C.text, fontWeight: 600, textAlign: "left" }}>{t.titre}</span>
+                      {t.date_echeance && <span style={{ fontSize: 12.5, color: "#F5C542", fontWeight: 700, background: "rgba(245,197,66,0.14)", borderRadius: 999, padding: "3px 10px", flexShrink: 0 }}>{formatDateDisplay(t.date_echeance)}</span>}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "4px 2px 10px" }}>
+              <div style={{ fontSize: 17, fontWeight: 800, color: C.textOnBg }}>Clients en suivi <span style={{ color: C.textOnBgMuted, fontWeight: 700 }}>· {clientsSuivis.length}</span></div>
+              <button onClick={() => setGestionSuivi(true)} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>
+            </div>
+            {clientsSuivis.length === 0 ? (
+              <Card style={{ marginBottom: 16 }}><div style={{ color: C.textMuted, fontSize: 13.5, textAlign: "center" }}>Aucun client en suivi</div></Card>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
+                {[...clientsSuivis].sort(trierClients).map((c) => carteClient(c))}
+              </div>
+            )}
+
+            {clientsAutonomes.length > 0 && (
+              <>
+                <Card onClick={() => setVoirAutonomes(!voirAutonomes)} style={{ padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+                  <IconBadge icon={User} color="#B9C4E0" size={40} iconSize={19} />
+                  <div style={{ flex: 1, textAlign: "left" }}>
+                    <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>Clients en autonomie</div>
+                    <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600 }}>{clientsAutonomes.length} client{clientsAutonomes.length > 1 ? "s" : ""} · pas d'alertes</div>
+                  </div>
+                  <ChevronDown size={18} color={C.textDim} style={{ transform: voirAutonomes ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
+                </Card>
+                {voirAutonomes && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, animation: "carteIn .2s ease" }}>
+                    {[...clientsAutonomes].sort(trierClients).map((c) => carteClient(c))}
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => setShowAddForm(true)}
+              style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}
+            >
+              <Plus size={20} strokeWidth={3} /> Ajouter un client
+            </button>
+
+            {showAddForm && (
+              <AddClientForm
+                coachProfilId={coachProfil.id}
+                onClose={() => setShowAddForm(false)}
+                onCreated={loadClients}
+                fireToast={fireToast}
+                groupesDisponibles={groupesDisponibles}
+              />
+            )}
+
+            <div style={{ position: "relative", marginBottom: 10 }}>
+              <Search size={18} color="#9DB8FF" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher un client..."
+                style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 18, padding: "14px 14px 14px 42px", color: C.text, fontSize: 15 }}
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 14, paddingBottom: 2 }}>
+              {["Tous", ...groupesDisponibles, "Sans dossier", "Archivés"].map((g) => (
+                <PillButton key={g} active={selectedGroupe === g} onClick={() => setSelectedGroupe(g)} onBg style={{ whiteSpace: "nowrap" }}>
+                  {g}
+                </PillButton>
+              ))}
+            </div>
+
+            {clientsFiltres.length === 0 ? (
+              <Card><div style={{ color: C.textMuted, fontSize: 13, textAlign: "center" }}>Aucun client trouvé</div></Card>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {clientsFiltres.map((c) => carteClient(c))}
               </div>
             )}
           </>
