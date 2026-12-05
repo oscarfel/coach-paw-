@@ -14626,24 +14626,61 @@ async function calculerSemaineCoach(clients, lundi) {
     seanceIds: (seR.data || []).map((s) => s.id),
   };
 }
-// Records : meilleure charge estimée (poids × (1 + reps/30)) de la semaine > meilleure des 8 semaines d'avant
+// Records de la semaine : comme « Quoi de neuf ? », chaque série de travail est comparée à la même
+// série de la séance précédente du même programme. Plus de charge, ou même charge avec plus de
+// répétitions = 1 record. (12 séries meilleures sur 15 = 12 records.)
 async function calculerRecordsSemaine(ids, lundi) {
   const fin = ajouterJours(lundi, 6);
-  const { data: ses } = await supabase.from("seances").select("id, profil_id, date").in("profil_id", ids).gte("date", ajouterJours(lundi, -56)).lte("date", fin).limit(5000);
+  const { data: ses } = await supabase.from("seances").select("id, profil_id, date, programme_id, nom_programme").in("profil_id", ids).gte("date", ajouterJours(lundi, -90)).lte("date", fin).limit(6000);
   if (!ses || !ses.length) return {};
-  const infos = Object.fromEntries(ses.map((s) => [s.id, s]));
   const series = await chargerSeriesDeSeances(ses.map((s) => s.id));
-  const best = {}; // client|exo -> { avant, semaine }
-  for (const r of series) {
-    const s = infos[r.seance_id]; if (!s) continue;
-    const e = (Number(r.poids) || 0) * (1 + (Number(r.reps) || 0) / 30);
-    if (!e) continue;
-    const k = `${s.profil_id}|${String(r.exercice_nom || "").toLowerCase()}`;
-    const b = (best[k] = best[k] || { avant: 0, semaine: 0 });
-    if (String(s.date).slice(0, 10) >= lundi) b.semaine = Math.max(b.semaine, e); else b.avant = Math.max(b.avant, e);
+  const parSeance = {};
+  for (const r of series) (parSeance[r.seance_id] = parSeance[r.seance_id] || []).push(r);
+  // séries d'échauffement par programme et exercice (à ne pas compter)
+  const progIds = [...new Set(ses.map((s) => s.programme_id).filter(Boolean))];
+  const echauf = {};
+  for (let i = 0; i < progIds.length; i += 100) {
+    const { data } = await supabase.from("programme_exercices").select("programme_id, nom, series_echauffement").in("programme_id", progIds.slice(i, i + 100));
+    for (const pe of data || []) echauf[`${pe.programme_id}|${pe.nom}`] = Number(pe.series_echauffement) || 0;
+  }
+  const travail = (s) => {
+    const parEx = {};
+    for (const r of parSeance[s.id] || []) (parEx[r.exercice_nom] = parEx[r.exercice_nom] || []).push(r);
+    for (const nom of Object.keys(parEx)) {
+      parEx[nom].sort((a, b) => (a.numero_serie || 0) - (b.numero_serie || 0));
+      parEx[nom] = parEx[nom].slice(echauf[`${s.programme_id}|${nom}`] || 0);
+    }
+    return parEx;
+  };
+  // une séance par client / programme / jour (celle qui a le plus de séries)
+  const groupes = {};
+  for (const s of ses) {
+    if (!(parSeance[s.id] || []).length) continue;
+    const k = `${s.profil_id}|${s.programme_id || s.nom_programme}`;
+    const g = (groupes[k] = groupes[k] || {});
+    const j = String(s.date).slice(0, 10);
+    if (!g[j] || (parSeance[s.id] || []).length > (parSeance[g[j].id] || []).length) g[j] = s;
   }
   const res = {};
-  for (const [k, b] of Object.entries(best)) if (b.avant > 0 && b.semaine > b.avant + 0.01) { const id = k.split("|")[0]; res[id] = (res[id] || 0) + 1; }
+  for (const g of Object.values(groupes)) {
+    const liste = Object.entries(g).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, s]) => s);
+    for (let i = 1; i < liste.length; i++) {
+      const s = liste[i];
+      if (String(s.date).slice(0, 10) < lundi) continue;
+      const act = travail(s), avant = travail(liste[i - 1]);
+      let n = 0;
+      for (const [nom, sets] of Object.entries(act)) {
+        const ref = avant[nom];
+        if (!ref || !ref.length) continue;
+        sets.forEach((r, k) => {
+          const a = ref[Math.min(k, ref.length - 1)];
+          const p = Number(r.poids) || 0, mp = Number(a.poids) || 0, rep = Number(r.reps) || 0, mrep = Number(a.reps) || 0;
+          if (p > mp || (p === mp && rep > mrep)) n++;
+        });
+      }
+      if (n) res[s.profil_id] = (res[s.profil_id] || 0) + n;
+    }
+  }
   return res;
 }
 
@@ -14652,9 +14689,7 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
   const [stats, setStats] = useState(null);
   const [records, setRecords] = useState(null);
   const [ouvert, setOuvert] = useState(false);
-  // Repas et records : affichés seulement si le coach les active (mémorisé sur l'appareil)
-  const [options, setOptions] = useState(() => { try { return JSON.parse(localStorage.getItem("ta_semaine_options") || "{}"); } catch { return {}; } });
-  const basculer = (k) => setOptions((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem("ta_semaine_options", JSON.stringify(n)); } catch { /* ignoré */ } return n; });
+  const options = { repas: true, records: true }; // affichés à titre indicatif, hors pourcentage
   const pret = bilanPret();
   const cle = clients.map((c) => c.id).join(",");
   useEffect(() => {
@@ -14694,11 +14729,21 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
 
   return (
     <>
-      <Card onClick={() => setOuvert(true)} style={{ padding: 12, cursor: "pointer", border: pret ? "1.5px solid rgba(245,184,51,0.8)" : undefined, boxShadow: pret ? "0 0 20px rgba(245,184,51,0.35)" : undefined }}>
-        <IconBadge icon={Calendar} color={pret ? "#F5B833" : "#3AD6A0"} size={30} iconSize={15} />
-        <div style={{ fontSize: 28, color: colPct, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{stats === null ? "…" : pct == null ? "—" : `${pct}%`}</div>
-        <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>{pret ? "Bilan prêt 📊" : "Ta semaine"}</div>
-      </Card>
+      <button type="button" onClick={() => setOuvert(true)} aria-label="Ta semaine" style={{ background: "transparent", border: "none", padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, cursor: "pointer" }}>
+        {(() => {
+          const r = 27, circ = 2 * Math.PI * r, v = pct == null ? 0 : Math.min(100, pct);
+          return (
+            <span style={{ position: "relative", width: 66, height: 66, display: "block", borderRadius: "50%", boxShadow: pret ? "0 0 18px rgba(245,184,51,0.6)" : "none", animation: pret ? "pulseGlow 1.6s ease-in-out infinite" : "none" }}>
+              <svg width="66" height="66" viewBox="0 0 66 66">
+                <circle cx="33" cy="33" r={r} fill="rgba(22,29,61,0.9)" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
+                <circle cx="33" cy="33" r={r} fill="none" stroke={pret ? "#F5B833" : colPct} strokeWidth="6" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 33 33)" style={{ transition: "stroke-dashoffset .6s ease" }} />
+              </svg>
+              <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: C.text }}>{stats === null ? "…" : pct == null ? "—" : `${pct}%`}</span>
+            </span>
+          );
+        })()}
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: pret ? "#F5B833" : C.textMuted, whiteSpace: "nowrap" }}>{pret ? "Bilan prêt" : "Ta semaine"}</span>
+      </button>
       {ouvert && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 150, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setOuvert(false)}>
           <Card onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, maxHeight: "88vh", overflowY: "auto", textAlign: "left" }}>
@@ -14721,18 +14766,18 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
                   <div style={{ fontSize: 36, fontWeight: 900, color: colPct, lineHeight: 1 }}>{pct == null ? "—" : `${pct}%`}</div>
                   <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>séances faites + bilans reçus</div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: `repeat(${2 + (options.repas ? 1 : 0) + (options.records ? 1 : 0)}, 1fr)`, gap: 6 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                   {kpi("🏋️", stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
                   {kpi("📋", `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
-                  {options.repas && kpi("🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours}`, "jours notés")}
-                  {options.records && kpi("🏆", nbRecords == null ? "…" : nbRecords, "records", nbRecords ? "#F5B833" : C.text)}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12, color: C.textDim, fontWeight: 700 }}>Afficher aussi :</span>
-                  {[["repas", "🍽️ Repas"], ["records", "🏆 Records"]].map(([k, l]) => (
-                    <button key={k} type="button" onClick={() => basculer(k)} style={{ fontSize: 12, fontWeight: 800, borderRadius: 999, padding: "4px 10px", color: options[k] ? "#06171F" : C.textMuted, background: options[k] ? "#8CBEFF" : "rgba(255,255,255,0.05)", border: `1px solid ${options[k] ? "#8CBEFF" : "rgba(255,255,255,0.15)"}` }}>{l}</button>
+                <div style={{ display: "flex", gap: 6, marginTop: -6 }}>
+                  {[["🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours} j de repas`, C.textMuted], ["🏆", nbRecords == null ? "records…" : `${nbRecords} record${nbRecords > 1 ? "s" : ""}`, nbRecords ? "#F5B833" : C.textMuted]].map(([e, t, col]) => (
+                    <div key={e} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "6px 4px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", fontSize: 11.5, fontWeight: 700, color: col }}>
+                      <span>{e}</span><span>{t}</span>
+                    </div>
                   ))}
                 </div>
+                <div style={{ fontSize: 10.5, color: C.textDim, textAlign: "center", marginTop: -8 }}>Repas et records à titre indicatif, hors pourcentage</div>
 
                 {reussites.length > 0 && (
                   <div style={{ borderRadius: 14, padding: 12, background: "rgba(58,214,160,0.07)", border: "1px solid rgba(58,214,160,0.35)" }}>
@@ -14776,7 +14821,7 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
                     })}
                   </div>
                 </div>
-                <div style={{ fontSize: 11.5, color: C.textDim }}>% = (séances faites + bilans reçus) ÷ (séances prévues + 1 bilan par client). Séances prévues = séances à jour fixe des jours déjà passés.{options.records ? " Record = meilleure charge estimée (poids × reps) des 8 dernières semaines battue." : ""}</div>
+                <div style={{ fontSize: 11.5, color: C.textDim }}>% = (séances faites + bilans reçus) ÷ (séances prévues + 1 bilan par client). Séances prévues = séances à jour fixe des jours déjà passés. Record = une série de travail meilleure que la même série de la séance précédente (plus de charge, ou plus de reps à charge égale).</div>
               </div>
             )}
           </Card>
@@ -15231,7 +15276,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
           <NotificationsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
         ) : coachTab === "dashboard" ? (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 10, marginBottom: 14, alignItems: "stretch" }}>
               <Card style={{ padding: 12, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
                 <IconBadge icon={User} color="#7FA0FF" size={30} iconSize={15} />
                 <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{clientsActifs.length}</div>
