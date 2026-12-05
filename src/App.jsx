@@ -14563,6 +14563,213 @@ function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
   );
 }
 
+/* ---------- Coach : « Ta semaine » (récap lundi → dimanche des clients en suivi) ---------- */
+const ajouterJours = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Lundi de la semaine affichée par défaut : le lundi matin, on montre encore la semaine qui vient de finir
+function lundiParDefaut() {
+  const now = new Date();
+  const lundi = lundiIso(now);
+  return now.getDay() === 1 && now.getHours() < 12 ? ajouterJours(lundi, -7) : lundi;
+}
+const bilanPret = () => { const n = new Date(); return (n.getDay() === 0 && n.getHours() >= 18) || (n.getDay() === 1 && n.getHours() < 12); };
+
+async function calculerSemaineCoach(clients, lundi) {
+  const ids = clients.map((c) => c.id);
+  if (!ids.length) return null;
+  const fin = ajouterJours(lundi, 6);
+  const auj = todayIso();
+  const jusqua = fin < auj ? fin : auj;
+  const dates = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
+  const ecoules = dates.filter((d) => d <= jusqua);
+  const [progR, seR, biR, reR, poR] = await Promise.all([
+    supabase.from("programmes").select("*").in("profil_id", ids).limit(2000),
+    supabase.from("seances").select("id, profil_id, date, programme_id, nom_programme, distance_km").in("profil_id", ids).gte("date", lundi).lte("date", fin).limit(3000),
+    supabase.from("bilans_semaine").select("profil_id, date").in("profil_id", ids).limit(3000),
+    supabase.from("repas").select("profil_id, date, kcal").in("profil_id", ids).gte("date", lundi).lte("date", fin).limit(8000),
+    supabase.from("poids_historique").select("profil_id, poids, date").in("profil_id", ids).gte("date", ajouterJours(lundi, -7)).lte("date", fin).limit(3000),
+  ]);
+  const par = (rows) => { const m = {}; for (const r of rows || []) (m[r.profil_id] = m[r.profil_id] || []).push(r); return m; };
+  const progs = par(progR.data), seances = par(seR.data), bilans = par(biR.data), repas = par(reR.data), poids = par(poR.data);
+  const lignes = clients.map((c) => {
+    // séances prévues (jours fixes) sur les jours déjà passés de la semaine
+    let prevues = 0;
+    for (const d of ecoules) {
+      const jour = JOURS_SEMAINE[(new Date(`${d}T12:00:00`).getDay() + 6) % 7];
+      prevues += (progs[c.id] || []).filter((p) => p.jour_fixe === jour && (!p.plan_semaine || !p.plan_debut || semaineDuPlanAu(p.plan_debut, d) === Number(p.plan_semaine))).length;
+    }
+    const uniques = new Map();
+    for (const s of seances[c.id] || []) uniques.set(`${String(s.date).slice(0, 10)}|${s.programme_id || s.nom_programme}`, s);
+    const faites = uniques.size;
+    const km = [...uniques.values()].reduce((t, s) => t + (Number(s.distance_km) || 0), 0);
+    const bilan = (bilans[c.id] || []).some((b) => { const d = parseDateFlexible(b.date); if (!d) return false; const iso = isoJour(d); return iso >= lundi && iso <= ajouterJours(fin, 1); });
+    const repasJours = {};
+    for (const r of repas[c.id] || []) { const d = String(r.date).slice(0, 10); repasJours[d] = (repasJours[d] || 0) + (Number(r.kcal) || 0); }
+    const joursNotes = Object.keys(repasJours);
+    const kcalMoy = joursNotes.length ? joursNotes.reduce((t, d) => t + repasJours[d], 0) / joursNotes.length : null;
+    const kcalObj = joursNotes.length ? joursNotes.reduce((t, d) => t + (objectifsNutritionClientPourDate(c, d)?.kcal || 0), 0) / joursNotes.length : null;
+    const pts = (poids[c.id] || []).map((p) => ({ d: String(p.date).slice(0, 10), v: Number(p.poids) })).filter((p) => p.v >= 25 && p.v <= 300);
+    const moy = (a) => (a.length ? a.reduce((t, p) => t + p.v, 0) / a.length : null);
+    const pSem = moy(pts.filter((p) => p.d >= lundi)), pAvant = moy(pts.filter((p) => p.d < lundi));
+    const deltaPoids = pSem != null && pAvant != null ? pSem - pAvant : null;
+    const obj = Number(c.poids_objectif) || null;
+    const versObjectif = deltaPoids == null || !obj || pAvant == null ? null : Math.abs(deltaPoids) < 0.1 ? null : Math.sign(deltaPoids) === Math.sign(obj - pAvant);
+    return { client: c, prevues, faites, ratio: prevues ? Math.min(1, faites / prevues) : null, km, bilan, joursNotes: joursNotes.length, kcalMoy, kcalObj, pSem, deltaPoids, versObjectif, records: null };
+  });
+  const avecPrevues = lignes.filter((l) => l.prevues > 0);
+  const prevuesTot = avecPrevues.reduce((t, l) => t + l.prevues, 0);
+  const faitesTot = avecPrevues.reduce((t, l) => t + Math.min(l.faites, l.prevues), 0);
+  return {
+    lundi, fin, nbJours: ecoules.length, lignes,
+    seances: { faites: faitesTot, prevues: prevuesTot, total: lignes.reduce((t, l) => t + l.faites, 0) },
+    bilans: { recus: lignes.filter((l) => l.bilan).length, total: lignes.length },
+    nutrition: lignes.length ? lignes.reduce((t, l) => t + l.joursNotes, 0) / lignes.length : 0,
+    seanceIds: (seR.data || []).map((s) => s.id),
+  };
+}
+// Records : meilleure charge estimée (poids × (1 + reps/30)) de la semaine > meilleure des 8 semaines d'avant
+async function calculerRecordsSemaine(ids, lundi) {
+  const fin = ajouterJours(lundi, 6);
+  const { data: ses } = await supabase.from("seances").select("id, profil_id, date").in("profil_id", ids).gte("date", ajouterJours(lundi, -56)).lte("date", fin).limit(5000);
+  if (!ses || !ses.length) return {};
+  const infos = Object.fromEntries(ses.map((s) => [s.id, s]));
+  const series = await chargerSeriesDeSeances(ses.map((s) => s.id));
+  const best = {}; // client|exo -> { avant, semaine }
+  for (const r of series) {
+    const s = infos[r.seance_id]; if (!s) continue;
+    const e = (Number(r.poids) || 0) * (1 + (Number(r.reps) || 0) / 30);
+    if (!e) continue;
+    const k = `${s.profil_id}|${String(r.exercice_nom || "").toLowerCase()}`;
+    const b = (best[k] = best[k] || { avant: 0, semaine: 0 });
+    if (String(s.date).slice(0, 10) >= lundi) b.semaine = Math.max(b.semaine, e); else b.avant = Math.max(b.avant, e);
+  }
+  const res = {};
+  for (const [k, b] of Object.entries(best)) if (b.avant > 0 && b.semaine > b.avant + 0.01) { const id = k.split("|")[0]; res[id] = (res[id] || 0) + 1; }
+  return res;
+}
+
+function TaSemaineCoach({ clients, onOuvrirClient }) {
+  const [lundi, setLundi] = useState(lundiParDefaut());
+  const [stats, setStats] = useState(null);
+  const [records, setRecords] = useState(null);
+  const [ouvert, setOuvert] = useState(false);
+  const pret = bilanPret();
+  const cle = clients.map((c) => c.id).join(",");
+  useEffect(() => {
+    let actif = true;
+    setStats(null); setRecords(null);
+    calculerSemaineCoach(clients, lundi).then((r) => { if (actif) setStats(r); }).catch((e) => { console.error("Ta semaine :", e); if (actif) setStats(false); });
+    return () => { actif = false; };
+  }, [cle, lundi]);
+  useEffect(() => {
+    if (!ouvert || records !== null || !clients.length) return;
+    calculerRecordsSemaine(clients.map((c) => c.id), lundi).then(setRecords).catch(() => setRecords({}));
+  }, [ouvert, records, lundi, cle]);
+
+  const pct = stats && stats.seances.prevues ? Math.round((stats.seances.faites / stats.seances.prevues) * 100) : null;
+  const colPct = pct == null ? C.textMuted : pct >= 80 ? C.green : pct >= 50 ? C.amber : C.red;
+  const fmtJ = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const estCourante = lundi === lundiIso();
+  const lignes = stats ? stats.lignes.map((l) => ({ ...l, records: records ? records[l.client.id] || 0 : null })) : [];
+  const nbRecords = records ? Object.values(records).reduce((t, n) => t + n, 0) : null;
+  const reussites = lignes.filter((l) => (l.prevues > 0 && l.ratio === 1) || l.records > 0 || l.versObjectif === true);
+  const aSurveiller = lignes.filter((l) => (l.prevues > 0 && l.ratio < 0.5) || l.versObjectif === false || (!l.bilan && stats && stats.nbJours === 7));
+  const triees = [...lignes].sort((a, b) => (a.ratio ?? 2) - (b.ratio ?? 2));
+
+  const kpi = (emoji, valeur, libelle, col) => (
+    <div style={{ borderRadius: 14, padding: "10px 6px", textAlign: "center", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+      <div style={{ fontSize: 15 }}>{emoji}</div>
+      <div style={{ fontSize: 17, fontWeight: 900, color: col || C.text, marginTop: 2 }}>{valeur}</div>
+      <div style={{ fontSize: 10.5, color: C.textDim, fontWeight: 700 }}>{libelle}</div>
+    </div>
+  );
+  const pastilleClient = (l, texte, col) => (
+    <button key={l.client.id + texte} type="button" onClick={() => { setOuvert(false); onOuvrirClient(l.client); }} style={{ fontSize: 12, fontWeight: 800, color: col, background: `${col}1A`, border: `1px solid ${col}55`, borderRadius: 999, padding: "4px 10px" }}>{l.client.prenom} · {texte}</button>
+  );
+
+  return (
+    <>
+      <Card onClick={() => setOuvert(true)} style={{ padding: 12, cursor: "pointer", border: pret ? "1.5px solid rgba(245,184,51,0.8)" : undefined, boxShadow: pret ? "0 0 20px rgba(245,184,51,0.35)" : undefined }}>
+        <IconBadge icon={Calendar} color={pret ? "#F5B833" : "#3AD6A0"} size={30} iconSize={15} />
+        <div style={{ fontSize: 28, color: colPct, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{stats === null ? "…" : pct == null ? "—" : `${pct}%`}</div>
+        <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>{pret ? "Bilan prêt 📊" : "Ta semaine"}</div>
+      </Card>
+      {ouvert && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 150, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }} onClick={() => setOuvert(false)}>
+          <Card onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, maxHeight: "88vh", overflowY: "auto", textAlign: "left" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <button type="button" onClick={() => setLundi(ajouterJours(lundi, -7))} style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><ChevronRight size={16} style={{ transform: "rotate(180deg)" }} /></button>
+              <div style={{ flex: 1, textAlign: "center" }}>
+                <div style={{ fontSize: 16.5, fontWeight: 900, color: C.text }}>{estCourante ? "Ta semaine" : "Bilan de la semaine"}</div>
+                <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700 }}>du {fmtJ(lundi)} au {fmtJ(ajouterJours(lundi, 6))}{estCourante && stats ? ` · ${stats.nbJours}/7 jours` : ""}</div>
+              </div>
+              <button type="button" disabled={estCourante} onClick={() => setLundi(ajouterJours(lundi, 7))} style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, display: "flex", alignItems: "center", justifyContent: "center", padding: 0, opacity: estCourante ? 0.3 : 1 }}><ChevronRight size={16} /></button>
+              <button type="button" onClick={() => setOuvert(false)} style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><X size={16} /></button>
+            </div>
+            {stats === null ? (
+              <div style={{ color: C.textMuted, textAlign: "center", padding: 24 }}>Calcul de la semaine…</div>
+            ) : !stats ? (
+              <div style={{ color: C.textMuted, textAlign: "center", padding: 24 }}>Aucun client en suivi</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+                  {kpi("🏋️", stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pct != null ? `séances · ${pct}%` : "séances", colPct)}
+                  {kpi("📋", `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
+                  {kpi("🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours}`, "jours notés")}
+                  {kpi("🏆", nbRecords == null ? "…" : nbRecords, "records", nbRecords ? "#F5B833" : C.text)}
+                </div>
+
+                {reussites.length > 0 && (
+                  <div style={{ borderRadius: 14, padding: 12, background: "rgba(58,214,160,0.07)", border: "1px solid rgba(58,214,160,0.35)" }}>
+                    <div style={{ fontSize: 13, fontWeight: 900, color: C.green, marginBottom: 8 }}>⭐ Les réussites</div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {reussites.map((l) => pastilleClient(l, l.records > 0 ? `${l.records} record${l.records > 1 ? "s" : ""}` : l.ratio === 1 && l.prevues ? "100 % des séances" : "vers l'objectif", C.green))}
+                    </div>
+                  </div>
+                )}
+                {aSurveiller.length > 0 && (
+                  <div style={{ borderRadius: 14, padding: 12, background: "rgba(255,93,108,0.07)", border: "1px solid rgba(255,93,108,0.35)" }}>
+                    <div style={{ fontSize: 13, fontWeight: 900, color: C.red, marginBottom: 8 }}>⚠️ À surveiller la semaine prochaine</div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {aSurveiller.map((l) => pastilleClient(l, l.prevues > 0 && l.ratio < 0.5 ? `${l.faites}/${l.prevues} séances` : l.versObjectif === false ? "poids à l'opposé" : "pas de bilan", C.red))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 900, color: C.text, marginBottom: 8 }}>Par client</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {triees.map((l) => {
+                      const col = l.ratio == null ? C.textDim : l.ratio >= 0.8 ? C.green : l.ratio >= 0.5 ? C.amber : C.red;
+                      return (
+                        <div key={l.client.id} onClick={() => { setOuvert(false); onOuvrirClient(l.client); }} style={{ padding: "9px 10px", borderRadius: 12, cursor: "pointer", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.client.prenom} {l.client.nom}</span>
+                            <span style={{ fontSize: 12.5, fontWeight: 900, color: col }}>{l.prevues ? `${l.faites}/${l.prevues}` : `${l.faites} séance${l.faites > 1 ? "s" : ""}`}</span>
+                          </div>
+                          {l.prevues > 0 && <div style={{ height: 5, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 6, overflow: "hidden" }}><div style={{ width: `${Math.round(l.ratio * 100)}%`, height: "100%", background: col, borderRadius: 5 }} /></div>}
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: C.textDim }}>
+                            {l.deltaPoids != null && <span style={{ color: l.versObjectif === true ? C.green : l.versObjectif === false ? C.red : C.textMuted }}>{l.deltaPoids > 0 ? "▲" : l.deltaPoids < 0 ? "▼" : "="} {Math.abs(l.deltaPoids).toFixed(1).replace(".", ",")} kg</span>}
+                            {l.kcalMoy != null && <span>{Math.round(l.kcalMoy)} / {Math.round(l.kcalObj || 0)} kcal</span>}
+                            <span>{l.joursNotes}/{stats.nbJours} j notés</span>
+                            {l.km > 0 && <span>🏃 {String(Math.round(l.km * 10) / 10).replace(".", ",")} km</span>}
+                            {l.records > 0 && <span style={{ color: "#F5B833" }}>🏆 {l.records}</span>}
+                            <span style={{ color: l.bilan ? C.green : C.textDim }}>{l.bilan ? "✓ bilan" : "pas de bilan"}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div style={{ fontSize: 11.5, color: C.textDim }}>Séances prévues = séances à jour fixe des jours déjà passés. Record = meilleure charge estimée (poids × reps) des 8 dernières semaines battue.</div>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+    </>
+  );
+}
+
 // Choisir les clients suivis de près (« Suivi ») et ceux laissés en autonomie
 function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
   const [enCours, setEnCours] = useState(null);
@@ -15008,20 +15215,18 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
           <NotificationsView coachId={coachProfil.id} clients={clients} fireToast={fireToast} />
         ) : coachTab === "dashboard" ? (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-              <Card style={{ padding: 16, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <IconBadge icon={User} color="#7FA0FF" size={38} />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: "#7FA0FF", background: "rgba(127,160,255,0.12)", border: "1px solid rgba(127,160,255,0.4)", borderRadius: 999, padding: "4px 10px" }}>Gérer</span>
-                </div>
-                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{clientsActifs.length}</div>
-                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Clients</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
+              <Card style={{ padding: 12, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
+                <IconBadge icon={User} color="#7FA0FF" size={30} iconSize={15} />
+                <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{clientsActifs.length}</div>
+                <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Clients <span style={{ color: "#7FA0FF" }}>· Gérer</span></div>
               </Card>
-              <Card style={{ padding: 16, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.85)" : "1.5px solid rgba(58,214,160,0.7)", boxShadow: bilansEnAttente.length > 0 ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(240,84,110,0.3), 0 0 24px rgba(240,84,110,0.45), 0 10px 28px rgba(0,0,0,0.4)" : "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 22px rgba(58,214,160,0.4), 0 10px 28px rgba(0,0,0,0.4)" }}>
-                <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={38} />
-                <div style={{ fontSize: 44, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{bilansEnAttente.length}</div>
-                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Bilans en attente</div>
+              <Card style={{ padding: 12, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.75)" : "1.5px solid rgba(58,214,160,0.6)" }}>
+                <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={30} iconSize={15} />
+                <div style={{ fontSize: 28, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{bilansEnAttente.length}</div>
+                <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Bilans en attente</div>
               </Card>
+              <TaSemaineCoach clients={clientsSuivis} onOuvrirClient={setSelectedClient} />
             </div>
 
             <ATraiterCoach clients={clientsSuivis} onOuvrir={setSelectedClient} nbAutonomes={clientsAutonomes.length} />
