@@ -14381,7 +14381,7 @@ const isoJour = (d) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return 
 const joursEntre = (a, b) => Math.round((new Date(`${isoJour(b)}T12:00:00`) - new Date(`${isoJour(a)}T12:00:00`)) / 86400000);
 const semaineDuPlanAu = (planDebut, dIso) => Math.floor(joursEntre(String(planDebut).slice(0, 10), dIso) / 7) + 1;
 
-function ATraiterCoach({ clients, onOuvrir }) {
+function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes = 0 }) {
   const [alertes, setAlertes] = useState(null); // [{ client, raisons: [{ texte, couleur, poids }], score }]
   const [toutVoir, setToutVoir] = useState(false);
   const cleIgnore = `a_traiter_ignore_${todayIso()}`;
@@ -14486,7 +14486,9 @@ function ATraiterCoach({ clients, onOuvrir }) {
 
   return (
     <Card style={{ marginBottom: 16, border: visibles.length ? "1.5px solid rgba(255,93,108,0.55)" : "1.5px solid rgba(58,214,160,0.55)" }}>
-      <SectionHead icon={visibles.length ? AlertCircle : CheckCircle2} title="À traiter aujourd'hui" count={alertes && visibles.length ? visibles.length : null} color={visibles.length ? "#FF6B84" : "#3AD6A0"} />
+      <SectionHead icon={visibles.length ? AlertCircle : CheckCircle2} title="À traiter aujourd'hui" count={alertes && visibles.length ? visibles.length : null} color={visibles.length ? "#FF6B84" : "#3AD6A0"}
+        action={onGerer && <button onClick={onGerer} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>} />
+      {nbAutonomes > 0 && <div style={{ fontSize: 12, color: C.textDim, margin: "-6px 0 10px" }}>{nbAutonomes} client{nbAutonomes > 1 ? "s" : ""} en autonomie non suivi{nbAutonomes > 1 ? "s" : ""} ici</div>}
       {alertes === null ? (
         <div style={{ fontSize: 13.5, color: C.textMuted }}>Analyse de tes clients…</div>
       ) : visibles.length === 0 ? (
@@ -14522,6 +14524,49 @@ function ATraiterCoach({ clients, onOuvrir }) {
   );
 }
 
+// Choisir les clients suivis de près (« Suivi ») et ceux laissés en autonomie
+function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
+  const [enCours, setEnCours] = useState(null);
+  const changer = async (c, valeur) => {
+    if ((c.suivi || "suivi") === valeur) return;
+    setEnCours(c.id);
+    const { data, error } = await supabase.from("profils").update({ suivi: valeur }).eq("id", c.id).select("id");
+    setEnCours(null);
+    if (error || !data || !data.length) {
+      console.error(error);
+      fireToast(/suivi|column|schema cache/i.test(error?.message || "") ? "Lance d'abord le script SQL « suivi clients » dans Supabase" : "Impossible de modifier ce client");
+      return;
+    }
+    onChange(c.id, valeur);
+    if (navigator.vibrate) navigator.vibrate(6);
+  };
+  const nbSuivis = clients.filter((c) => c.suivi !== "autonome").length;
+  return (
+    <FeuilleBas titre="Clients suivis" sousTitre={`${nbSuivis} en suivi · ${clients.length - nbSuivis} en autonomie. Les clients en autonomie n'apparaissent plus dans « À traiter » ni dans les bilans en attente.`} couleur="#8CBEFF" onClose={onClose}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+        {clients.map((c) => {
+          const auto = c.suivi === "autonome";
+          return (
+            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", opacity: enCours === c.id ? 0.6 : 1 }}>
+              <AvatarInitiales prenom={c.prenom} nom={c.nom} photo={c.photo_url} size={34} ring={auto ? "#7C88AD" : "#3AD6A0"} />
+              <div style={{ flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 800, color: auto ? C.textMuted : C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.prenom} {c.nom}</div>
+              <div style={{ display: "flex", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 11, padding: 3, gap: 3, flexShrink: 0 }}>
+                {[["suivi", "Suivi", "#3AD6A0"], ["autonome", "Autonome", "#B9C4E0"]].map(([v, l, col]) => {
+                  const actif = (c.suivi || "suivi") === v;
+                  return (
+                    <button key={v} type="button" onClick={() => changer(c, v)} disabled={enCours === c.id}
+                      style={{ padding: "6px 10px", borderRadius: 8, border: "none", fontSize: 12.5, fontWeight: 800, color: actif ? "#06171F" : C.textMuted, background: actif ? col : "transparent", transition: "background .15s" }}>{l}</button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </FeuilleBas>
+  );
+}
+
 function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMode }) {
   const [coachTab, setCoachTab] = useState("dashboard");
   const [clients, setClients] = useState([]);
@@ -14542,6 +14587,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
   const [premiereSeanceParClient, setPremiereSeanceParClient] = useState({});
   const [derniereConnexionParClient, setDerniereConnexionParClient] = useState({});
   const [tendancePoidsParClient, setTendancePoidsParClient] = useState({});
+  const [gestionSuivi, setGestionSuivi] = useState(false);
 
   useEffect(() => {
     supabase
@@ -14665,9 +14711,10 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
     }
   };
 
+  const clientsSuivis = useMemo(() => clients.filter((c) => c.suivi !== "autonome"), [clients]);
   const bilansEnAttente = useMemo(() => {
     const today = new Date();
-    return clients
+    return clientsSuivis
       .map((c) => {
         const derniere = dernierBilanParClient[c.id];
         const joursSince = derniere ? Math.floor((today - derniere) / 86400000) : null;
@@ -14675,7 +14722,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
       })
       .filter((x) => x.joursSince === null || x.joursSince > 7)
       .sort((a, b) => (b.joursSince ?? 9999) - (a.joursSince ?? 9999));
-  }, [clients, dernierBilanParClient]);
+  }, [clientsSuivis, dernierBilanParClient]);
 
   const clientsInactifs = useMemo(() => {
     const today = todayIso();
@@ -14783,10 +14830,11 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
         ) : coachTab === "dashboard" ? (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-              <Card style={{ padding: 16 }}>
+              <Card style={{ padding: 16, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
                 <IconBadge icon={User} color="#7FA0FF" size={38} />
-                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{clients.length}</div>
-                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Clients actifs</div>
+                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 14 }}>{clientsSuivis.length}<span style={{ fontSize: 18, color: C.textDim, fontWeight: 700 }}> / {clients.length}</span></div>
+                <div style={{ fontSize: 13.5, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>Clients en suivi</div>
+                <div style={{ fontSize: 12, color: "#7FA0FF", fontWeight: 700, marginTop: 4 }}>Gérer →</div>
               </Card>
               <Card style={{ padding: 16, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.85)" : "1.5px solid rgba(58,214,160,0.7)", boxShadow: bilansEnAttente.length > 0 ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(240,84,110,0.3), 0 0 24px rgba(240,84,110,0.45), 0 10px 28px rgba(0,0,0,0.4)" : "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 22px rgba(58,214,160,0.4), 0 10px 28px rgba(0,0,0,0.4)" }}>
                 <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={38} />
@@ -14795,7 +14843,11 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
               </Card>
             </div>
 
-            <ATraiterCoach clients={clients} onOuvrir={setSelectedClient} />
+            <ATraiterCoach clients={clientsSuivis} onOuvrir={setSelectedClient} onGerer={() => setGestionSuivi(true)} nbAutonomes={clients.length - clientsSuivis.length} />
+            {gestionSuivi && (
+              <GestionSuiviClients clients={clients} fireToast={fireToast} onClose={() => setGestionSuivi(false)}
+                onChange={(id, v) => setClients((prev) => prev.map((c) => (c.id === id ? { ...c, suivi: v } : c)))} />
+            )}
 
             {tachesApercu.length > 0 && (
               <Card style={{ marginBottom: 16 }}>
