@@ -12635,12 +12635,31 @@ function JourDetailModal({ date, checkin, poids, seance, seriesDeLaSeance, repas
 // « Nouveautés » d'un client : ce qu'il a fait depuis la dernière fois que le coach a
 // coché « Lu » sur sa fiche (mémorisé sur cet appareil). La fenêtre ne s'ouvre que s'il y
 // a du nouveau.
+// Le « Lu » est aussi enregistré dans la base (profils.coach_vu_le) pour être partagé entre
+// le téléphone et l'ordinateur du coach ; l'appareil garde une copie locale en secours.
 const cleLuCoach = (clientId) => `coach_lu_${clientId}`;
+const vusCoach = {}; // clientId -> date ISO lue en base
 function lireDernierLu(clientId) {
-  try { return localStorage.getItem(cleLuCoach(clientId)); } catch { return null; }
+  let local = null;
+  try { local = localStorage.getItem(cleLuCoach(clientId)); } catch { /* ignoré */ }
+  const base = vusCoach[clientId] || null;
+  if (!local) return base;
+  if (!base) return local;
+  return new Date(base) > new Date(local) ? base : local;
+}
+async function synchroniserVus(ids) {
+  if (!ids || !ids.length) return;
+  const { data, error } = await supabase.from("profils").select("id, coach_vu_le").in("id", ids);
+  if (error) return; // colonne pas encore créée : on reste sur la copie locale
+  for (const p of data || []) if (p.coach_vu_le) vusCoach[p.id] = new Date(p.coach_vu_le).toISOString();
 }
 function marquerLu(clientId) {
-  try { localStorage.setItem(cleLuCoach(clientId), new Date().toISOString()); } catch { /* ignoré */ }
+  const maintenant = new Date().toISOString();
+  try { localStorage.setItem(cleLuCoach(clientId), maintenant); } catch { /* ignoré */ }
+  vusCoach[clientId] = maintenant;
+  supabase.from("profils").update({ coach_vu_le: maintenant }).eq("id", clientId).then(({ error }) => {
+    if (error) console.error("Lu non synchronisé (lance le script SQL « lu partagé ») :", error.message);
+  });
 }
 // Un élément est « nouveau » s'il a été créé après le dernier « Lu ». Sans heure de création
 // connue, seule sa date compte (nouveau s'il est daté d'un jour postérieur).
@@ -12729,6 +12748,7 @@ async function analyserProgressionSeance(clientId, seance, seriesSeance, echauff
 }
 
 async function chargerNouveautesClient(clientId, client = null) {
+  await synchroniserVus([clientId]);
   const depuis = lireDernierLu(clientId) || new Date(Date.now() - 7 * 86400000).toISOString(); // 1re ouverture : 7 derniers jours
   const jourDepuis = depuis.slice(0, 10);
   const [seancesR, poidsR, repasR, photosR, mensR, bilansR, checkR] = await Promise.all([
@@ -12809,6 +12829,7 @@ async function chargerNouveautesClient(clientId, client = null) {
 // (nouveau = après le dernier « Lu »), en requêtes groupées pour tous les clients à la fois.
 async function compterNouveautesClients(ids) {
   if (!ids || ids.length === 0) return {};
+  await synchroniserVus(ids);
   const depuisPar = {};
   let plusAncien = null;
   for (const id of ids) {
@@ -14776,7 +14797,14 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
     compterNouveautesClients(clients.map((c) => c.id))
       .then((r) => { if (actif) setNouveautesParClient(r); })
       .catch((e) => console.error("Compteur nouveautés :", e));
-    return () => { actif = false; };
+    // Revenir sur l'appli (ex : après avoir coché « Lu » sur un autre appareil) recalcule les +N
+    const auRetour = () => {
+      if (document.visibilityState !== "visible") return;
+      compterNouveautesClients(clients.map((c) => c.id)).then((r) => { if (actif) setNouveautesParClient(r); }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", auRetour);
+    window.addEventListener("focus", auRetour);
+    return () => { actif = false; document.removeEventListener("visibilitychange", auRetour); window.removeEventListener("focus", auRetour); };
   }, [clients, selectedClient]);
 
   const clientsFiltres = useMemo(() => {
