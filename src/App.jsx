@@ -14652,6 +14652,9 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
   const [stats, setStats] = useState(null);
   const [records, setRecords] = useState(null);
   const [ouvert, setOuvert] = useState(false);
+  // Repas et records : affichés seulement si le coach les active (mémorisé sur l'appareil)
+  const [options, setOptions] = useState(() => { try { return JSON.parse(localStorage.getItem("ta_semaine_options") || "{}"); } catch { return {}; } });
+  const basculer = (k) => setOptions((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem("ta_semaine_options", JSON.stringify(n)); } catch { /* ignoré */ } return n; });
   const pret = bilanPret();
   const cle = clients.map((c) => c.id).join(",");
   useEffect(() => {
@@ -14661,15 +14664,18 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
     return () => { actif = false; };
   }, [cle, lundi]);
   useEffect(() => {
-    if (!ouvert || records !== null || !clients.length) return;
+    if (!ouvert || !options.records || records !== null || !clients.length) return;
     calculerRecordsSemaine(clients.map((c) => c.id), lundi).then(setRecords).catch(() => setRecords({}));
-  }, [ouvert, records, lundi, cle]);
+  }, [ouvert, records, lundi, cle, options.records]);
 
-  const pct = stats && stats.seances.prevues ? Math.round((stats.seances.faites / stats.seances.prevues) * 100) : null;
+  // % de la semaine = séances faites (sur prévues) + bilans reçus (1 attendu par client)
+  const attendus = stats ? stats.seances.prevues + stats.bilans.total : 0;
+  const pct = stats && attendus ? Math.round(((stats.seances.faites + stats.bilans.recus) / attendus) * 100) : null;
+  const pctSeances = stats && stats.seances.prevues ? Math.round((stats.seances.faites / stats.seances.prevues) * 100) : null;
   const colPct = pct == null ? C.textMuted : pct >= 80 ? C.green : pct >= 50 ? C.amber : C.red;
   const fmtJ = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   const estCourante = lundi === lundiIso();
-  const lignes = stats ? stats.lignes.map((l) => ({ ...l, records: records ? records[l.client.id] || 0 : null })) : [];
+  const lignes = stats ? stats.lignes.map((l) => ({ ...l, records: options.records && records ? records[l.client.id] || 0 : null })) : [];
   const nbRecords = records ? Object.values(records).reduce((t, n) => t + n, 0) : null;
   const reussites = lignes.filter((l) => (l.prevues > 0 && l.ratio === 1) || l.records > 0 || l.versObjectif === true);
   const aSurveiller = lignes.filter((l) => (l.prevues > 0 && l.ratio < 0.5) || l.versObjectif === false || (!l.bilan && stats && stats.nbJours === 7));
@@ -14711,11 +14717,21 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
               <div style={{ color: C.textMuted, textAlign: "center", padding: 24 }}>Aucun client en suivi</div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
-                  {kpi("🏋️", stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pct != null ? `séances · ${pct}%` : "séances", colPct)}
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 36, fontWeight: 900, color: colPct, lineHeight: 1 }}>{pct == null ? "—" : `${pct}%`}</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>séances faites + bilans reçus</div>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${2 + (options.repas ? 1 : 0) + (options.records ? 1 : 0)}, 1fr)`, gap: 6 }}>
+                  {kpi("🏋️", stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
                   {kpi("📋", `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
-                  {kpi("🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours}`, "jours notés")}
-                  {kpi("🏆", nbRecords == null ? "…" : nbRecords, "records", nbRecords ? "#F5B833" : C.text)}
+                  {options.repas && kpi("🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours}`, "jours notés")}
+                  {options.records && kpi("🏆", nbRecords == null ? "…" : nbRecords, "records", nbRecords ? "#F5B833" : C.text)}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 12, color: C.textDim, fontWeight: 700 }}>Afficher aussi :</span>
+                  {[["repas", "🍽️ Repas"], ["records", "🏆 Records"]].map(([k, l]) => (
+                    <button key={k} type="button" onClick={() => basculer(k)} style={{ fontSize: 12, fontWeight: 800, borderRadius: 999, padding: "4px 10px", color: options[k] ? "#06171F" : C.textMuted, background: options[k] ? "#8CBEFF" : "rgba(255,255,255,0.05)", border: `1px solid ${options[k] ? "#8CBEFF" : "rgba(255,255,255,0.15)"}` }}>{l}</button>
+                  ))}
                 </div>
 
                 {reussites.length > 0 && (
@@ -14749,8 +14765,8 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
                           {l.prevues > 0 && <div style={{ height: 5, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 6, overflow: "hidden" }}><div style={{ width: `${Math.round(l.ratio * 100)}%`, height: "100%", background: col, borderRadius: 5 }} /></div>}
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: C.textDim }}>
                             {l.deltaPoids != null && <span style={{ color: l.versObjectif === true ? C.green : l.versObjectif === false ? C.red : C.textMuted }}>{l.deltaPoids > 0 ? "▲" : l.deltaPoids < 0 ? "▼" : "="} {Math.abs(l.deltaPoids).toFixed(1).replace(".", ",")} kg</span>}
-                            {l.kcalMoy != null && <span>{Math.round(l.kcalMoy)} / {Math.round(l.kcalObj || 0)} kcal</span>}
-                            <span>{l.joursNotes}/{stats.nbJours} j notés</span>
+                            {options.repas && l.kcalMoy != null && <span>{Math.round(l.kcalMoy)} / {Math.round(l.kcalObj || 0)} kcal</span>}
+                            {options.repas && <span>{l.joursNotes}/{stats.nbJours} j notés</span>}
                             {l.km > 0 && <span>🏃 {String(Math.round(l.km * 10) / 10).replace(".", ",")} km</span>}
                             {l.records > 0 && <span style={{ color: "#F5B833" }}>🏆 {l.records}</span>}
                             <span style={{ color: l.bilan ? C.green : C.textDim }}>{l.bilan ? "✓ bilan" : "pas de bilan"}</span>
@@ -14760,7 +14776,7 @@ function TaSemaineCoach({ clients, onOuvrirClient }) {
                     })}
                   </div>
                 </div>
-                <div style={{ fontSize: 11.5, color: C.textDim }}>Séances prévues = séances à jour fixe des jours déjà passés. Record = meilleure charge estimée (poids × reps) des 8 dernières semaines battue.</div>
+                <div style={{ fontSize: 11.5, color: C.textDim }}>% = (séances faites + bilans reçus) ÷ (séances prévues + 1 bilan par client). Séances prévues = séances à jour fixe des jours déjà passés.{options.records ? " Record = meilleure charge estimée (poids × reps) des 8 dernières semaines battue." : ""}</div>
               </div>
             )}
           </Card>
