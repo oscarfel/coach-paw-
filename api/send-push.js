@@ -1,23 +1,33 @@
 import webpush from 'web-push';
 import { createClient } from '@supabase/supabase-js';
 
-webpush.setVapidDetails(
-  'mailto:contact@coach-paw.app',
-  process.env.VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY
-);
+// Variables d'environnement Vercel nécessaires. Si l'une manque, on le dit clairement
+// au lieu de faire planter la fonction au chargement (erreur 500 muette).
+const VARIABLES = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
+const manquantes = VARIABLES.filter((v) => !process.env[v]);
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+let supabase = null;
+let configErreur = manquantes.length ? 'Variables Vercel manquantes : ' + manquantes.join(', ') : null;
+if (!configErreur) {
+  try {
+    webpush.setVapidDetails('mailto:contact@coach-paw.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+    supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+  } catch (e) {
+    configErreur = 'Clés VAPID invalides : ' + e.message;
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const { clientId, coachId, titre, message } = req.body;
+  if (configErreur) {
+    console.error(configErreur);
+    return res.status(500).json({ error: configErreur });
+  }
+
+  const { clientId, coachId, titre, message, manuel } = req.body || {};
 
   if (!titre || !message || (!clientId && !coachId)) {
     return res.status(400).json({ error: 'Paramètres manquants' });
@@ -29,8 +39,9 @@ export default async function handler(req, res) {
     // Un profil peut avoir ses notifications automatiques coupées par le coach
     // (notifications_actives = false) : dans ce cas on n'envoie rien du tout.
     const { data: profil } = await supabase.from('profils').select('notifications_actives').eq('id', profilId).single();
-    if (profil && profil.notifications_actives === false) {
-      return res.status(200).json({ sent: 0, message: 'Notifications désactivées pour ce profil' });
+    // Un message écrit à la main par le coach (manuel) passe quand même.
+    if (!manuel && profil && profil.notifications_actives === false) {
+      return res.status(200).json({ sent: 0, total: 0, raison: 'Notifications automatiques coupées pour ce profil' });
     }
 
     let query = supabase.from('push_subscriptions').select('*');
@@ -39,7 +50,7 @@ export default async function handler(req, res) {
 
     if (error) throw error;
     if (!subscriptions || subscriptions.length === 0) {
-      return res.status(200).json({ sent: 0, message: 'Aucun abonnement push pour ce profil' });
+      return res.status(200).json({ sent: 0, total: 0, raison: 'Aucun appareil abonné pour ce profil' });
     }
 
     const payload = JSON.stringify({ title: titre, body: message, url: '/' });
@@ -68,9 +79,18 @@ export default async function handler(req, res) {
     }
 
     const sent = results.filter((r) => r.status === 'fulfilled').length;
-    return res.status(200).json({ sent, total: subscriptions.length });
+    const echecs = results
+      .filter((r) => r.status === 'rejected')
+      .map((r) => ({ code: r.reason?.statusCode || null, detail: String(r.reason?.body || r.reason?.message || '').slice(0, 200) }));
+    if (echecs.length) console.error('send-push échecs', profilId, echecs);
+    // 401/403 sur tous les appareils = la clé VAPID privée de Vercel ne correspond pas à la clé publique de l'app.
+    const vapid = echecs.some((e) => e.code === 401 || e.code === 403);
+    return res.status(200).json({
+      sent, total: subscriptions.length, echecs,
+      raison: sent === 0 && vapid ? 'Clés VAPID différentes entre Vercel et l\'app (erreur 403)' : null,
+    });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: 'Erreur envoi notification push' });
+    return res.status(500).json({ error: 'Erreur envoi notification push : ' + (err.message || err) });
   }
 }

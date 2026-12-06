@@ -406,6 +406,93 @@ async function subscribeToPush(profilId, fireToast) {
   }
 }
 
+// Lit la réponse de /api/send-push : { sent, total } ou une erreur lisible.
+async function lireEnvoiPush(res) {
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* réponse non JSON = la fonction a planté */ }
+  if (!res.ok) return { sent: 0, total: 0, erreur: (j && j.error) || ("Serveur de notifications en erreur (" + res.status + ")") };
+  return { sent: (j && j.sent) || 0, total: (j && j.total) || 0, erreur: null, raison: j && (j.raison || null) };
+}
+
+function attendre(promesse, ms) {
+  return Promise.race([promesse, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+}
+
+// Re-synchronise l'abonnement push de cet appareil à chaque ouverture de l'app.
+// Sans ça, un abonnement expiré (supprimé côté serveur après une erreur 410, ou renouvelé
+// par iOS / Chrome) n'était jamais recréé : l'écran affichait « Notifications activées »
+// alors que plus aucun téléphone n'était enregistré.
+async function resyncPush(profilId) {
+  try {
+    if (!profilId || typeof navigator === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+    const registration = await attendre(navigator.serviceWorker.ready, 8000);
+    let subscription = await registration.pushManager.getSubscription();
+    // Abonnement créé avec une autre clé VAPID : il ne pourra jamais recevoir, on le refait.
+    const cle = subscription && subscription.options && subscription.options.applicationServerKey;
+    if (subscription && cle) {
+      const a = new Uint8Array(cle), b = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+      if (a.length !== b.length || a.some((v, i) => v !== b[i])) { await subscription.unsubscribe(); subscription = null; }
+    }
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+    }
+    const j = subscription.toJSON();
+    const { error } = await supabase.from("push_subscriptions").upsert(
+      { profil_id: profilId, endpoint: j.endpoint, keys_p256dh: j.keys.p256dh, keys_auth: j.keys.auth },
+      { onConflict: "profil_id,endpoint" }
+    );
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.warn("resyncPush", e);
+    return false;
+  }
+}
+
+// Envoie une notification test sur les appareils de ce profil et dit ce qui s'est passé.
+async function testerPush(profilId, fireToast) {
+  const ok = await resyncPush(profilId);
+  if (!ok) { fireToast("Cet appareil n'a pas pu s'abonner aux notifications"); return; }
+  try {
+    const res = await fetch("/api/send-push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coachId: profilId, titre: "Test CoWave", message: "Si tu vois ceci, les notifications marchent ✅", manuel: true }) });
+    const r = await lireEnvoiPush(res);
+    if (r.erreur) fireToast(r.erreur);
+    else if (r.raison) fireToast(r.raison);
+    else if (r.sent > 0) fireToast("Test envoyé sur " + r.sent + " appareil" + (r.sent > 1 ? "s" : "") + " : ferme l'app et regarde", "green");
+    else fireToast("Aucun appareil n'a accepté la notification (" + r.total + " enregistré" + (r.total > 1 ? "s" : "") + ")");
+  } catch (e) {
+    fireToast("Impossible de joindre le serveur de notifications");
+  }
+}
+
+// Bandeau qui invite à activer les notifications (coach et clients).
+function InviteNotifs({ profilId, fireToast }) {
+  const cle = "cowave_invite_notifs_" + new Date().toISOString().slice(0, 10);
+  const ios = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = typeof window !== "undefined" && ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true);
+  const supporte = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
+  const [masque, setMasque] = useState(() => { try { return localStorage.getItem(cle) === "1"; } catch (e) { return false; } });
+  const [perm, setPerm] = useState(() => (supporte ? Notification.permission : "unsupported"));
+  const fermer = () => { setMasque(true); try { localStorage.setItem(cle, "1"); } catch (e) { /* rien */ } };
+
+  let texte = null, bouton = false;
+  if (ios && !standalone) texte = "Pour recevoir les notifications sur iPhone : bouton Partager → « Sur l'écran d'accueil », puis ouvre CoWave depuis l'icône.";
+  else if (supporte && perm === "default") { texte = "Active les notifications pour être prévenu même app fermée."; bouton = true; }
+  if (!texte || masque) return null;
+
+  return (
+    <div style={{ position: "fixed", left: 12, right: 12, top: "calc(env(safe-area-inset-top, 0px) + 10px)", zIndex: 950, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 16, background: "rgba(16,22,40,0.96)", border: "1px solid rgba(110,150,255,0.55)", boxShadow: "0 8px 28px rgba(0,0,0,0.5)", maxWidth: 520, margin: "0 auto" }}>
+      <Bell size={18} color="#8CBEFF" style={{ flexShrink: 0 }} />
+      <div style={{ flex: 1, fontSize: 12.5, color: C.text, lineHeight: 1.4 }}>{texte}</div>
+      {bouton && (
+        <button onClick={async () => { await subscribeToPush(profilId, fireToast); setPerm(Notification.permission); }} style={{ flexShrink: 0, background: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#fff", borderRadius: 10, padding: "8px 12px", fontWeight: 800, fontSize: 12.5 }}>Activer</button>
+      )}
+      <button onClick={fermer} aria-label="Fermer" style={{ flexShrink: 0, background: "none", border: "none", color: C.textMuted, padding: 4 }}><X size={16} /></button>
+    </div>
+  );
+}
+
 // Rattrapage des séances non validées : le serveur transforme en vraies séances celles
 // dont le client a rempli des séries puis oublié d'appuyer sur « Terminer » (1h sans
 // activité). Appelé à l'ouverture de l'app (client) et du tableau de bord (coach), en plus
@@ -6778,7 +6865,7 @@ const inputStyle = {
   borderRadius: 14, padding: "12px 14px", color: C.text, fontSize: 15, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.05)",
 };
 
-function Profil({ user, setUser, fireToast, onSave, documentsRecus, notificationsRecues, onMarquerNotifLue, onChangePhoto, onEnableNotifs }) {
+function Profil({ user, setUser, fireToast, onSave, documentsRecus, notificationsRecues, onMarquerNotifLue, onChangePhoto, onEnableNotifs, onTestNotifs }) {
   const set = (k) => (e) => setUser({ ...user, [k]: e.target.value });
   const photoFileRef = useRef(null);
   const [showPolitique, setShowPolitique] = useState(false);
@@ -6914,7 +7001,12 @@ function Profil({ user, setUser, fireToast, onSave, documentsRecus, notification
             <div style={{ fontSize: 13, color: C.green, display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
               <CheckCircle2 size={15} /> Notifications activées
             </div>
-          ) : notifPermission === "denied" ? (
+          ) : null}
+          {notifPermission === "granted" && onTestNotifs ? (
+            <button onClick={onTestNotifs} style={{ marginTop: 10, width: "100%", background: "rgba(255,255,255,0.05)", border: `1px solid ${C.border}`, color: C.text, borderRadius: 12, padding: "10px", fontWeight: 700, fontSize: 13 }}>
+              Envoyer une notification test
+            </button>
+          ) : notifPermission === "granted" ? null : notifPermission === "denied" ? (
             <>
               <div style={{ fontSize: 12.5, color: C.red, marginBottom: 10, fontWeight: 600 }}>
                 Tu as refusé les notifications. Pour les réactiver, c'est à faire manuellement dans les réglages :
@@ -11874,17 +11966,22 @@ function NotificationsView({ coachId, clients, fireToast }) {
       }
 
       if (!programmee) {
-        // Envoi immédiat : déclenche le push tout de suite
-        Promise.allSettled(
+        // Envoi immédiat : déclenche le push et compte les téléphones réellement atteints
+        const resultats = await Promise.all(
           targetIds.map((clientId) =>
             fetch("/api/send-push", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ clientId, titre, message }),
-            })
+              body: JSON.stringify({ clientId, titre, message, manuel: true }),
+            }).then(lireEnvoiPush).catch(() => ({ sent: 0, total: 0, erreur: "Serveur de notifications injoignable" }))
           )
-        ).catch(() => {});
-        fireToast("Notification envoyée", "green");
+        );
+        const erreur = resultats.find((r) => r.erreur);
+        const telephones = resultats.reduce((n, r) => n + (r.sent || 0), 0);
+        const sansNotif = resultats.filter((r) => !r.erreur && !r.sent).length;
+        if (erreur && telephones === 0) fireToast("Message enregistré, mais push en échec : " + erreur.erreur);
+        else if (telephones === 0) fireToast(targetIds.length > 1 ? "Message enregistré · aucun client n'a les notifications activées" : "Message enregistré · ce client n'a pas les notifications activées");
+        else fireToast("Envoyé sur " + telephones + " téléphone" + (telephones > 1 ? "s" : "") + (sansNotif ? " · " + sansNotif + " client" + (sansNotif > 1 ? "s" : "") + " sans notifications" : ""), "green");
       } else {
         fireToast("Notification programmée pour le " + new Date(dateProgrammee).toLocaleString("fr-FR"), "green");
       }
@@ -16765,7 +16862,7 @@ function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
               addMensuration={addMensuration}
             />
           )}
-          {tab === "profil" && <Profil user={user} setUser={setUser} fireToast={fireToast} onSave={saveProfile} documentsRecus={documentsRecus} notificationsRecues={notificationsRecues} onMarquerNotifLue={onMarquerNotifLue} onChangePhoto={uploadPhotoProfil} onEnableNotifs={() => subscribeToPush(profilId, fireToast)} />}
+          {tab === "profil" && <Profil user={user} setUser={setUser} fireToast={fireToast} onSave={saveProfile} documentsRecus={documentsRecus} notificationsRecues={notificationsRecues} onMarquerNotifLue={onMarquerNotifLue} onChangePhoto={uploadPhotoProfil} onEnableNotifs={() => subscribeToPush(profilId, fireToast)} onTestNotifs={() => testerPush(profilId, fireToast)} />}
         </div>
 
         {!activeProgramme && <BottomNav active={tab} setActive={setTab} />}
@@ -16828,6 +16925,16 @@ export default function App() {
     return () => { active = false; };
   }, [authChecked, session?.user?.id]);
 
+  // À chaque ouverture (et retour au premier plan), on réenregistre l'abonnement push
+  // de cet appareil : un abonnement expiré est recréé sans rien demander à l'utilisateur.
+  useEffect(() => {
+    if (!myProfil?.id) return;
+    resyncPush(myProfil.id);
+    const auRetour = () => { if (document.visibilityState === "visible") resyncPush(myProfil.id); };
+    document.addEventListener("visibilitychange", auRetour);
+    return () => document.removeEventListener("visibilitychange", auRetour);
+  }, [myProfil?.id]);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setMyProfil(null);
@@ -16882,6 +16989,7 @@ export default function App() {
   if (myProfil.role === "coach") {
     return (
       <>
+        <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />
         {viewMode === "coach" ? (
           <CoachDashboard
             coachProfil={myProfil}
@@ -16906,6 +17014,7 @@ export default function App() {
 
   return (
     <>
+      <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />
       <ClientApp profilRow={myProfil} onLogout={handleLogout} fireToast={fireToast} />
       {toastNode}
     </>
