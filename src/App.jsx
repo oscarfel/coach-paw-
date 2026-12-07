@@ -4307,6 +4307,40 @@ function categorieSuggeree(a) {
 const categorieAliment = (a) => (CATEGORIES_ALIMENT.some((c) => c.key === a?.categorie) ? a.categorie : categorieSuggeree(a));
 
 // Ajoute un aliment (valeurs pour 100 g) à la base du coach, visible par tous ses clients
+// Fibres et minéraux des repas déjà notés : si un aliment a été noté avant qu'on remplisse
+// ses fibres / son potassium dans « Mes aliments », la ligne du repas gardait 0. À chaque
+// chargement, on complète ces valeurs à partir de la fiche de l'aliment (même nom).
+const MICROS_REPAS = [["fibres", "fibres"], ["sodium", "sodium"], ["potassium", "potassium"], ["calcium", "calcium"], ["fer", "fer"], ["magnesium", "magnesium"], ["vitamineD", "vitamine_d"]];
+function nomBaseAliment(nom) {
+  return String(nom || "").replace(/\s*\(\d+([.,]\d+)?\s*portions?\)\s*$/i, "").trim().toLowerCase();
+}
+async function completerMicrosRepas(rows, coachId, profilId) {
+  const aCompleter = (rows || []).filter((r) => Number(r.grammes) > 0 && MICROS_REPAS.some(([, col]) => !Number(r[col])));
+  if (!aCompleter.length) return [];
+  const sansErreur = (r) => (r.error ? { data: [] } : r);
+  const [coachRes, persoRes] = await Promise.all([
+    coachId ? supabase.from("aliments_coach").select("*").eq("coach_id", coachId).limit(3000).then(sansErreur) : Promise.resolve({ data: [] }),
+    profilId ? supabase.from("aliments_scannes").select("*").eq("profil_id", profilId).limit(3000).then(sansErreur) : Promise.resolve({ data: [] }),
+  ]);
+  const index = new Map();
+  // Les aliments du coach passent en dernier : ils l'emportent sur une fiche perso du même nom
+  for (const a of [...(persoRes.data || []), ...(coachRes.data || [])]) index.set(nomBaseAliment(a.nom), a);
+  const maj = [];
+  for (const r of aCompleter) {
+    const a = index.get(nomBaseAliment(r.aliment));
+    if (!a) continue;
+    const ratio = Number(r.grammes) / 100;
+    const patch = {};
+    for (const [, col] of MICROS_REPAS) {
+      if (!Number(r[col]) && Number(a[col]) > 0) patch[col] = +(Number(a[col]) * ratio).toFixed(col === "vitamine_d" ? 6 : 4);
+    }
+    if (!Object.keys(patch).length) continue;
+    const { error } = await supabase.from("repas").update(patch).eq("id", r.id);
+    if (!error) maj.push({ id: r.id, patch });
+  }
+  return maj;
+}
+
 async function ajouterAlimentAuCoach(coachId, a, categorie) {
   const { data: deja } = await supabase.from("aliments_coach").select("id").eq("coach_id", coachId).ilike("nom", a.nom).limit(1);
   if (deja && deja.length) return { ok: false, message: `« ${a.nom} » est déjà dans tes aliments` };
@@ -11952,7 +11986,8 @@ function NotificationsView({ coachId, clients, fireToast }) {
     if (mode === "programmer" && !dateProgrammee) { fireToast("Choisis une date et une heure"); return; }
     setSending(true);
     try {
-      const targetIds = targetClientId === "tous" ? clients.map((c) => c.id) : [targetClientId];
+      // « Tous » = clients en suivi : les clients en autonomie ne reçoivent pas les envois groupés
+      const targetIds = targetClientId === "tous" ? clients.filter((c) => c.suivi !== "autonome").map((c) => c.id) : [targetClientId];
       const programmee = mode === "programmer";
       const dateISO = programmee ? new Date(dateProgrammee).toISOString() : null;
 
@@ -12010,7 +12045,7 @@ function NotificationsView({ coachId, clients, fireToast }) {
             onChange={(e) => setTargetClientId(e.target.value)}
             style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14.5 }}
           >
-            <option value="tous">Tous mes clients</option>
+            <option value="tous">Tous mes clients en suivi</option>
             {clients.map((c) => (
               <option key={c.id} value={c.id}>{c.prenom} {c.nom}</option>
             ))}
@@ -16206,6 +16241,25 @@ function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
             }
           }
           setMeals(grouped);
+          completerMicrosRepas(repasRes.data, profilRow.role === "coach" ? profilRow.id : profilRow.coach_id || null, profilRow.id)
+            .then((maj) => {
+              if (!maj.length) return;
+              const parId = new Map(maj.map((m) => [m.id, m.patch]));
+              setMeals((prev) => {
+                const suiv = {};
+                for (const [k, liste] of Object.entries(prev)) {
+                  suiv[k] = liste.map((it) => {
+                    const pt = parId.get(it.id);
+                    if (!pt) return it;
+                    const n = { ...it };
+                    for (const [cle, col] of MICROS_REPAS) if (pt[col] != null) n[cle] = pt[col];
+                    return n;
+                  });
+                }
+                return suiv;
+              });
+            })
+            .catch(() => {});
         }
 
         const seances = seancesRes.data || [];
@@ -17014,7 +17068,7 @@ export default function App() {
 
   return (
     <>
-      <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />
+      {myProfil.suivi !== "autonome" && <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />}
       <ClientApp profilRow={myProfil} onLogout={handleLogout} fireToast={fireToast} />
       {toastNode}
     </>

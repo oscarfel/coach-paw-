@@ -38,10 +38,14 @@ export default async function handler(req, res) {
   try {
     // Un profil peut avoir ses notifications automatiques coupées par le coach
     // (notifications_actives = false) : dans ce cas on n'envoie rien du tout.
-    const { data: profil } = await supabase.from('profils').select('notifications_actives').eq('id', profilId).single();
+    const { data: profil } = await supabase.from('profils').select('*').eq('id', profilId).single();
     // Un message écrit à la main par le coach (manuel) passe quand même.
     if (!manuel && profil && profil.notifications_actives === false) {
       return res.status(200).json({ sent: 0, total: 0, raison: 'Notifications automatiques coupées pour ce profil' });
+    }
+    // Clients en autonomie : pas de notifications automatiques (seulement tes messages écrits à la main)
+    if (!manuel && profil && profil.suivi === 'autonome') {
+      return res.status(200).json({ sent: 0, total: 0, raison: 'Client en autonomie : notifications automatiques coupées' });
     }
 
     let query = supabase.from('push_subscriptions').select('*');
