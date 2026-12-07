@@ -4341,6 +4341,14 @@ async function completerMicrosRepas(rows, coachId, profilId) {
   return maj;
 }
 
+// Supprime un aliment perso (table aliments_scannes). Renvoie { ok, message }.
+async function supprimerAlimentPerso(id) {
+  const { data, error } = await supabase.from("aliments_scannes").delete().eq("id", id).select("id");
+  if (error) { console.error(error); return { ok: false, message: "Erreur suppression : " + (error.message || error.code) }; }
+  if (!data || !data.length) return { ok: false, message: "Suppression refusée : lance le script SQL « aliments perso » dans Supabase" };
+  return { ok: true };
+}
+
 async function ajouterAlimentAuCoach(coachId, a, categorie) {
   const { data: deja } = await supabase.from("aliments_coach").select("id").eq("coach_id", coachId).ilike("nom", a.nom).limit(1);
   if (deja && deja.length) return { ok: false, message: `« ${a.nom} » est déjà dans tes aliments` };
@@ -4362,7 +4370,17 @@ function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId,
     const res = await ajouterAlimentAuCoach(coachIdAliments, a, categorie);
     if (!res.ok) { fireToast(res.message); if (/déjà/.test(res.message)) setAjoutesCoach((p) => [...p, a.nom.toLowerCase()]); return; }
     setAjoutesCoach((p) => [...p, a.nom.toLowerCase()]);
-    fireToast(`« ${a.nom} » ajouté à tes aliments · visible par tes clients`, "green");
+    if (a.idPerso) await supprimerAlimentPerso(a.idPerso); // déplacé : plus de doublon dans « Mes aliments »
+    fireToast(`« ${a.nom} » déplacé dans les aliments du coach · visible par tes clients`, "green");
+  };
+  const [confirmSupprPerso, setConfirmSupprPerso] = useState(null);
+  const supprimerPerso = async (r) => {
+    if (confirmSupprPerso !== r.idPerso) { setConfirmSupprPerso(r.idPerso); return; }
+    setConfirmSupprPerso(null);
+    const res = await supprimerAlimentPerso(r.idPerso);
+    if (!res.ok) { fireToast(res.message); return; }
+    setSearchResults((liste) => liste.filter((x) => x.idPerso !== r.idPerso));
+    fireToast(`« ${r.nom} » supprimé de tes aliments`, "green");
   };
   const [editingNomAliment, setEditingNomAliment] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -4639,6 +4657,7 @@ function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId,
         ]);
 
         const mesAlimentsParsed = (mesAlimentsRes.data || []).map((a) => ({
+          idPerso: a.id,
           nom: a.nom,
           source: "Mes aliments",
           kcal: a.kcal || 0,
@@ -4706,7 +4725,9 @@ function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId,
           }));
 
         // Mes aliments (déjà scannés) en premier, puis ceux du coach, puis CIQUAL (référence officielle), puis Open Food Facts
-        setSearchResults([...mesAlimentsParsed, ...alimentsCoachParsed, ...ciqualParsed, ...offParsed]);
+        const nomsCoach = new Set(alimentsCoachParsed.map((a) => nomBaseAliment(a.nom)));
+        const persoUtiles = mesAlimentsParsed.filter((a) => !nomsCoach.has(nomBaseAliment(a.nom)));
+        setSearchResults([...persoUtiles, ...alimentsCoachParsed, ...ciqualParsed, ...offParsed]);
       } catch (err) {
         console.error("Erreur recherche aliment:", err);
         setSearchResults([]);
@@ -5003,6 +5024,13 @@ function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId,
                           {Math.round(r.kcal)} kcal / 100g · <span style={{ color: r.source === "Mes aliments" ? C.amber : (r.source === "CIQUAL" ? C.green : C.blue) }}>{r.source}</span>
                         </div>
                       </button>
+                      {r.source === "Mes aliments" && r.idPerso && (
+                        <button type="button" onClick={(e) => { e.stopPropagation(); supprimerPerso(r); }} aria-label="Supprimer cet aliment perso"
+                          style={{ height: 34, minWidth: 34, marginRight: 6, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: confirmSupprPerso === r.idPerso ? "0 10px" : 0,
+                            background: confirmSupprPerso === r.idPerso ? "rgba(255,93,108,0.22)" : "rgba(255,93,108,0.08)", border: "1.5px solid rgba(255,93,108,0.55)", color: C.red, fontSize: 12, fontWeight: 800 }}>
+                          <Trash2 size={15} />{confirmSupprPerso === r.idPerso ? "Supprimer ?" : null}
+                        </button>
+                      )}
                       {isCoach && coachIdAliments && r.source === "Mes aliments" && (
                         ajoutesCoach.includes(r.nom.toLowerCase()) ? (
                           <span style={{ width: 34, height: 34, marginRight: 8, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(58,214,160,0.15)", flexShrink: 0 }}><Check size={16} color={C.green} strokeWidth={3} /></span>
@@ -10656,6 +10684,31 @@ function MesAlimentsView({ coachId, fireToast }) {
   const [filtre, setFiltre] = useState("");
   const [showForm, setShowForm] = useState(false);
 
+  // Aliments perso du coach (scannés ou ajoutés à la main dans Nutrition) : visibles par lui seul.
+  const [perso, setPerso] = useState([]);
+  const [transfert, setTransfert] = useState(false);
+  const chargerPerso = () => supabase.from("aliments_scannes").select("*").eq("profil_id", coachId).order("nom", { ascending: true }).then((r) => setPerso(r.error ? [] : r.data || []));
+  useEffect(() => { if (coachId) chargerPerso(); }, [coachId]);
+  const transfererPerso = async () => {
+    setTransfert(true);
+    let deplaces = 0, refus = null;
+    try {
+      for (const a of perso) {
+        const res = await ajouterAlimentAuCoach(coachId, { ...a, vitamineD: a.vitamine_d }, categorieSuggeree(a));
+        // Déjà présent chez le coach : on garde la fiche coach et on retire juste la copie perso
+        if (!res.ok && !/déjà/.test(res.message)) continue;
+        const sup = await supprimerAlimentPerso(a.id);
+        if (sup.ok) deplaces++; else refus = sup.message;
+      }
+    } finally {
+      setTransfert(false);
+    }
+    if (refus) fireToast(refus);
+    else fireToast(`${deplaces} aliment${deplaces > 1 ? "s" : ""} déplacé${deplaces > 1 ? "s" : ""} dans tes aliments`, "green");
+    chargerPerso();
+    load();
+  };
+
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase.from("aliments_coach").select("*").eq("coach_id", coachId).order("nom", { ascending: true });
@@ -10764,6 +10817,18 @@ function MesAlimentsView({ coachId, fireToast }) {
       <button onClick={ouvrirNouveau} style={{ ...btnPrimaire, width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}>
         <Plus size={17} /> Ajouter un aliment
       </button>
+
+      {perso.length > 0 && (
+        <Card style={{ marginBottom: 14, border: "1.5px solid rgba(245,184,51,0.55)" }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.text }}>{perso.length} aliment{perso.length > 1 ? "s" : ""} perso</div>
+          <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3, lineHeight: 1.45 }}>
+            Ajoutés depuis ta nutrition (« Mes aliments »), visibles par toi seul : {perso.slice(0, 6).map((a) => a.nom).join(", ")}{perso.length > 6 ? "…" : ""}
+          </div>
+          <button onClick={transfererPerso} disabled={transfert} style={{ marginTop: 10, width: "100%", borderRadius: 12, padding: "11px", fontWeight: 800, fontSize: 13.5, background: "rgba(245,184,51,0.16)", border: "1.5px solid rgba(245,184,51,0.6)", color: C.amber, opacity: transfert ? 0.6 : 1 }}>
+            {transfert ? "Transfert..." : "Tout déplacer ici (visible par tes clients)"}
+          </button>
+        </Card>
+      )}
 
       <div style={{ position: "relative", marginBottom: 14 }}>
         <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
