@@ -1,5 +1,6 @@
 import webpush from 'web-push';
 import { createClient } from '@supabase/supabase-js';
+import { profilAppelant } from './_lib/appelant.js';
 
 // Variables d'environnement Vercel nécessaires. Si l'une manque, on le dit clairement
 // au lieu de faire planter la fonction au chargement (erreur 500 muette).
@@ -34,6 +35,20 @@ export default async function handler(req, res) {
   }
 
   const profilId = clientId || coachId;
+
+  // Sécurité : seule une personne connectée peut envoyer, et seulement à quelqu'un de lié
+  // à elle (elle-même, son coach, ou un de ses clients). Sinon n'importe qui pourrait
+  // envoyer des notifications à tes clients en devinant leur identifiant.
+  const moi = await profilAppelant(supabase, req);
+  if (!moi) return res.status(401).json({ error: 'Session expirée : reconnecte-toi' });
+  if (profilId !== moi.id) {
+    const { data: cible } = await supabase.from('profils').select('id, coach_id').eq('id', profilId).maybeSingle();
+    const autorise = cible && (
+      (moi.role === 'coach' && cible.coach_id === moi.id) || // le coach écrit à son client
+      (moi.coach_id && cible.id === moi.coach_id)           // le client prévient son coach
+    );
+    if (!autorise) return res.status(403).json({ error: 'Envoi non autorisé' });
+  }
 
   try {
     // Un profil peut avoir ses notifications automatiques coupées par le coach

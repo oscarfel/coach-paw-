@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { profilAppelant } from './_lib/appelant.js';
 
 const supabaseAdmin = createClient(
   process.env.SUPABASE_URL,
@@ -10,7 +11,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const { prenom, nom, email, password, coachId, groupe } = req.body;
+  // Sécurité : seul un coach connecté peut créer un compte, et uniquement pour lui-même
+  const moi = await profilAppelant(supabaseAdmin, req);
+  if (!moi || moi.role !== 'coach') return res.status(403).json({ error: 'Réservé au coach connecté' });
+
+  const { prenom, nom, email, password, groupe } = req.body || {};
+  const coachId = moi.id; // on ignore le coachId envoyé par le navigateur
 
   if (!prenom || !nom || !email || !password || !coachId) {
     return res.status(400).json({ error: 'Champs manquants' });

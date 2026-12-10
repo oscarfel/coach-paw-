@@ -455,7 +455,7 @@ async function testerPush(profilId, fireToast) {
   const ok = await resyncPush(profilId);
   if (!ok) { fireToast("Cet appareil n'a pas pu s'abonner aux notifications"); return; }
   try {
-    const res = await fetch("/api/send-push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coachId: profilId, titre: "Test CoWave", message: "Si tu vois ceci, les notifications marchent ✅", manuel: true }) });
+    const res = await appelApi("/api/send-push", ({ coachId: profilId, titre: "Test CoWave", message: "Si tu vois ceci, les notifications marchent ✅", manuel: true }));
     const r = await lireEnvoiPush(res);
     if (r.erreur) fireToast(r.erreur);
     else if (r.raison) fireToast(r.raison);
@@ -626,6 +626,16 @@ const isoLocal = (ms) => {
   const d = new Date(ms);
   return d.toISOString().slice(0, 10);
 };
+
+// Appel d'une fonction /api avec le jeton de session : le serveur vérifie qui appelle.
+async function appelApi(url, corps) {
+  const { data: { session } } = await supabase.auth.getSession();
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+    body: JSON.stringify(corps),
+  });
+}
 
 async function rattraperSeancesOubliees() {
   try {
@@ -5522,7 +5532,7 @@ function CoursesCoachView({ coachId, clients, fireToast }) {
     // Prévient le(s) destinataire(s) si ce n'est pas le coach lui-même
     if (cibleValeur !== coachId) {
       const ids = cibleValeur === "tous" ? clients.map((c) => c.id) : [cibleValeur];
-      ids.forEach((id) => fetch("/api/send-push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId: id, titre: "Nouvelle liste de courses 🛒", message: "Ton coach t'a envoyé une liste de courses, retrouve-la dans Nutrition." }) }).catch(() => {}));
+      ids.forEach((id) => appelApi("/api/send-push", ({ clientId: id, titre: "Nouvelle liste de courses 🛒", message: "Ton coach t'a envoyé une liste de courses, retrouve-la dans Nutrition." })).catch(() => {}));
     }
   };
 
@@ -7641,18 +7651,15 @@ function AddClientForm({ coachProfilId, onClose, onCreated, fireToast, groupesDi
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/create-client", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const res = await appelApi("/api/create-client", ({
           prenom: form.prenom,
           nom: form.nom,
           email: form.email,
           password: form.password,
           coachId: coachProfilId,
           groupe: form.groupe || null,
-        }),
-      });
+        })
+      );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur création client");
 
@@ -12069,11 +12076,8 @@ function NotificationsView({ coachId, clients, fireToast }) {
         // Envoi immédiat : déclenche le push et compte les téléphones réellement atteints
         const resultats = await Promise.all(
           targetIds.map((clientId) =>
-            fetch("/api/send-push", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ clientId, titre, message, manuel: true }),
-            }).then(lireEnvoiPush).catch(() => ({ sent: 0, total: 0, erreur: "Serveur de notifications injoignable" }))
+            appelApi("/api/send-push", ({ clientId, titre, message, manuel: true })
+            ).then(lireEnvoiPush).catch(() => ({ sent: 0, total: 0, erreur: "Serveur de notifications injoignable" }))
           )
         );
         const erreur = resultats.find((r) => r.erreur);
@@ -13341,11 +13345,8 @@ function ClientDetailView({ client, onBack, onLogout, fireToast, onDeleted }) {
     if (!confirm("Vraiment sûr(e) ? Cette action ne peut pas être annulée.")) return;
     setDeleting(true);
     try {
-      const res = await fetch("/api/delete-client", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profilId: client.id, authUserId: client.auth_user_id }),
-      });
+      const res = await appelApi("/api/delete-client", ({ profilId: client.id, authUserId: client.auth_user_id })
+      );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur suppression");
       fireToast("Client supprimé", "green");
@@ -16483,15 +16484,12 @@ function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
             message: `${profilRow.prenom} vient d'envoyer son bilan de la semaine.`,
             lu: false, type: "nouveau_bilan", envoyee: true,
           }).select().single();
-          await fetch("/api/send-push", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
+          await appelApi("/api/send-push", ({
               coachId: profilRow.coach_id,
               titre: `Nouveau bilan : ${profilRow.prenom}`,
               message: `${profilRow.prenom} vient d'envoyer son bilan de la semaine.`,
-            }),
-          });
+            })
+          );
         } catch (notifErr) {
           console.error("Erreur notification coach:", notifErr);
         }
