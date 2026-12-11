@@ -1,0 +1,187 @@
+import React from "react";
+import { C, FONT_BODY, FONT_DISPLAY } from "../lib/theme";
+
+export const FontImports = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    html, body {
+      touch-action: pan-x pan-y;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+      touch-action: manipulation;
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+    input, textarea {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    ::-webkit-scrollbar { width: 0px; height: 0px; }
+    input, select, textarea { font-family: ${FONT_BODY}; outline: none; }
+    select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-color: ${C.surface};
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235E7A85'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 30px !important;
+    }
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #4C7DF0 var(--fill, 50%), rgba(255,255,255,0.12) var(--fill, 50%)); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -6px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 4px solid #4C7DF0; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+    /* Champs de saisie : même look partout (fond translucide, coins arrondis, halo bleu au focus) */
+    input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select {
+      border-radius: 14px !important;
+      background-color: rgba(255,255,255,0.05) !important;
+      border-color: rgba(255,255,255,0.12) !important;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:not([type=range]):focus, textarea:focus, select:focus {
+      border-color: rgba(76,125,240,0.9) !important;
+      box-shadow: 0 0 0 3px rgba(76,125,240,0.2);
+    }
+    input::placeholder, textarea::placeholder { color: rgba(185,196,224,0.55); }
+    /* Boutons principaux bleus : texte blanc (comme le visuel) au lieu du texte sombre */
+    button[style*="background: rgb(59, 111, 224)"] { box-shadow: 0 4px 16px rgba(59,111,224,0.5) !important; font-weight: 800; }
+    button[style*="rgb(6, 23, 31)"][style*="background: rgb(59, 111, 224)"],
+    button[style*="rgb(2, 7, 26)"][style*="background: rgb(59, 111, 224)"] { color: #FFFFFF !important; }
+    button { font-family: ${FONT_BODY}; cursor: pointer; }
+    html, body, #root { font-family: ${FONT_BODY}; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'cv11', 'ss03'; }
+    /* Approche serrée typique du visuel (Inter, -0.01em partout) ; les libellés en capitales
+       gardent leur espacement large défini au cas par cas (letterSpacing inline prioritaire). */
+    *, *::before, *::after { letter-spacing: -0.011em; }
+    /* Gros textes (titres, chiffres clés) : approche plus serrée, comme les titres du visuel */
+    [style*="font-size: 18px"],[style*="font-size: 19px"],[style*="font-size: 20px"],[style*="font-size: 21px"],[style*="font-size: 22px"],[style*="font-size: 23px"],[style*="font-size: 24px"],[style*="font-size: 25px"],[style*="font-size: 26px"],[style*="font-size: 27px"],[style*="font-size: 28px"],[style*="font-size: 29px"],[style*="font-size: 30px"],[style*="font-size: 31px"],[style*="font-size: 32px"],[style*="font-size: 33px"],[style*="font-size: 34px"],[style*="font-size: 35px"],[style*="font-size: 36px"],[style*="font-size: 37px"],[style*="font-size: 38px"],[style*="font-size: 39px"],[style*="font-size: 40px"],[style*="font-size: 41px"],[style*="font-size: 42px"],[style*="font-size: 43px"],[style*="font-size: 44px"],[style*="font-size: 45px"],[style*="font-size: 46px"],[style*="font-size: 47px"],[style*="font-size: 48px"],[style*="font-size: 49px"],[style*="font-size: 50px"],[style*="font-size: 51px"],[style*="font-size: 52px"],[style*="font-size: 53px"],[style*="font-size: 54px"],[style*="font-size: 55px"],[style*="font-size: 56px"],[style*="font-size: 57px"],[style*="font-size: 58px"],[style*="font-size: 59px"],[style*="font-size: 60px"],[style*="font-size: 61px"],[style*="font-size: 62px"],[style*="font-size: 63px"],[style*="font-size: 64px"],[style*="font-size: 65px"],[style*="font-size: 66px"],[style*="font-size: 67px"],[style*="font-size: 68px"],[style*="font-size: 69px"],[style*="font-size: 70px"],[style*="font-size: 71px"],[style*="font-size: 72px"] { letter-spacing: -0.028em !important; }
+    @keyframes pulseGlow { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+    @keyframes slideUp { from { transform: translateY(12px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    @keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+    @keyframes fondIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes feuilleMonte { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes supersetIn { 0% { transform: scale(.94); opacity:.4; box-shadow: 0 0 0 rgba(167,139,250,0); } 55% { transform: scale(1.02); opacity:1; box-shadow: 0 0 34px rgba(167,139,250,.65); } 100% { transform: scale(1); } }
+    @keyframes supersetLueur { 0%,100% { box-shadow: 0 0 14px rgba(167,139,250,.28); } 50% { box-shadow: 0 0 24px rgba(167,139,250,.5); } }
+    @keyframes boutonPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    @keyframes carteIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+  `}</style>
+);
+
+export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
+  <div
+    ref={ref}
+    style={{
+      background: `linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 38%), ${C.card}`,
+      border: "1px solid rgba(110,150,255,0.5)",
+      borderRadius: 20,
+      padding: 16,
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(76,125,240,0.16), 0 10px 28px rgba(0,0,0,0.45), 0 0 24px rgba(76,125,240,0.3)",
+      ...style,
+    }}
+    {...rest}
+  >
+    {children}
+  </div>
+));
+
+export const IconBadge = ({ icon: Icon, color = "#9DB8FF", size = 36, iconSize = 18 }) => (
+  <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.34), flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.06)", border: `1px solid ${color}55`, boxShadow: `0 0 12px ${color}33` }}>
+    <Icon size={iconSize} color={color} />
+  </div>
+);
+
+export const SectionHead = ({ icon, title, count, color = "#9DB8FF", action }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+    <IconBadge icon={icon} color={color} size={34} iconSize={17} />
+    <div style={{ flex: 1, fontSize: 16, fontWeight: 800, color: C.text, textAlign: "left" }}>{title}</div>
+    {count != null && <span style={{ fontSize: 12.5, fontWeight: 800, color: color, background: `${color}22`, border: `1px solid ${color}55`, borderRadius: 999, padding: "3px 10px" }}>{count}</span>}
+    {action}
+  </div>
+);
+
+export const AvatarInitiales = ({ prenom, nom, photo, size = 40, ring = "#4C7DF0" }) => (
+  <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: photo ? `url(${photo}) center/cover` : "linear-gradient(135deg, #4C7DF0, #2B3F8F)", border: `2px solid ${ring}`, boxShadow: `0 0 12px ${ring}66`, display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", fontWeight: 800, fontSize: Math.round(size * 0.38) }}>
+    {!photo && `${(prenom || "?").charAt(0)}${(nom || "").charAt(0)}`.toUpperCase()}
+  </div>
+);
+
+export const SectionLabel = ({ children, icon: Icon, onBg }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+    {Icon && <Icon size={14} color={C.blue} />}
+    <span
+      style={{
+        fontFamily: FONT_DISPLAY,
+        fontSize: 13,
+        fontWeight: 600,
+        letterSpacing: 0,
+        textTransform: "none",
+        color: onBg ? C.textOnBgMuted : C.textMuted,
+      }}
+    >
+      {children}
+    </span>
+  </div>
+);
+
+export const ProgressBar = ({ value, max, color = C.blue, height = 8, bg = C.cardBorder }) => {
+  const pct = Math.min(100, Math.max(0, (value / max) * 100 || 0));
+  return (
+    <div style={{ width: "100%", height, borderRadius: height, background: bg, overflow: "hidden" }}>
+      <div
+        style={{
+          width: `${pct}%`,
+          height: "100%",
+          borderRadius: height,
+          background: `linear-gradient(90deg, ${color}99, ${color})`,
+          transition: "width .4s ease",
+        }}
+      />
+    </div>
+  );
+};
+
+export const PillButton = ({ children, onClick, active, color = C.blue, style, disabled, onBg }) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    style={{
+      padding: "8px 14px",
+      borderRadius: 999,
+      border: `2px solid ${active ? C.blue : C.cardBorderLight}`,
+      background: active ? C.blue : "transparent",
+      color: active ? "#FFFFFF" : (onBg ? C.textOnBgMuted : C.textMuted),
+      fontSize: 13,
+      fontWeight: 700,
+      opacity: disabled ? 0.4 : 1,
+      transition: "all .15s ease",
+      boxShadow: active ? "0 0 12px rgba(59,111,224,0.55)" : "none",
+      ...style,
+    }}
+  >
+    {children}
+  </button>
+);
+
+export const Field = ({ label, children }) => (
+  <div>
+    <div style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, marginBottom: 6, fontWeight: 700, letterSpacing: 0, textTransform: "none", textAlign: "left" }}>{label}</div>
+    {children}
+  </div>
+);
