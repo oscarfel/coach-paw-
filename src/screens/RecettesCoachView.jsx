@@ -1,7 +1,7 @@
 import { ClipboardList, Folder, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
-import { Card, Field, PillButton, SectionHead, SqueletteListe } from "../components/ui";
+import { Card, Field, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
 import { ingredientDepuisBase, rechercherAlimentsRecette, totauxRecette } from "../lib/recettes";
@@ -219,7 +219,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
       {loading ? (
         <SqueletteListe />
       ) : liste.length === 0 ? (
-        <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"}</div></Card>
+        <Card><EtatVide icone={ChefHat} texte={recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"} /></Card>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {liste.map((r) => {

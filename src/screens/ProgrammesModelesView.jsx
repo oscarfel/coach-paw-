@@ -1,6 +1,6 @@
-import { Calendar, ChevronRight, Dumbbell, Plus, Trash2, User } from "lucide-react";
+import { Calendar, ChevronRight, Dumbbell, Plus, Trash2, User, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, IconBadge, PillButton, SectionHead, SectionLabel, SqueletteListe } from "../components/ui";
+import { Card, IconBadge, PillButton, SectionHead, SectionLabel, SqueletteListe, EtatVide } from "../components/ui";
 import { formatDateDisplay } from "../lib/dates";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -160,7 +160,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
         </button>
         <SectionHead icon={User} title={<>Assigner « {editingModele.nom} » à...</>} />
         {clients.length === 0 ? (
-          <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun client pour le moment</div></Card>
+          <Card><EtatVide icone={Users} texte={"Aucun client pour le moment"} /></Card>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
             {clients.map((c) => (
@@ -267,7 +267,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           Toutes les séances de cette semaine type seront ajoutées au programme du client, avec leurs jours fixes.
         </div>
         {clients.length === 0 ? (
-          <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun client pour le moment</div></Card>
+          <Card><EtatVide icone={Users} texte={"Aucun client pour le moment"} /></Card>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {clients.map((c) => (
@@ -304,7 +304,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           {loading ? (
             <SqueletteListe />
           ) : modelesSansSemaine.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun modèle individuel pour le moment</div></Card>
+            <Card><EtatVide icone={Dumbbell} texte={"Aucun modèle individuel pour le moment"} /></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {modelesSansSemaine.map((m) => (
@@ -345,7 +345,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           {loading ? (
             <SqueletteListe />
           ) : semaines.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune semaine type pour le moment</div></Card>
+            <Card><EtatVide icone={Calendar} texte={"Aucune semaine type pour le moment"} /></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {semaines.map((s) => {

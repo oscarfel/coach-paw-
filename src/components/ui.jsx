@@ -272,3 +272,16 @@ export const EnTeteDefilement = ({ titre }) => {
     </div>
   );
 };
+
+// Écran vide : icône dans un carré teinté + message (+ précision facultative).
+export const EtatVide = ({ icone: Icone, texte, sousTexte, couleur = "#8CBEFF" }) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "14px 8px" }}>
+    {Icone && (
+      <div style={{ width: 48, height: 48, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", background: `${couleur}14`, border: `1px solid ${couleur}30` }}>
+        <Icone size={22} color={couleur} />
+      </div>
+    )}
+    <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text, whiteSpace: "pre-line", lineHeight: 1.4 }}>{texte}</div>
+    {sousTexte && <div style={{ fontSize: 13, color: C.textMuted, lineHeight: 1.45 }}>{sousTexte}</div>}
+  </div>
+);

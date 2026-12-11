@@ -1,7 +1,7 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Utensils } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MacroRing } from "../components/nutrition";
-import { Card } from "../components/ui";
+import { Card, EtatVide } from "../components/ui";
 import { formatDateDisplay, todayIso } from "../lib/dates";
 import { MEAL_DEFS } from "../lib/nutrition";
 import { C, FONT_MONO } from "../lib/theme";
@@ -89,7 +89,7 @@ export function CalendrierNutritionCoach({ repas, plan }) {
         );
       })()}
       {repasDuJour.length === 0 ? (
-        <Card><div style={{ color: C.textMuted, fontSize: 13 }}>Aucun repas enregistré ce jour-là</div></Card>
+        <Card><EtatVide icone={Utensils} texte={"Aucun repas enregistré ce jour-là"} couleur="#3AD6A0" /></Card>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {MEAL_DEFS.map((m) => {

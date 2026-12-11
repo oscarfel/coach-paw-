@@ -1,6 +1,6 @@
-import { ClipboardList, Folder, Pill, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react";
+import { ClipboardList, Folder, Pill, Plus, Send, ShoppingCart, Trash2, X, ChefHat } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, IconBadge, SectionHead, SqueletteListe } from "../components/ui";
+import { Card, IconBadge, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 
@@ -217,7 +217,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
           <>
             <SectionHead icon={Folder} title="Brouillons — à préparer et envoyer plus tard" />
             {recettesBrouillons.length === 0 ? (
-              <Card style={{ marginBottom: 20 }}><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun brouillon pour le moment</div></Card>
+              <Card style={{ marginBottom: 20 }}><EtatVide icone={Folder} texte={"Aucun brouillon pour le moment"} /></Card>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
                 {recettesBrouillons.map((r) => (
@@ -253,7 +253,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
 
             <SectionHead icon={Send} title="Envoyées" />
             {recettesEnvoyees.length === 0 ? (
-              <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune recette envoyée pour le moment</div></Card>
+              <Card><EtatVide icone={ChefHat} texte={"Aucune recette envoyée pour le moment"} /></Card>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {recettesEnvoyees.map((r) => (
@@ -310,7 +310,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
         {loading ? (
           <SqueletteListe />
         ) : listesCourses.length === 0 ? (
-          <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune liste envoyée pour le moment</div></Card>
+          <Card><EtatVide icone={ShoppingCart} texte={"Aucune liste envoyée pour le moment"} /></Card>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {listesCourses.map((l) => (
@@ -346,7 +346,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
       {loading ? (
         <SqueletteListe />
       ) : supplements.length === 0 ? (
-        <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun supplément pour le moment</div></Card>
+        <Card><EtatVide icone={Pill} texte={"Aucun supplément pour le moment"} /></Card>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {supplements.map((s) => (

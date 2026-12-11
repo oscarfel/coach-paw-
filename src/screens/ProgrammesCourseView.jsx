@@ -1,8 +1,8 @@
-import { Calendar, ChevronRight, Footprints, Plus, Send, Trash2, User } from "lucide-react";
+import { Calendar, ChevronRight, Footprints, Plus, Send, Trash2, User, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PastillesCourse, SchemaBlocsCourse } from "../components/course";
 import { ChoixDeroulant } from "../components/feuilles";
-import { Card, IconBadge, PillButton, SectionHead, SqueletteListe } from "../components/ui";
+import { Card, IconBadge, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { COURSE_NIVEAUX, COURSE_OBJECTIFS, estimerCourse } from "../lib/course";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -96,7 +96,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
         </button>
         <SectionHead icon={User} title={titre} color="#3AD6A0" />
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-          {clients.length === 0 && <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun client pour le moment</div></Card>}
+          {clients.length === 0 && <Card><EtatVide icone={Users} texte={"Aucun client pour le moment"} /></Card>}
           {clients.map((c) => (
             <Card key={c.id} onClick={() => !envoi && choisirClient(c)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", opacity: envoi ? 0.6 : 1 }}>
               <span style={{ fontSize: 14.5, color: C.text, fontWeight: 700 }}>{c.prenom} {c.nom}</span>
@@ -162,7 +162,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           {loading ? (
             <SqueletteListe />
           ) : plansFiltres.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{plans.length ? "Aucun plan pour ces filtres" : "Aucun plan type pour le moment\nCrée ton premier plan débutant, intermédiaire…"}</div></Card>
+            <Card><EtatVide icone={Calendar} couleur="#3AD6A0" texte={plans.length ? "Aucun plan pour ces filtres" : "Aucun plan type pour le moment"} sousTexte={plans.length ? null : "Crée ton premier plan débutant, intermédiaire…"} /></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {plansFiltres.map((p) => {
@@ -212,7 +212,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           {loading ? (
             <SqueletteListe />
           ) : modeles.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune séance de course pour le moment</div></Card>
+            <Card><EtatVide icone={Footprints} texte={"Aucune séance de course pour le moment"} couleur="#3AD6A0" /></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {modeles.map((m) => (

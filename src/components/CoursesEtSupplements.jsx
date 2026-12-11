@@ -5,7 +5,7 @@ import { chargerRecettesCoachPourMoi } from "../lib/recettes";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { RecettesClient } from "./RecettesClient";
-import { Card, SectionHead } from "./ui";
+import { Card, SectionHead, EtatVide } from "./ui";
 
 export function ListeCoursesClient({ liste, profilId, onClose }) {
   const items = (liste?.items || []).map(normaliserItemCourse);
@@ -61,7 +61,7 @@ export function ListeCoursesClient({ liste, profilId, onClose }) {
         </div>
 
         {total === 0 ? (
-          <div style={{ color: C.textMuted, fontSize: 13.5, textAlign: "center", padding: "24px 0 8px" }}>Ton coach ne t'a pas encore envoyé de liste de courses</div>
+          <EtatVide icone={ShoppingCart} texte={"Ton coach ne t'a pas encore envoyé de liste de courses"} />
         ) : (
           <>
             {/* Barre compacte avec le caddie qui avance */}

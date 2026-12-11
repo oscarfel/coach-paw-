@@ -2,7 +2,7 @@ import { ChevronDown, ClipboardList, X, ChefHat, Salad } from "lucide-react";
 import { useState } from "react";
 import { totauxRecette } from "../lib/recettes";
 import { C } from "../lib/theme";
-import { Card, SectionHead } from "./ui";
+import { Card, SectionHead, EtatVide } from "./ui";
 import { ICONE_LIGNE } from "../lib/styles";
 
 export function RecettesClient({ recettes, onClose }) {
@@ -15,7 +15,7 @@ export function RecettesClient({ recettes, onClose }) {
           <button onClick={onClose} style={{ background: "transparent", border: "none", color: C.textMuted }}><X size={18} /></button>
         </div>
         {recettes.length === 0 ? (
-          <div style={{ color: C.textMuted, fontSize: 13.5, textAlign: "center", padding: 10 }}>Ton coach ne t'a pas encore envoyé de recette</div>
+          <EtatVide icone={ChefHat} texte={"Ton coach ne t'a pas encore envoyé de recette"} />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {recettes.map((r) => {

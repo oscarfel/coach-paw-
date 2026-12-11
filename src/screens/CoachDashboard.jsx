@@ -2,7 +2,7 @@ import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Du
 import { useEffect, useMemo, useState } from "react";
 import { AddClientForm, GestionSuiviClients } from "../components/coachClient";
 import { SideMenu } from "../components/navigation";
-import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe, EnTeteDefilement } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe, EnTeteDefilement, EtatVide } from "../components/ui";
 import { rattraperSeancesOubliees } from "../lib/api";
 import { formatDateDisplay, formatDerniereConnexion, formatDureeSuivi, parseDateFlexible, todayIso } from "../lib/dates";
 import { appShellStyle } from "../lib/layout";
@@ -571,7 +571,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             </div>
 
             {clientsFiltres.length === 0 ? (
-              <Card><div style={{ color: C.textMuted, fontSize: 13, textAlign: "center" }}>Aucun client trouvé</div></Card>
+              <Card><EtatVide icone={Search} texte={"Aucun client trouvé"} /></Card>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {clientsFiltres.map((c) => carteClient(c))}

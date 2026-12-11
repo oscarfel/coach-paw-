@@ -1,4 +1,4 @@
-import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon } from "lucide-react";
+import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon, Utensils } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { JourDetailModal, MiniCalendarClient, ResetPasswordCard } from "../components/coachClient";
@@ -6,7 +6,7 @@ import { PastillesCourse } from "../components/course";
 import { NouveautesClientModal } from "../components/nouveautes";
 import { RoutineMobiliteModal } from "../components/routines";
 import { EtiquetteNonValidee, PopupSeanceNonValidee } from "../components/seances";
-import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel, SqueletteListe, EnTeteDefilement } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel, SqueletteListe, EnTeteDefilement, EtatVide } from "../components/ui";
 import { appelApi, supprimerLignes } from "../lib/api";
 import { PHOTO_CATS } from "../lib/bilans";
 import { estSeanceCourse, estimerCourse, programmeVisibleCetteSemaine, semaineDuPlan } from "../lib/course";
@@ -629,10 +629,10 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           const ilYa30 = Date.now() - 30 * 86400000;
           const seances30 = seancesAvecSeries.filter((x) => new Date(x.date).getTime() >= ilYa30).length;
           const dernierBilan = checkins.length ? checkins[checkins.length - 1] : null;
-          const tuile = { display: "flex", flexDirection: "column", justifyContent: "center", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(110,150,255,0.35)", borderRadius: 18, padding: "12px 10px", textAlign: "center", boxShadow: "0 0 14px rgba(76,125,240,0.18)" };
+          const tuile = { display: "flex", flexDirection: "column", justifyContent: "center", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(150,175,255,0.16)", borderRadius: 18, padding: "12px 10px", textAlign: "center" };
           return (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 18 }}>
-              <div onClick={() => { setTab("bilans"); setTimeout(() => { const el = document.getElementById("coach-poids-chart"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }} style={{ ...tuile, cursor: "pointer", border: "1.5px solid rgba(255,170,50,0.9)", boxShadow: "0 0 0 1px rgba(255,150,30,0.4), 0 0 22px rgba(255,150,30,0.55), 0 0 8px rgba(255,190,80,0.55)" }}>
+              <div onClick={() => { setTab("bilans"); setTimeout(() => { const el = document.getElementById("coach-poids-chart"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }} style={{ ...tuile, cursor: "pointer" }}>
                 <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>{dernierPoids != null ? Number(dernierPoids).toFixed(1).replace(".", ",") : "—"}<span style={{ fontSize: 12, color: C.textMuted, fontWeight: 700 }}> kg</span></div>
                 <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 2 }}>Poids{client.poids_objectif ? ` · obj. ${client.poids_objectif}` : ""}</div>
                 {deltaPoids != null && deltaPoids !== 0 && <div style={{ fontSize: 12, fontWeight: 800, color: "#F5C542", marginTop: 3 }}>{deltaPoids > 0 ? "+" : ""}{deltaPoids.toFixed(1).replace(".", ",")} kg</div>}
@@ -641,7 +641,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                 <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>{seances30}</div>
                 <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 2 }}>Séances · 30 j</div>
               </div>
-              <div onClick={() => { setTab("bilans"); setTimeout(() => { const el = document.getElementById("coach-bilans-list"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }} style={{ ...tuile, cursor: "pointer", border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "0 0 0 1px rgba(140,190,255,0.35), 0 0 22px rgba(120,180,255,0.55), 0 0 8px rgba(160,205,255,0.5)" }}>
+              <div onClick={() => { setTab("bilans"); setTimeout(() => { const el = document.getElementById("coach-bilans-list"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }} style={{ ...tuile, cursor: "pointer" }}>
                 <div style={{ fontSize: 22, fontWeight: 800, color: dernierBilan ? C.text : C.textDim }}>{dernierBilan ? formatDateDisplay(dernierBilan.date) : "—"}</div>
                 <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 2 }}>Dernier bilan</div>
               </div>
@@ -815,7 +815,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
               <Plus size={16} /> Ajouter une routine
             </button>
             {routinesMobilite.length === 0 ? (
-              <Card><div style={{ color: C.textMuted, fontSize: 13 }}>Aucune routine de mobilité pour ce client</div></Card>
+              <Card><EtatVide icone={RotateCcw} texte={"Aucune routine de mobilité pour ce client"} /></Card>
             ) : (
               routinesMobilite.map((r) => (
                 <Card key={r.id}>
@@ -1130,7 +1130,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
               )}
             </Card>
             {repas.length === 0 ? (
-              <Card><div style={{ color: C.textMuted, fontSize: 13 }}>Aucun repas enregistré</div></Card>
+              <Card><EtatVide icone={Utensils} texte={"Aucun repas enregistré"} couleur="#3AD6A0" /></Card>
             ) : (
               <CalendrierNutritionCoach repas={repas} plan={planAlimentaire} />
             )}

@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { PastillesCourse } from "../components/course";
 import { CalendrierSeances, EtiquetteNonValidee, MedalBadge, PopupSeanceNonValidee, TrophyIcon } from "../components/seances";
-import { Card, ProgressBar, SectionLabel } from "../components/ui";
+import { Card, ProgressBar, SectionLabel, EtatVide } from "../components/ui";
 import { estimerCourse } from "../lib/course";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL, jourDuJourFr } from "../lib/jours";
 import { COURSES_POINTS_MAX, COURSES_POINTS_PAR_ARTICLE } from "../lib/listesCourses";
@@ -734,7 +734,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {programmesCycle.length === 0 ? (
-                <Card><div style={{ color: C.textMuted, fontSize: 13, textAlign: "center" }}>{programmesJourFixe.length > 0 ? "Aucune autre séance" : "Ton coach ne t'a pas encore assigné de séance"}</div></Card>
+                <Card><EtatVide icone={Dumbbell} texte={programmesJourFixe.length > 0 ? "Aucune autre séance" : "Ton coach ne t'a pas encore assigné de séance"} /></Card>
               ) : programmesCycle.map((p, pIdx) => (
                 <Card
                   key={p.id}
