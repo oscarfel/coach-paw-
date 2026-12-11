@@ -6,7 +6,7 @@ import { VideoPlayer, VideoThumb } from "../components/video";
 import { C, FONT_MONO, FONT_SANS } from "../lib/theme";
 import { ICONE_LIGNE } from "../lib/styles";
 
-export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeNom, onSaveNotePerso }) {
+export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeNom, onSaveNotePerso, actuel }) {
   const [open, setOpen] = useState(false);
   const [poids, setPoids] = useState("");
   const [reps, setReps] = useState("");
@@ -71,24 +71,14 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
     return C.red;
   };
 
-  // Remplissage segmenté : chaque série effective (hors échauffement) colore sa portion de la carte
-  const cardFillGradient = () => {
-    if (seriesEffectivesValidees === 0 || ex.type === "cardio") {
-      return progressionPct > 0
-        ? `linear-gradient(to right, ${C.green} 0%, ${C.green} ${progressionPct}%, ${C.card} ${progressionPct}%, ${C.card} 100%)`
-        : C.card;
-    }
-    const segWidth = 100 / ex.sets;
-    const stops = [];
-    let cursor = 0;
-    log.sets.slice(nbEchauffement).forEach((s, i) => {
-      const color = compareSetColor(i, s.poids, s.reps);
-      stops.push(`${color} ${cursor}%`, `${color} ${cursor + segWidth}%`);
-      cursor += segWidth;
-    });
-    stops.push(`${C.card} ${cursor}%`, `${C.card} 100%`);
-    return `linear-gradient(to right, ${stops.join(", ")})`;
-  };
+  // Segments de progression : un par série effective (hors échauffement), coloré selon la
+  // comparaison avec la même série de la dernière séance (vert mieux, jaune pareil, rouge moins).
+  const segmentsSeries = ex.type === "cardio"
+    ? [log.sets.length > 0 ? C.green : null]
+    : Array.from({ length: ex.sets || 0 }, (_, i) => {
+        const s = log.sets[nbEchauffement + i];
+        return s ? compareSetColor(i, s.poids, s.reps) : null;
+      });
 
   const submit = () => {
     if (ex.type === "cardio") {
@@ -116,10 +106,12 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
       style={{
         padding: 0,
         overflow: "hidden",
-        background: cardFillGradient(),
-        transition: "background 0.4s ease",
-        border: progressionPct >= 100 ? `2px solid ${C.green}` : "2px solid rgba(245,197,66,0.9)",
-        boxShadow: progressionPct >= 100 ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(58,214,160,0.4), 0 0 22px rgba(58,214,160,0.5), 0 10px 28px rgba(0,0,0,0.4)" : "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(245,197,66,0.35), 0 0 22px rgba(245,197,66,0.4), 0 10px 28px rgba(0,0,0,0.4)",
+        background: progressionPct >= 100 ? `linear-gradient(160deg, rgba(58,214,160,0.10), rgba(58,214,160,0) 60%), ${C.card}` : C.card,
+        transition: "border-color .3s ease, box-shadow .3s ease, opacity .3s ease",
+        // Terminé : vert. En cours : bleu, seul exercice mis en avant. À venir : neutre.
+        border: progressionPct >= 100 ? "1.5px solid rgba(58,214,160,0.6)" : actuel ? "1.5px solid rgba(110,150,255,0.75)" : "1px solid rgba(150,175,255,0.14)",
+        boxShadow: actuel && progressionPct < 100 ? "0 0 0 4px rgba(76,125,240,0.14), 0 10px 28px rgba(0,0,0,0.35)" : "0 10px 28px rgba(0,0,0,0.3)",
+        opacity: progressionPct >= 100 && !actuel ? 0.85 : 1,
         borderRadius: 22,
       }}
     >
@@ -165,9 +157,9 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
               ) : (
                 <>
                   {seriesEffectivesValidees}/{ex.sets} séries
-                  {nbEchauffement > 0 && <span style={{ color: "#F5C542" }}> · {Math.min(log.sets.length, nbEchauffement)}/{nbEchauffement} échauffement</span>}
+                  {nbEchauffement > 0 && <span style={{ color: "#F5C542" }}> · {Math.min(log.sets.length, nbEchauffement)}/{nbEchauffement} échauff.</span>}
                   {derniereSerieGlobale && (
-                    <span style={{ color: C.blue }}> · dernière fois {derniereSerieGlobale.poids}kg × {derniereSerieGlobale.reps}</span>
+                    <span style={{ display: "block", color: "#8CB0FF" }}>Dernière fois : {derniereSerieGlobale.poids} kg × {derniereSerieGlobale.reps}</span>
                   )}
                 </>
               )}
@@ -190,6 +182,13 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
           />
         </div>
       </button>
+      {segmentsSeries.length > 0 && segmentsSeries.length <= 12 && (
+        <div style={{ display: "flex", gap: 4, padding: "0 14px 12px" }}>
+          {segmentsSeries.map((couleur, i) => (
+            <div key={i} style={{ flex: 1, height: 4, borderRadius: 99, background: couleur || "rgba(255,255,255,0.08)", transition: "background .3s ease" }} />
+          ))}
+        </div>
+      )}
 
       {showNotePerso && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 175, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={closeNotePerso}>

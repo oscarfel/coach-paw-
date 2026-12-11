@@ -228,7 +228,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     };
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [rest?.startedAt, rest?.termine]);
+  }, [rest?.startedAt, rest?.termine, rest?.total]);
 
   // Si l'utilisateur revient sur l'app alors que le repos est déjà fini (il était ailleurs),
   // on relance l'alerte pour être sûr qu'il ne la manque pas.
@@ -242,6 +242,19 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, [rest?.termine]);
 
+  // +15 s / -15 s pendant le repos : on change la durée totale (le départ reste le même).
+  // Jamais en dessous d'1 s restante : pour finir le repos, il y a le bouton dédié.
+  const ajusterRepos = (delta) => {
+    setRest((r) => {
+      if (!r || r.termine) return r;
+      const ecoule = Math.floor((Date.now() - r.startedAt) / 1000);
+      const total = Math.max(ecoule + 1, r.total + delta);
+      const maj = { ...r, total, left: total - ecoule };
+      localStorage.setItem(restKey, JSON.stringify(maj));
+      return maj;
+    });
+  };
+
   const arreterAlerteRepos = () => {
     localStorage.removeItem(restKey);
     setRest(null);
@@ -253,12 +266,21 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
   }, []);
 
   const totalSets = Object.values(logs).reduce((a, l) => a + l.sets.length, 0);
+  // Progression de la séance (séries effectives, hors échauffement) et exercice en cours
+  const seriesFaitesEx = (ex) => {
+    const n = logs[ex.id]?.sets?.length || 0;
+    return ex.type === "cardio" ? Math.min(1, n) : Math.min(ex.sets || 0, Math.max(0, n - (ex.echauffement || 0)));
+  };
+  const seriesPrevues = programme.exercices.reduce((a, ex) => a + (ex.type === "cardio" ? 1 : ex.sets || 0), 0);
+  const seriesFaites = programme.exercices.reduce((a, ex) => a + seriesFaitesEx(ex), 0);
+  const exerciceActuelId = (programme.exercices.find((ex) => seriesFaitesEx(ex) < (ex.type === "cardio" ? 1 : ex.sets || 0)) || {}).id;
 
   const validateSet = (ex, set, estEchauffement) => {
     unlockAudio();
     let setNumber = 1;
     setLogs((prev) => {
-      setNumber = (prev[ex.id]?.sets?.length || 0) + 1;
+      // Numéro de la série EFFECTIVE : les séries d'échauffement (rangées en premier) ne comptent pas
+      setNumber = Math.max(1, (prev[ex.id]?.sets?.length || 0) + 1 - (ex.echauffement || 0));
       return {
         ...prev,
         [ex.id]: { ...prev[ex.id], sets: [...(prev[ex.id]?.sets || []), set] },
@@ -278,7 +300,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
         const partenaires = [];
         for (let j = idx - 1; j >= 0 && programme.exercices[j]?.groupeSuperset === ex.groupeSuperset; j--) partenaires.push(programme.exercices[j]);
         for (let j = idx + 1; j < programme.exercices.length && programme.exercices[j]?.groupeSuperset === ex.groupeSuperset; j++) partenaires.push(programme.exercices[j]);
-        const unPartenaireEnRetard = partenaires.some((p) => (logs[p.id]?.sets.length || 0) < setNumber);
+        const unPartenaireEnRetard = partenaires.some((p) => (logs[p.id]?.sets.length || 0) - (p.echauffement || 0) < setNumber);
         if (unPartenaireEnRetard) return;
       }
     } catch (err) {
@@ -302,7 +324,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
   const nettoyerStockageSession = ({ supprimerBrouillon = false } = {}) => {
     if (supprimerBrouillon) {
       const live = lireLive();
-      if (live?.id) supprimerBrouillonSeance(live.id).catch(() => {});
+      if (live?.id) supprimerBrouillonSeance(live.id).catch((err) => console.error("Réinitialiser : brouillon non supprimé :", err?.message || err));
     }
     localStorage.removeItem(liveKey);
     localStorage.removeItem(startTimeKey);
@@ -447,6 +469,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
         programme={programme}
         history={history}
         onSkip={arreterAlerteRepos}
+        onAjuster={ajusterRepos}
         onUpdateSet={(poids, reps) => updateLastSet(rest.exId, poids, reps)}
       />
     );
@@ -456,7 +479,13 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 24, color: C.textOnBg }}>{programme.nom}</div>
-        <div style={{ fontSize: 12, color: C.textOnBgMuted }}>{programme.muscle} · {totalSets} séries validées</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 4 }}>
+          <span style={{ fontSize: 12.5, color: C.textOnBgMuted }}>{programme.muscle}</span>
+          <span style={{ fontSize: 12.5, fontWeight: 800, color: seriesPrevues && seriesFaites >= seriesPrevues ? C.green : C.text }}><span style={{ fontVariantNumeric: "tabular-nums" }}>{seriesFaites}/{seriesPrevues}</span> séries</span>
+        </div>
+        <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginTop: 8 }}>
+          <div style={{ height: "100%", width: `${seriesPrevues ? Math.min(100, (seriesFaites / seriesPrevues) * 100) : 0}%`, borderRadius: 99, background: seriesPrevues && seriesFaites >= seriesPrevues ? C.green : "linear-gradient(90deg, #4C7DF0, #7FA0FF)", transition: "width .5s cubic-bezier(.2,.8,.2,1)" }} />
+        </div>
       </div>
 
       {programme.echauffementGeneral && (
@@ -520,7 +549,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
           }
           return blocks.map((block, bi) =>
             block.type === "superset" ? (
-              <div key={bi} style={{ border: `3px solid ${C.blue}`, borderRadius: 16, padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+              <div key={bi} style={{ border: "1.5px solid rgba(91,140,255,0.55)", borderRadius: 18, padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <Zap size={13} color={C.blue} />
                   <span style={{ fontSize: 12, fontWeight: 600, color: C.blue, textTransform: "none", letterSpacing: 0 }}>Superset · {block.exs.length} exercices</span>
@@ -535,6 +564,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
                     onVideo={attachVideo}
                     programmeNom={programme.nom}
                     onSaveNotePerso={onSaveNotePerso}
+                    actuel={ex.id === exerciceActuelId}
                   />
                 ))}
               </div>
@@ -548,6 +578,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
                 onVideo={attachVideo}
                 programmeNom={programme.nom}
                 onSaveNotePerso={onSaveNotePerso}
+                actuel={block.exs[0].id === exerciceActuelId}
               />
             )
           );

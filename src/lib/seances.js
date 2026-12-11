@@ -91,10 +91,17 @@ export async function synchroniserBrouillonSeance({ profilId, programme, logs, s
   return { id, date, envoyees: [...gardees, ...ajoutees] };
 }
 
+// La base peut refuser une suppression SANS renvoyer d'erreur (règle RLS absente) : on
+// vérifie donc le nombre de lignes réellement supprimées et on lève une erreur claire.
 export async function supprimerBrouillonSeance(id) {
   if (!id) return;
-  await supabase.from("series").delete().eq("seance_id", id);
-  await supabase.from("seances").delete().eq("id", id);
+  const { error: errSeries } = await supabase.from("series").delete().eq("seance_id", id);
+  if (errSeries) throw errSeries;
+  const { data, error } = await supabase.from("seances").delete().eq("id", id).select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Suppression du brouillon refusée par la base (script 20261211_suppression_seances_faites.sql à lancer ?)");
+  }
 }
 
 // Charge les séries de nombreuses séances sans être tronqué : Supabase ne renvoie que

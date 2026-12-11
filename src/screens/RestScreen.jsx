@@ -3,9 +3,17 @@ import { useEffect, useState } from "react";
 import { Card, IconBadge } from "../components/ui";
 import { C, FONT_DISPLAY, FONT_SANS } from "../lib/theme";
 
-export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
+// 95 -> "1:35", 45 -> "45 s"
+const fmtRepos = (s) => {
+  const n = Math.max(0, Math.round(s || 0));
+  return n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${n} s`;
+};
+
+export function RestScreen({ rest, programme, history, onSkip, onUpdateSet, onAjuster }) {
   const exIndex = programme.exercices.findIndex((e) => e.id === rest.exId);
   const ex = programme.exercices[exIndex];
+  const [poids, setPoids] = useState(rest.poids != null ? String(rest.poids) : "");
+  const [reps, setReps] = useState(rest.reps != null ? String(rest.reps) : "");
 
   // Sécurité : si l'exercice n'est pas retrouvé (identifiant introuvable), on ne plante pas —
   // on affiche un écran de repos minimal avec juste un bouton pour continuer.
@@ -33,8 +41,6 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
         : null)
     : { label: `Prochaine série · ${rest.setNumber + 1}/${ex.sets}`, nom: ex.nom, last: history[`${programme.nom}::${ex.nom}`]?.sets?.[rest.setNumber] };
 
-  const [poids, setPoids] = useState(rest.poids != null ? String(rest.poids) : "");
-  const [reps, setReps] = useState(rest.reps != null ? String(rest.reps) : "");
 
   const pct = rest.total > 0 ? Math.min(100, ((rest.total - rest.left) / rest.total) * 100) : 100;
   const ringRadius = 92;
@@ -55,8 +61,8 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
       </div>
 
       {nextInfo ? (
-        <Card style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: 14, border: "1.5px solid rgba(140,190,255,0.85)", boxShadow: "0 0 20px rgba(120,170,255,0.45), 0 8px 24px rgba(0,0,0,0.4)" }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(110,150,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" }}>
+        <Card style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: 14 }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(150,175,255,0.16)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" }}>
             {nextInfo.image ? (
               <img src={nextInfo.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
@@ -87,7 +93,8 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
             <div style={{ fontSize: 14, color: C.textMuted, marginTop: 4 }}>C'est reparti 💪</div>
           </div>
         ) : (
-          <div style={{ position: "relative", width: 240, height: 240, filter: "drop-shadow(0 0 18px rgba(255,170,50,0.45))" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <div style={{ position: "relative", width: 240, height: 240, filter: "drop-shadow(0 0 14px rgba(255,170,50,0.28))" }}>
             <svg width="240" height="240" viewBox="0 0 220 220">
               <defs>
                 <linearGradient id="restGrad" x1="0" y1="0" x2="1" y2="1">
@@ -95,7 +102,7 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
                   <stop offset="100%" stopColor="#F58A20" />
                 </linearGradient>
               </defs>
-              <circle cx="110" cy="110" r={ringRadius} fill="rgba(255,255,255,0.03)" stroke="rgba(110,150,255,0.25)" strokeWidth="14" />
+              <circle cx="110" cy="110" r={ringRadius} fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.07)" strokeWidth="14" />
               <circle
                 cx="110" cy="110" r={ringRadius} fill="none" stroke="url(#restGrad)" strokeWidth="14"
                 strokeDasharray={ringCirc} strokeDashoffset={ringOffset}
@@ -104,9 +111,19 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
               />
             </svg>
             <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ fontFamily: FONT_SANS, fontSize: 64, color: C.text, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.03em" }}>{rest.left}</div>
-              <div style={{ fontSize: 13, color: C.textMuted, fontWeight: 600, marginTop: 4 }}>secondes</div>
+              <div style={{ fontFamily: FONT_SANS, fontSize: 60, color: C.text, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{fmtRepos(rest.left)}</div>
+              <div style={{ fontSize: 13, color: C.textMuted, fontWeight: 600, marginTop: 6 }}>sur {fmtRepos(rest.total)}</div>
             </div>
+          </div>
+          {onAjuster && (
+            <div style={{ display: "flex", gap: 10 }}>
+              {[-15, 15].map((d) => (
+                <button key={d} onClick={() => onAjuster(d)} style={{ minWidth: 84, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, borderRadius: 999, padding: "9px 16px", fontWeight: 800, fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
+                  {d > 0 ? "+" : "−"}15 s
+                </button>
+              ))}
+            </div>
+          )}
           </div>
         )}
       </div>
@@ -131,7 +148,7 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet }) {
           width: "100%", border: "none", borderRadius: 16, padding: "16px", fontWeight: 800, fontSize: 16,
           background: rest.termine ? C.amber : C.blue,
           backgroundImage: rest.termine ? "linear-gradient(135deg,#FFD25A,#F5A020)" : "linear-gradient(135deg,#5B8CFF,#2F5BD0)",
-          boxShadow: rest.termine ? "0 6px 24px rgba(255,170,50,0.55)" : "0 6px 24px rgba(59,111,224,0.55)",
+          boxShadow: rest.termine ? "0 6px 20px rgba(255,170,50,0.35)" : "0 4px 14px rgba(59,111,224,0.3)",
           color: rest.termine ? "#3D2600" : "#FFFFFF",
         }}
       >
