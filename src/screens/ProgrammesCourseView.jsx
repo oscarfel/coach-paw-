@@ -8,6 +8,7 @@ import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { CourseSeanceForm } from "./CourseSeanceForm";
 import { PlanCourseGenerateur } from "./PlanCourseGenerateur";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function ProgrammesCourseView({ coachId, clients, fireToast }) {
   const [onglet, setOnglet] = useState("plans"); // "plans" | "seances"
@@ -135,8 +136,8 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
       )}
 
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-        <PillButton active={onglet === "plans"} onClick={() => setOnglet("plans")} onBg style={{ flex: 1, justifyContent: "center" }}>📅 Plans du mois</PillButton>
-        <PillButton active={onglet === "seances"} onClick={() => setOnglet("seances")} onBg style={{ flex: 1, justifyContent: "center" }}>🏃 Séances</PillButton>
+        <PillButton active={onglet === "plans"} onClick={() => setOnglet("plans")} onBg style={{ flex: 1, justifyContent: "center" }}><Calendar size={14} style={ICONE_LIGNE} />Plans du mois</PillButton>
+        <PillButton active={onglet === "seances"} onClick={() => setOnglet("seances")} onBg style={{ flex: 1, justifyContent: "center" }}><Footprints size={14} style={ICONE_LIGNE} />Séances</PillButton>
       </div>
 
       {sqlManquant && (
@@ -161,7 +162,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           {loading ? (
             <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
           ) : plansFiltres.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{plans.length ? "Aucun plan pour ces filtres" : "Aucun plan type pour le moment 📅\nCrée ton premier plan débutant, intermédiaire…"}</div></Card>
+            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{plans.length ? "Aucun plan pour ces filtres" : "Aucun plan type pour le moment\nCrée ton premier plan débutant, intermédiaire…"}</div></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {plansFiltres.map((p) => {
@@ -211,7 +212,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           {loading ? (
             <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
           ) : modeles.length === 0 ? (
-            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune séance de course pour le moment 🏃</div></Card>
+            <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune séance de course pour le moment</div></Card>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {modeles.map((m) => (

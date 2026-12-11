@@ -1,4 +1,4 @@
-import { Calendar, ChevronRight, Dumbbell, Footprints, GripVertical, Trash2, X } from "lucide-react";
+import { Calendar, ChevronRight, Dumbbell, Footprints, GripVertical, Trash2, X, Moon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FeuilleBas, TuileChoix } from "../components/feuilles";
 import { Card, SectionHead } from "../components/ui";
@@ -7,6 +7,7 @@ import { estSeanceCourse, programmeVisibleCetteSemaine } from "../lib/course";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL } from "../lib/jours";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { ICONE_LIGNE } from "../lib/styles";
 
 // « Nouvelle séance » : d'abord le type (Musculation, Course à pied… d'autres viendront),
 // puis l'éditeur correspondant. Une séance existante s'ouvre directement dans le bon éditeur.
@@ -149,7 +150,7 @@ export function OrganiserSemaine({ clientId, onClose, onCreated, fireToast }) {
                   <div style={{ fontSize: 12.5, fontWeight: 900, color: duJour.length ? "#F5B833" : C.textDim, paddingTop: duJour.length ? 15 : 9 }}>{j ? JOURS_SEMAINE_LABEL[j] : "Libre"}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {duJour.length ? duJour.map(carteSeance) : (
-                      <div style={{ fontSize: 12.5, color: C.textDim, padding: "8px 10px", borderRadius: 12, border: "1px dashed rgba(255,255,255,0.1)" }}>😴 Repos</div>
+                      <div style={{ fontSize: 12.5, color: C.textDim, padding: "8px 10px", borderRadius: 12, border: "1px dashed rgba(255,255,255,0.1)" }}><Moon size={13} style={ICONE_LIGNE} />Repos</div>
                     )}
                   </div>
                 </div>

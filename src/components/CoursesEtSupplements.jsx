@@ -68,7 +68,7 @@ export function ListeCoursesClient({ liste, profilId, onClose }) {
             <div style={{ position: "relative", height: 30, margin: "14px 0 4px" }}>
               <div style={{ position: "absolute", left: 0, right: 0, top: 13, height: 6, borderRadius: 999, background: "rgba(255,255,255,0.08)" }} />
               <div style={{ position: "absolute", left: 0, top: 13, height: 6, borderRadius: 999, width: `${pct}%`, background: "linear-gradient(90deg,#3B6FE0,#3AD6A0)", boxShadow: "0 0 10px rgba(58,214,160,0.5)", transition: "width .5s cubic-bezier(.34,1.3,.64,1)" }} />
-              <div style={{ position: "absolute", top: 0, left: `calc(${pct}% - ${pct * 0.26}px)`, fontSize: 22, lineHeight: 1, transition: "left .5s cubic-bezier(.34,1.3,.64,1)", transform: "scaleX(-1)" }}>🛒</div>
+              <div style={{ position: "absolute", top: 0, left: `calc(${pct}% - ${pct * 0.26}px)`, fontSize: 22, lineHeight: 1, transition: "left .5s cubic-bezier(.34,1.3,.64,1)", transform: "scaleX(-1)" }}><ShoppingCart size={22} color="#8CBEFF" /></div>
             </div>
             <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 14 }}>
               {reste === 0 ? "Courses terminées, bravo ! 🎉" : `Encore ${reste} produit${reste > 1 ? "s" : ""}, tu tiens le bon bout 💪`}

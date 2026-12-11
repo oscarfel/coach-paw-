@@ -1,4 +1,4 @@
-import { Check, Dumbbell, GripVertical, Plus, Trash2, X, Zap } from "lucide-react";
+import { Check, Dumbbell, GripVertical, Plus, Trash2, X, Zap, Footprints, Flame, Target } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CaseChoix, ChoixDeroulant, FeuilleBas, OptionFeuille } from "../components/feuilles";
 import { ExercicePickerInline, RPEPickerModal, RepRangePickerModal, RepoPickerModal, TempoPickerModal } from "../components/muscuChoix";
@@ -7,7 +7,7 @@ import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
 import { JOURS_SEMAINE } from "../lib/jours";
 import { ECHAUFFEMENT_PRESETS, couleurRpe, formatRepos, infoFourchette } from "../lib/muscu";
-import { inputStyle } from "../lib/styles";
+import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C, FONT_MONO } from "../lib/theme";
 import { getYouTubeEmbedId } from "../lib/videos";
 import { supabase } from "../supabaseClient";
@@ -480,7 +480,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
             <div style={{ fontSize: 16, fontWeight: 900, color: C.text, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ex.nom}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
               {ex.type === "cardio"
-                ? <span style={{ fontSize: 14, fontWeight: 900, color: col, marginRight: 3 }}>🏃 {ex.dureeMinutes || 0} min</span>
+                ? <span style={{ fontSize: 14, fontWeight: 900, color: col, marginRight: 3 }}><Footprints size={13} style={ICONE_LIGNE} />{ex.dureeMinutes || 0} min</span>
                 : <span style={{ fontSize: 14, fontWeight: 900, color: col, marginRight: 3 }}>{ex.sets} série{ex.sets > 1 ? "s" : ""}{(ex.echauffement || 0) > 0 && <span style={{ fontSize: 12, color: C.amber }}> +{ex.echauffement} éch.</span>}</span>}
               {ranges && <span style={chip}><span style={chipLib}>Reps</span>{ranges.replace(" reps", "")}</span>}
               {Number(ex.rest) > 0 && <span style={chip}><span style={chipLib}>Repos</span>{formatRepos(ex.rest)}</span>}
@@ -513,13 +513,13 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
           {!estModele && <ChoixDeroulant label="Jour" valeur={jourFixe} onChange={setJourFixe} couleur="#F5B833" options={optionsJour} />}
 
           <div>
-            <CaseChoix label="🔥 Échauffement général (optionnel)" valeur={presetsActifs.map((p) => p.label).join(" · ")} placeholder="Choisir un type d'échauffement…" onClick={() => setShowEchauffementPicker(true)} couleur="#F5B833" />
+            <CaseChoix label="Échauffement général (optionnel)" valeur={presetsActifs.map((p) => p.label).join(" · ")} placeholder="Choisir un type d'échauffement…" onClick={() => setShowEchauffementPicker(true)} couleur="#F5B833" />
             <textarea value={echauffementGeneral} onChange={(e) => setEchauffementGeneral(e.target.value)} rows={2}
               placeholder="ex : 5 min de vélo + rotations articulaires — ou choisis un type ci-dessus"
               style={{ ...champ, marginTop: 8, fontSize: 13.5, resize: "none" }} />
           </div>
           {showEchauffementPicker && (
-            <FeuilleBas titre="🔥 Type d'échauffement" sousTitre="Plusieurs choix possibles" couleur="#F5B833" onClose={() => setShowEchauffementPicker(false)}>
+            <FeuilleBas titre="Type d'échauffement" sousTitre="Plusieurs choix possibles" couleur="#F5B833" onClose={() => setShowEchauffementPicker(false)}>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 {ECHAUFFEMENT_PRESETS.map((preset) => {
                   const actif = lignesEchauf.includes(preset.texte);
@@ -612,7 +612,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
                       <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#170B33", background: VIOLET }}>{n + 1}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 900, color: VIOLET }}>⚡ Superset</div>
+                      <div style={{ fontSize: 14, fontWeight: 900, color: VIOLET }}><Zap size={14} style={ICONE_LIGNE} />Superset</div>
                       <div style={{ fontSize: 11.5, color: C.textMuted, fontWeight: 600 }}>{Number(dernier.rest) > 0 ? `Repos ${formatRepos(dernier.rest)} après le tour` : "Pas de repos après le tour"}</div>
                     </div>
                     <button type="button" onClick={() => degrouperSuperset(u.groupe)} style={{ background: "rgba(167,139,250,0.14)", border: `1px solid ${VIOLET}88`, color: VIOLET, fontSize: 11.5, fontWeight: 800, borderRadius: 999, padding: "5px 10px" }}>Dégrouper</button>
@@ -642,7 +642,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
                 style={{ flex: 1, borderRadius: 14, padding: "12px", fontWeight: 900, fontSize: 14.5, border: "none", color: selectedForSuperset.length >= 2 ? "#170B33" : VIOLET,
                   background: selectedForSuperset.length >= 2 ? `linear-gradient(135deg, #C4B5FD, ${VIOLET})` : "rgba(167,139,250,0.12)",
                   boxShadow: selectedForSuperset.length >= 2 ? `0 6px 22px ${VIOLET}66` : "none", animation: selectedForSuperset.length >= 2 ? "boutonPulse 1.4s ease-in-out infinite" : "none" }}>
-                {selectedForSuperset.length >= 2 ? `⚡ Grouper en superset (${selectedForSuperset.length})` : "Sélectionne encore 1 exercice"}
+                {selectedForSuperset.length >= 2 ? `Grouper en superset (${selectedForSuperset.length})` : "Sélectionne encore 1 exercice"}
               </button>
             </div>
           )}
@@ -678,7 +678,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
             updateExercice(i, "objectifRepsRangeParSerie", r);
           };
           return (
-            <FeuilleBas titre={ex.nom} sousTitre={ex.groupeSuperset ? "⚡ Fait partie d'un superset" : null} couleur="#5B8CFF" zIndex={200} onClose={() => setExpandedIdx(null)}>
+            <FeuilleBas titre={ex.nom} sousTitre={ex.groupeSuperset ? "Fait partie d'un superset" : null} couleur="#5B8CFF" zIndex={200} onClose={() => setExpandedIdx(null)}>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {ex.type === "cardio" ? (
                   <div><div style={etiquette}>Durée (minutes)</div><input type="number" inputMode="numeric" style={{ ...champ, fontWeight: 800 }} value={ex.dureeMinutes || ""} onChange={(e) => updateExercice(i, "dureeMinutes", parseInt(e.target.value) || 0)} /></div>
@@ -688,9 +688,9 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
                       <div><div style={etiquette}>Séries</div>{compteur(ex.sets, () => changerSeries(Math.max(1, ex.sets - 1)), () => changerSeries(ex.sets + 1))}</div>
                       <CaseChoix label="Repos" valeur={formatRepos(ex.rest)} onClick={() => setShowRepoPickerIdx(i)} couleur="#3AD6A0" />
                     </div>
-                    <div><div style={{ ...etiquette, color: C.amber }}>🔥 Séries d'échauffement</div>{segment([[0, "Aucune"], [1, "1"], [2, "2"], [3, "3"]], ex.echauffement || 0, (v) => updateExercice(i, "echauffement", v), C.amber)}</div>
+                    <div><div style={{ ...etiquette, color: C.amber }}><Flame size={13} style={ICONE_LIGNE} />Séries d'échauffement</div>{segment([[0, "Aucune"], [1, "1"], [2, "2"], [3, "3"]], ex.echauffement || 0, (v) => updateExercice(i, "echauffement", v), C.amber)}</div>
                     <div>
-                      <div style={etiquette}>🎯 Répétitions par série <span style={{ color: C.textDim, fontWeight: 500 }}>(touche une série)</span></div>
+                      <div style={etiquette}><Target size={13} style={ICONE_LIGNE} />Répétitions par série <span style={{ color: C.textDim, fontWeight: 500 }}>(touche une série)</span></div>
                       {grilleFourchettes(Array.from({ length: ex.sets }).map((_, si) => (ex.objectifRepsRangeParSerie || [])[si] || null), setShowRangePickerSi)}
                     </div>
                   </>
@@ -734,7 +734,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
 
         {/* Nouvel exercice */}
         {showAjoutExercice && (
-          <FeuilleBas titre="🏋️ Nouvel exercice" couleur="#F5B833" zIndex={200} onClose={() => setShowAjoutExercice(false)}>
+          <FeuilleBas titre="Nouvel exercice" couleur="#F5B833" zIndex={200} onClose={() => setShowAjoutExercice(false)}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {showNewExercice ? (
                 <div style={{ borderRadius: 14, padding: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -756,7 +756,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
               {showExercicePickerPage && (
                 <ExercicePickerInline bibliotheque={bibliotheque} onSelect={(id) => { setSelectedExId(id); setShowExercicePickerPage(false); }} />
               )}
-              {segment([["muscu", "🏋️ Musculation"], ["cardio", "🏃 Cardio"]], exType, setExType, "#8CBEFF")}
+              {segment([["muscu", "Musculation"], ["cardio", "Cardio"]], exType, setExType, "#8CBEFF")}
               {exType === "cardio" ? (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <div><div style={etiquette}>Durée (minutes)</div><input type="number" inputMode="numeric" value={exDureeMinutes} onChange={(e) => setExDureeMinutes(parseInt(e.target.value) || 15)} style={{ ...champ, fontWeight: 800 }} /></div>
@@ -768,9 +768,9 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
                     <div><div style={etiquette}>Séries</div>{compteur(exSets, () => setExSets(Math.max(1, exSets - 1)), () => setExSets(exSets + 1))}</div>
                     <CaseChoix label="Repos" valeur={formatRepos(exRest)} onClick={() => setShowRepoPickerNew(true)} couleur="#3AD6A0" />
                   </div>
-                  <div><div style={{ ...etiquette, color: C.amber }}>🔥 Séries d'échauffement</div>{segment([[0, "Aucune"], [1, "1"], [2, "2"], [3, "3"]], exEchauffement, setExEchauffement, C.amber)}</div>
+                  <div><div style={{ ...etiquette, color: C.amber }}><Flame size={13} style={ICONE_LIGNE} />Séries d'échauffement</div>{segment([[0, "Aucune"], [1, "1"], [2, "2"], [3, "3"]], exEchauffement, setExEchauffement, C.amber)}</div>
                   <div>
-                    <div style={etiquette}>🎯 Répétitions par série <span style={{ color: C.textDim, fontWeight: 500 }}>(laisse vide si pas d'objectif)</span></div>
+                    <div style={etiquette}><Target size={13} style={ICONE_LIGNE} />Répétitions par série <span style={{ color: C.textDim, fontWeight: 500 }}>(laisse vide si pas d'objectif)</span></div>
                     {grilleFourchettes(exObjectifRepsRangeParSerie, setShowRangePickerSiNew)}
                   </div>
                 </>

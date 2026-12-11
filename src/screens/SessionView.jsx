@@ -1,4 +1,4 @@
-import { Flame, RotateCcw, Send, Timer, Zap } from "lucide-react";
+import { Flame, RotateCcw, Send, Timer, Zap, Trophy } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "../components/ui";
 import { playBeep, unlockAudio } from "../lib/audio";
@@ -8,6 +8,7 @@ import { C, FONT_DISPLAY, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { ExerciceCard } from "./ExerciceCard";
 import { RestScreen } from "./RestScreen";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function SessionView({ programme, history, setHistory, onFinish, onCancel, fireToast, onSessionComplete, profilId, coachId, onSaveNotePerso }) {
   const [seconds, setSeconds] = useState(0);
@@ -407,7 +408,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
             </div>
             <div>
               <div style={{ fontFamily: FONT_MONO, fontSize: 24, color: recapStats.recordsBattus > 0 ? C.amber : C.text, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
-                {recapStats.recordsBattus > 0 && "🏆"} {recapStats.recordsBattus}
+                {recapStats.recordsBattus > 0 && <Trophy size={18} color="#F5B833" style={ICONE_LIGNE} />}{recapStats.recordsBattus}
               </div>
               <div style={{ fontSize: 11, color: C.textMuted, fontWeight: 600 }}>Records battus</div>
             </div>

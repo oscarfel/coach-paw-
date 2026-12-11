@@ -1,10 +1,10 @@
-import { CheckCircle2, ChevronRight, ClipboardList, Footprints, Send } from "lucide-react";
+import { CheckCircle2, ChevronRight, ClipboardList, Footprints, Send, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ListeBlocsCourse, SchemaBlocsCourse } from "../components/course";
 import { Card, Field, IconBadge, SectionHead } from "../components/ui";
 import { COURSE_BLOCS_REPETES, estimerCourse, fmtAllureSec, fmtDureeSec, resumeBloc } from "../lib/course";
 import { appShellStyle } from "../lib/layout";
-import { inputStyle } from "../lib/styles";
+import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
 
 export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
@@ -82,7 +82,7 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
         <SectionHead icon={ClipboardList} title="Ta séance" color="#3AD6A0" />
         <SchemaBlocsCourse blocs={blocs} />
         <div style={{ marginTop: 12 }}><ListeBlocsCourse blocs={blocs} /></div>
-        {programme.courseConsigne && <div style={{ marginTop: 12, fontSize: 14, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.35)", borderRadius: 12, padding: "10px 12px" }}>💬 {programme.courseConsigne}</div>}
+        {programme.courseConsigne && <div style={{ marginTop: 12, fontSize: 14, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.35)", borderRadius: 12, padding: "10px 12px" }}><MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} />{programme.courseConsigne}</div>}
         <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 10 }}>Fais ta séance avec ta montre, puis remplis ton résultat ci-dessous.</div>
       </Card>
 

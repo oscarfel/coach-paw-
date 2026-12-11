@@ -1,4 +1,4 @@
-import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap } from "lucide-react";
+import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { JourDetailModal, MiniCalendarClient, ResetPasswordCard } from "../components/coachClient";
@@ -755,7 +755,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                             }}
                           >
                             <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: estValide ? "rgba(58,214,160,0.2)" : "rgba(255,255,255,0.06)", border: `1px solid ${estValide ? "rgba(58,214,160,0.5)" : "rgba(255,255,255,0.08)"}` }}>
-                              {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#9DB8FF" />) : <span style={{ fontSize: 20 }}>😴</span>}
+                              {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#9DB8FF" />) : <Moon size={20} color={C.textDim} />}
                             </div>
                             <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                               <div style={{ fontSize: 12.5, fontWeight: 700, color: estValide ? C.green : C.textMuted, textTransform: "capitalize", letterSpacing: 0 }}>

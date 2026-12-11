@@ -1,4 +1,4 @@
-import { ChevronRight, Dumbbell, Trash2, Video as VideoIcon, X } from "lucide-react";
+import { ChevronRight, Dumbbell, Trash2, Video as VideoIcon, X, Pencil } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Card, IconBadge, SectionHead, SectionLabel } from "../components/ui";
 import { VideoPlayer, VideoThumb } from "../components/video";
@@ -161,7 +161,7 @@ export function VODView({ coachId, fireToast }) {
           <button onClick={() => { setEditingVideoId(ex.id); setEditingVideoUrl(ex.video_demo_url || ""); }} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5 }}>
             {ex.video_demo_url ? "Changer vidéo" : "+ Vidéo"}
           </button>
-          <button onClick={() => startEdit(ex)} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 15 }}>✎</button>
+          <button onClick={() => startEdit(ex)} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 15 }}><Pencil size={15} /></button>
           <button onClick={() => remove(ex.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
         </div>
       )}

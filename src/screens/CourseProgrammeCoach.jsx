@@ -1,9 +1,10 @@
-import { ChevronRight, ClipboardList, Footprints, TrendingUp } from "lucide-react";
+import { ChevronRight, ClipboardList, Footprints, TrendingUp, MessageCircle } from "lucide-react";
 import { ListeBlocsCourse, ResultatCourseCoach, SchemaBlocsCourse } from "../components/course";
 import { Card, FontImports, IconBadge, SectionHead } from "../components/ui";
 import { estSeanceCourse } from "../lib/course";
 import { appShellStyle } from "../lib/layout";
 import { C } from "../lib/theme";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function CourseProgrammeCoach({ programme, seances, onBack, onEdit }) {
   const realisations = (seances || []).filter((s) => estSeanceCourse(s) && (s.programme_id === programme.id || s.nom_programme === programme.nom));
@@ -34,7 +35,7 @@ export function CourseProgrammeCoach({ programme, seances, onBack, onEdit }) {
           <SectionHead icon={ClipboardList} title="Séance prévue" color="#3AD6A0" />
           <SchemaBlocsCourse blocs={programme.course_blocs || []} />
           <div style={{ marginTop: 12 }}><ListeBlocsCourse blocs={programme.course_blocs || []} /></div>
-          {programme.course_consigne && <div style={{ marginTop: 10, fontSize: 13.5, color: C.textMuted }}>💬 {programme.course_consigne}</div>}
+          {programme.course_consigne && <div style={{ marginTop: 10, fontSize: 13.5, color: C.textMuted }}><MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} />{programme.course_consigne}</div>}
         </Card>
         <SectionHead icon={TrendingUp} title="Dernière réalisation" />
         {derniere ? <ResultatCourseCoach seance={derniere} precedente={precedente} programme={programme} /> : <Card><div style={{ color: C.textMuted, fontSize: 13 }}>Le client n'a pas encore fait cette séance</div></Card>}

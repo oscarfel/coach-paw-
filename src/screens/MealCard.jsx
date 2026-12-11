@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronRight, ClipboardList, Download, Edit3, Flame, LayoutDashboard, MoreVertical, Plus, ScanLine, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ClipboardList, Download, Edit3, Flame, LayoutDashboard, MoreVertical, Plus, ScanLine, Trash2, X, ChefHat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
@@ -9,6 +9,7 @@ import { TRANCHES_KCAL, kcalRecette, nomBaseAliment } from "../lib/nutrition";
 import { chargerRecettesCoachPourMoi, totauxRecette } from "../lib/recettes";
 import { C, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId, isCoach = false, coachIdAliments = null }) {
   const [showScanner, setShowScanner] = useState(false);
@@ -650,7 +651,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                     type="text"
                     value={searchQuery}
                     onChange={(e) => { setSearchQuery(e.target.value); setSelectedFood(null); }}
-                    placeholder="🔍 Rechercher un aliment (ex : yaourt nature, whey...)"
+                    placeholder="Rechercher un aliment (ex : yaourt nature, whey...)"
                     style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "13px 14px", color: C.text, fontSize: 14 }}
                   />
                   <button
@@ -902,7 +903,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                   })}
                 </div>
                 {(() => { const t = TRANCHES_KCAL.find((x) => x.key === trancheKcal); const n = [...recettesCoach, ...mesRecettes].filter((r) => t.test(kcalRecette(r))).length; return n === 0 ? <div style={{ fontSize: 13, color: C.textMuted, textAlign: "center", padding: 10 }}>Aucune recette dans ce dossier</div> : null; })()}
-                {recettesCoach.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && <div style={{ fontSize: 12, fontWeight: 800, color: "#8CBEFF" }}>👨‍🍳 Recettes de ton coach</div>}
+                {recettesCoach.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && <div style={{ fontSize: 12, fontWeight: 800, color: "#8CBEFF" }}><ChefHat size={13} style={ICONE_LIGNE} />Recettes de ton coach</div>}
                 {recettesCoach.filter((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))).map((r) => {
                   const t = totauxRecette(r.items);
                   return (

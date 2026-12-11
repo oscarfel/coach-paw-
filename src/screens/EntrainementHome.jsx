@@ -1,4 +1,4 @@
-import { Apple, Award, Calendar, Check, ChevronRight, Dumbbell, Flame, Footprints, Lock, Play, Plus, RotateCcw, Target, TrendingUp, Wrench, X } from "lucide-react";
+import { Apple, Award, Calendar, Check, ChevronRight, Dumbbell, Flame, Footprints, Lock, Play, Plus, RotateCcw, Target, TrendingUp, Wrench, X, Moon, ShoppingCart } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { PastillesCourse } from "../components/course";
@@ -12,6 +12,7 @@ import { supabase } from "../supabaseClient";
 import { SeanceForm } from "./SeanceForm";
 import { ChiffreAnime } from "../components/ChiffreAnime";
 import { useUneFoisParOuverture } from "../lib/animations";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function EntrainementHome({ user, stats, onStart, fireToast, customProgrammes, isCoach, profilId, onSeanceCreated, weightHistory, recentSeances, setTab, mode = "accueil", meals, objectifsNutrition, streak = 0, streakEnAttente = false, routinesDuJour = [], onLaunchRoutine, onManageRoutines, prochaineRoutine = null, toutesRoutines = [], onVoirRoutines }) {
   const [showSeanceForm, setShowSeanceForm] = useState(false);
@@ -688,7 +689,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                         <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                           background: estValide ? "rgba(58,214,160,0.2)" : (estAujourdhui ? "rgba(245,197,66,0.2)" : "rgba(255,255,255,0.06)"),
                           border: `1px solid ${estValide ? "rgba(58,214,160,0.5)" : (estAujourdhui ? "rgba(245,197,66,0.5)" : "rgba(255,255,255,0.08)")}` }}>
-                          {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color={estAujourdhui ? "#F5C542" : "#3AD6A0"} /> : <Dumbbell size={22} color={estAujourdhui ? "#F5C542" : "#9DB8FF"} />) : <span style={{ fontSize: 20 }}>😴</span>}
+                          {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color={estAujourdhui ? "#F5C542" : "#3AD6A0"} /> : <Dumbbell size={22} color={estAujourdhui ? "#F5C542" : "#9DB8FF"} />) : <Moon size={20} color={C.textDim} />}
                         </div>
                         <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                           <div style={{ fontSize: 12.5, fontWeight: 700, color: estValide ? C.green : (estAujourdhui ? "#F5C542" : C.textMuted), textTransform: "capitalize", letterSpacing: 0 }}>
@@ -807,7 +808,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}>🎯 Objectif de poids</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Target size={14} color="#F5C542" style={ICONE_LIGNE} />Objectif de poids</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scorePoids}/25</span>
                 </div>
                 <ProgressBar value={scorePoids} max={25} color={C.amber} height={6} />
@@ -815,7 +816,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}>🔥 Séances du mois</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Flame size={14} color="#FF9F43" style={ICONE_LIGNE} />Séances du mois</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scoreSeances}/25</span>
                 </div>
                 <ProgressBar value={scoreSeances} max={25} color={C.blue} height={6} />
@@ -823,7 +824,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}>🍎 Régularité nutrition</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Apple size={14} color="#3AD6A0" style={ICONE_LIGNE} />Régularité nutrition</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scoreNutrition}/25</span>
                 </div>
                 <ProgressBar value={scoreNutrition} max={25} color={C.green} height={6} />
@@ -831,7 +832,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}>💪 Progression en charge</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Dumbbell size={14} color="#9DB8FF" style={ICONE_LIGNE} />Progression en charge</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scoreCharge}/25</span>
                 </div>
                 <ProgressBar value={scoreCharge} max={25} color={C.red} height={6} />
@@ -839,7 +840,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}>🛒 Liste de courses (bonus)</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><ShoppingCart size={14} color="#8CBEFF" style={ICONE_LIGNE} />Liste de courses (bonus)</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{String(pointsCourses).replace(".", ",")}/{COURSES_POINTS_MAX}</span>
                 </div>
                 <ProgressBar value={pointsCourses} max={COURSES_POINTS_MAX} color={C.amber} height={6} />

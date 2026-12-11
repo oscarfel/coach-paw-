@@ -1,10 +1,11 @@
-import { Check, Edit3 } from "lucide-react";
+import { Check, Edit3, Heart, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { COURSE_TYPES_BLOC, COURSE_ZONES, estimerCourse, fmtAllureSec, fmtDureeSec, resumeBloc } from "../lib/course";
 import { formatDateDisplay } from "../lib/dates";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL } from "../lib/jours";
 import { C } from "../lib/theme";
 import { Card } from "./ui";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function ZonePastille({ zone, taille = "normal" }) {
   const [ouvert, setOuvert] = useState(false);
@@ -167,7 +168,7 @@ export function ResultatCourseCoach({ seance, precedente, programme }) {
         </div>
       )}
       {(seance.fc_moyenne || seance.fc_max) && (
-        <div style={{ fontSize: 13.5, color: C.text, marginTop: 8 }}>❤️ FC moy. <b>{seance.fc_moyenne || "–"}</b> · max <b>{seance.fc_max || "–"}</b> bpm</div>
+        <div style={{ fontSize: 13.5, color: C.text, marginTop: 8 }}><Heart size={14} color="#FF6B84" style={ICONE_LIGNE} />FC moy. <b>{seance.fc_moyenne || "–"}</b> · max <b>{seance.fc_max || "–"}</b> bpm</div>
       )}
       {Array.isArray(seance.course_reps) && seance.course_reps.length > 0 && (
         <div style={{ marginTop: 10 }}>
@@ -179,7 +180,7 @@ export function ResultatCourseCoach({ seance, precedente, programme }) {
           </div>
         </div>
       )}
-      {seance.commentaire && <div style={{ marginTop: 10, fontSize: 13.5, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.3)", borderRadius: 12, padding: "9px 11px" }}>💬 {seance.commentaire}</div>}
+      {seance.commentaire && <div style={{ marginTop: 10, fontSize: 13.5, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.3)", borderRadius: 12, padding: "9px 11px" }}><MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} />{seance.commentaire}</div>}
       {seance.enregistree_auto && <div style={{ marginTop: 8, fontSize: 12.5, color: "#FFB547" }}>Non validée par le client</div>}
     </Card>
   );

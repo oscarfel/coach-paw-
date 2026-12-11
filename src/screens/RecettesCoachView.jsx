@@ -1,11 +1,11 @@
-import { ClipboardList, Folder, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { ClipboardList, Folder, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
 import { Card, Field, PillButton, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
 import { ingredientDepuisBase, rechercherAlimentsRecette, totauxRecette } from "../lib/recettes";
-import { inputStyle } from "../lib/styles";
+import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 
@@ -97,7 +97,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
 
           {/* Ingrédients */}
           <div>
-            <div style={etiquette}>🥗 Ingrédients</div>
+            <div style={etiquette}><Salad size={13} color="#3AD6A0" style={ICONE_LIGNE} />Ingrédients</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
               {items.map((it) => (
                 <div key={it.uid} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 12px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", animation: "carteIn .2s ease" }}>
@@ -149,7 +149,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
             )}
           </div>
 
-          <Field label="👨‍🍳 Préparation"><textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={4} placeholder={"1. Faire chauffer le lait\n2. Ajouter les flocons…"} style={{ ...champ, fontSize: 14, resize: "vertical" }} /></Field>
+          <Field label="Préparation"><textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={4} placeholder={"1. Faire chauffer le lait\n2. Ajouter les flocons…"} style={{ ...champ, fontSize: 14, resize: "vertical" }} /></Field>
           <Field label="Note (optionnel)"><input style={champ} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="ex : idéal avant l'entraînement" /></Field>
 
           <div style={{ display: "flex", gap: 8 }}>
@@ -165,7 +165,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
       {envoiOuvert && (
         <FeuilleBas titre="Envoyer la recette à…" couleur="#8CBEFF" onClose={() => setEnvoiOuvert(false)}>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-            <OptionFeuille actif={false} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer("tous"); }} gauche={<span style={{ fontSize: 22, width: 34, textAlign: "center" }}>👥</span>} titre="Tous mes clients" />
+            <OptionFeuille actif={false} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer("tous"); }} gauche={<span style={{ width: 34, display: "flex", justifyContent: "center" }}><Users size={20} color="#8CBEFF" /></span>} titre="Tous mes clients" />
             {clients.map((c) => (
               <OptionFeuille key={c.id} actif={r0.client_id === c.id} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer(c.id); }}
                 gauche={<span style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(140,190,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, color: "#8CBEFF" }}>{(c.prenom || "?").charAt(0)}</span>}
@@ -219,7 +219,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
       {loading ? (
         <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 24 }}>Chargement...</div>
       ) : liste.length === 0 ? (
-        <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment 🍳"}</div></Card>
+        <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"}</div></Card>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {liste.map((r) => {
@@ -229,10 +229,10 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
             return (
               <Card key={r.id} style={{ padding: 14, cursor: "pointer", border: `1px solid ${brouillon ? "rgba(245,184,51,0.35)" : "rgba(140,190,255,0.3)"}` }} onClick={() => setEdition(r)}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                  <span style={{ width: 42, height: 42, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>🍳</span>
+                  <span style={{ width: 42, height: 42, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}><ChefHat size={20} color="#8CBEFF" /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.nom}</div>
-                    <div style={{ fontSize: 12.5, fontWeight: 700, color: brouillon ? C.amber : "#8CBEFF", marginTop: 1 }}>{brouillon ? "📁 Brouillon" : `✅ ${nomCible(r)}`}</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: brouillon ? C.amber : "#8CBEFF", marginTop: 1 }}>{brouillon ? <><Folder size={13} style={ICONE_LIGNE} />Brouillon</> : <><Send size={13} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
                   </div>
                   <button onClick={(e) => { e.stopPropagation(); supprimer(r); }} aria-label="Supprimer" style={{ background: "transparent", border: "none", color: C.textDim, padding: 4, display: "flex" }}><Trash2 size={16} /></button>
                 </div>

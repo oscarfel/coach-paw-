@@ -10,7 +10,7 @@ import { Card, SectionHead } from "./ui";
 
 export function RPEPickerModal({ value, onSelect, onClose }) {
   return (
-    <FeuilleBas titre="💪 RPE" couleur="#F5B833" onClose={onClose}
+    <FeuilleBas titre="RPE" couleur="#F5B833" onClose={onClose}
       info={<>{RPE_VALEURS.filter((v) => Number.isInteger(v)).map((v) => ligneInfo(String(v), RPE_INFOS[v], couleurRpe(v)))}<div style={{ marginTop: 4 }}>Les demi-points sont entre les deux.</div></>}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
         {RPE_VALEURS.map((v) => {
@@ -45,7 +45,7 @@ export function TempoPickerModal({ value, onSelect, onClose }) {
   const [perso, setPerso] = useState(value && !TEMPO_VALEURS.includes(value) ? value : "");
   const persoOk = /^[0-9X]{4}$/i.test(perso);
   return (
-    <FeuilleBas titre="⏱️ Tempo" couleur="#8CBEFF" onClose={onClose}
+    <FeuilleBas titre="Tempo" couleur="#8CBEFF" onClose={onClose}
       info={<>Les 4 chiffres, dans l'ordre :{TEMPO_PHASES.map(([l, col], i) => ligneInfo(String(i + 1), l === "Descente" ? "Descente (phase excentrique), en secondes" : l === "Montée" ? "Montée (phase concentrique) — X = explosive" : `${l}, en secondes`, col))}<div style={{ marginTop: 4 }}>Ex : 30X0 = 3 s de descente, pas de pause, montée explosive.</div></>}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
         {TEMPO_VALEURS.map((v) => (
@@ -115,7 +115,7 @@ export function RepRangePickerModal({ value, onSelect, onClose, titre }) {
   const mn = parseInt(min, 10), mx = parseInt(max, 10);
   const persoOk = mn > 0 && mx >= mn;
   return (
-    <FeuilleBas titre={`🎯 ${titre || "Fourchette de reps"}`} sousTitre="Quand le client atteint le haut de la fourchette, l'appli lui propose d'augmenter la charge." couleur="#8CBEFF" onClose={onClose}>
+    <FeuilleBas titre={titre || "Fourchette de reps"} sousTitre="Quand le client atteint le haut de la fourchette, l'appli lui propose d'augmenter la charge." couleur="#8CBEFF" onClose={onClose}>
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
         {REP_RANGES.map((r) => {
           const [lib, col] = infoFourchette(r);
@@ -156,7 +156,7 @@ export function ExercicePickerInline({ bibliotheque, onSelect }) {
         type="text"
         value={recherche}
         onChange={(e) => { setRecherche(e.target.value); setGroupeSelectionne(null); }}
-        placeholder="🔍 Rechercher un exercice..."
+        placeholder="Rechercher un exercice..."
         style={{ width: "100%", background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 13, marginBottom: 10 }}
       />
       <div>

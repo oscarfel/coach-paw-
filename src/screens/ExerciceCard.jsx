@@ -1,9 +1,10 @@
-import { Check, CheckCircle2, ChevronDown, ChevronRight, Clock, Dumbbell, FileText, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, ChevronRight, Clock, Dumbbell, FileText, X, Footprints, MessageCircle, Flame, Target } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TempoExplanationModal } from "../components/muscuChoix";
 import { Card } from "../components/ui";
 import { VideoPlayer, VideoThumb } from "../components/video";
 import { C, FONT_MONO, FONT_SANS } from "../lib/theme";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeNom, onSaveNotePerso }) {
   const [open, setOpen] = useState(false);
@@ -160,7 +161,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
             <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>{ex.nom}</div>
             <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 4, lineHeight: 1.5 }}>
               {ex.type === "cardio" ? (
-                <>🏃 {ex.dureeMinutes} min {log.sets.length > 0 && "· Fait ✓"}</>
+                <><Footprints size={13} style={ICONE_LIGNE} />{ex.dureeMinutes} min {log.sets.length > 0 && "· Fait ✓"}</>
               ) : (
                 <>
                   {seriesEffectivesValidees}/{ex.sets} séries
@@ -259,7 +260,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
           )}
           {ex.note && (
             <div style={{ background: C.amberSoft, border: `1px solid ${C.amber}`, borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: C.textOnBg }}>
-              💬 <strong>Note de ton coach :</strong> {ex.note}
+              <MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} /><strong>Note de ton coach :</strong> {ex.note}
             </div>
           )}
           {ex.tempo && (
@@ -290,8 +291,8 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
             >
               <div style={{ fontWeight: 800, marginBottom: rappelSerieActuelle ? 6 : 0, fontSize: enEchauffement ? 11.5 : 14 }}>
                 {rappelSerieActuelle
-                  ? `📌 Série ${currentSetIndex + 1} — la dernière fois : ${rappelSerieActuelle.poids} kg × ${rappelSerieActuelle.reps}`
-                  : `📌 Toutes les séries prévues ont un historique (le ${historique.date})`}
+                  ? `Série ${currentSetIndex + 1} — la dernière fois : ${rappelSerieActuelle.poids} kg × ${rappelSerieActuelle.reps}`
+                  : `Toutes les séries prévues ont un historique (le ${historique.date})`}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
                 {historique.sets.map((s, i) => (
@@ -355,7 +356,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
           {ex.type !== "cardio" && log.sets.length < nbEchauffement && (
             <div style={{ background: C.amberSoft, border: `1px solid ${C.amber}`, borderRadius: 10, padding: "10px 12px", marginBottom: 4 }}>
               <div style={{ fontSize: 12.5, fontWeight: 800, color: C.amber, marginBottom: 2 }}>
-                🔥 {nbEchauffement - log.sets.length} série{nbEchauffement - log.sets.length > 1 ? "s" : ""} d'échauffement à faire
+                <Flame size={14} color="#F5B833" style={ICONE_LIGNE} />{nbEchauffement - log.sets.length} série{nbEchauffement - log.sets.length > 1 ? "s" : ""} d'échauffement à faire
               </div>
               <div style={{ fontSize: 11.5, color: C.textOnBg }}>
                 Charge légère, environ 5 répétitions — augmente progressivement le poids à chaque série. Ne compte pas dans tes séries effectives. Valide-les toutes d'un coup ci-dessous.
@@ -438,7 +439,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
 
           {((rangeActuelle && parseInt(reps) >= rangeActuelle.max) || (!rangeActuelle && ex.objectifRepsMax && parseInt(reps) >= ex.objectifRepsMax)) && (
             <div style={{ background: C.greenSoft, border: `1px solid ${C.green}`, borderRadius: 10, padding: "9px 12px", fontSize: 12, color: C.green, fontWeight: 700 }}>
-              🎯 Objectif de {rangeActuelle ? rangeActuelle.max : ex.objectifRepsMax} reps atteint ! Augmente la charge la prochaine fois.
+              <Target size={14} color="#3AD6A0" style={ICONE_LIGNE} />Objectif de {rangeActuelle ? rangeActuelle.max : ex.objectifRepsMax} reps atteint ! Augmente la charge la prochaine fois.
             </div>
           )}
 

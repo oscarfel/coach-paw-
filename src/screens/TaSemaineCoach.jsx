@@ -1,4 +1,4 @@
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight, X, Dumbbell, ClipboardList, Utensils, Trophy, Star, AlertTriangle, Footprints } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Card } from "../components/ui";
 import { lundiIso } from "../lib/course";
@@ -6,6 +6,7 @@ import { ajouterJours, bilanPret, calculerRecordsSemaine, calculerSemaineCoach, 
 import { C } from "../lib/theme";
 import { ChiffreAnime } from "../components/ChiffreAnime";
 import { useUneFoisParOuverture } from "../lib/animations";
+import { ICONE_LIGNE } from "../lib/styles";
 
 export function TaSemaineCoach({ clients, onOuvrirClient }) {
   // Anneau du tableau de bord : se remplit une fois par ouverture de l'app
@@ -43,7 +44,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
 
   const kpi = (emoji, valeur, libelle, col) => (
     <div style={{ borderRadius: 14, padding: "10px 6px", textAlign: "center", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-      <div style={{ fontSize: 15 }}>{emoji}</div>
+      <div style={{ display: "flex", justifyContent: "center", height: 19, alignItems: "center" }}>{emoji}</div>
       <div style={{ fontSize: 17, fontWeight: 900, color: col || C.text, marginTop: 2 }}>{valeur}</div>
       <div style={{ fontSize: 10.5, color: C.textDim, fontWeight: 700 }}>{libelle}</div>
     </div>
@@ -92,13 +93,13 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
                   <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>séances faites + bilans reçus</div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                  {kpi("🏋️", stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
-                  {kpi("📋", `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
+                  {kpi(<Dumbbell size={17} color="#9DB8FF" />, stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
+                  {kpi(<ClipboardList size={17} color="#F5B833" />, `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: -6 }}>
-                  {[["🍽️", `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours} j de repas`, C.textMuted], ["🏆", nbRecords == null ? "records…" : `${nbRecords} record${nbRecords > 1 ? "s" : ""}`, nbRecords ? "#F5B833" : C.textMuted]].map(([e, t, col]) => (
-                    <div key={e} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "6px 4px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", fontSize: 11.5, fontWeight: 700, color: col }}>
-                      <span>{e}</span><span>{t}</span>
+                  {[[<Utensils key="repas" size={13} />, `${String(Math.round(stats.nutrition * 10) / 10).replace(".", ",")}/${stats.nbJours} j de repas`, C.textMuted], [<Trophy key="records" size={13} />, nbRecords == null ? "records…" : `${nbRecords} record${nbRecords > 1 ? "s" : ""}`, nbRecords ? "#F5B833" : C.textMuted]].map(([e, t, col], k) => (
+                    <div key={k} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "6px 4px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", fontSize: 11.5, fontWeight: 700, color: col }}>
+                      <span style={{ display: "flex" }}>{e}</span><span>{t}</span>
                     </div>
                   ))}
                 </div>
@@ -106,7 +107,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
 
                 {reussites.length > 0 && (
                   <div style={{ borderRadius: 14, padding: 12, background: "rgba(58,214,160,0.07)", border: "1px solid rgba(58,214,160,0.35)" }}>
-                    <div style={{ fontSize: 13, fontWeight: 900, color: C.green, marginBottom: 8 }}>⭐ Les réussites</div>
+                    <div style={{ fontSize: 13, fontWeight: 900, color: C.green, marginBottom: 8 }}><Star size={14} style={ICONE_LIGNE} />Les réussites</div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {reussites.map((l) => pastilleClient(l, l.records > 0 ? `${l.records} record${l.records > 1 ? "s" : ""}` : l.ratio === 1 && l.prevues ? "100 % des séances" : "vers l'objectif", C.green))}
                     </div>
@@ -114,7 +115,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
                 )}
                 {aSurveiller.length > 0 && (
                   <div style={{ borderRadius: 14, padding: 12, background: "rgba(255,93,108,0.07)", border: "1px solid rgba(255,93,108,0.35)" }}>
-                    <div style={{ fontSize: 13, fontWeight: 900, color: C.red, marginBottom: 8 }}>⚠️ À surveiller la semaine prochaine</div>
+                    <div style={{ fontSize: 13, fontWeight: 900, color: C.red, marginBottom: 8 }}><AlertTriangle size={14} style={ICONE_LIGNE} />À surveiller la semaine prochaine</div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {aSurveiller.map((l) => pastilleClient(l, l.prevues > 0 && l.ratio < 0.5 ? `${l.faites}/${l.prevues} séances` : l.versObjectif === false ? "poids à l'opposé" : "pas de bilan", C.red))}
                     </div>
@@ -137,8 +138,8 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
                             {l.deltaPoids != null && <span style={{ color: l.versObjectif === true ? C.green : l.versObjectif === false ? C.red : C.textMuted }}>{l.deltaPoids > 0 ? "▲" : l.deltaPoids < 0 ? "▼" : "="} {Math.abs(l.deltaPoids).toFixed(1).replace(".", ",")} kg</span>}
                             {options.repas && l.kcalMoy != null && <span>{Math.round(l.kcalMoy)} / {Math.round(l.kcalObj || 0)} kcal</span>}
                             {options.repas && <span>{l.joursNotes}/{stats.nbJours} j notés</span>}
-                            {l.km > 0 && <span>🏃 {String(Math.round(l.km * 10) / 10).replace(".", ",")} km</span>}
-                            {l.records > 0 && <span style={{ color: "#F5B833" }}>🏆 {l.records}</span>}
+                            {l.km > 0 && <span><Footprints size={12} style={ICONE_LIGNE} />{String(Math.round(l.km * 10) / 10).replace(".", ",")} km</span>}
+                            {l.records > 0 && <span style={{ color: "#F5B833" }}><Trophy size={12} style={ICONE_LIGNE} />{l.records}</span>}
                             <span style={{ color: l.bilan ? C.green : C.textDim }}>{l.bilan ? "✓ bilan" : "pas de bilan"}</span>
                           </div>
                         </div>

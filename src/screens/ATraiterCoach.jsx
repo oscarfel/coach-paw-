@@ -4,7 +4,7 @@ import { AvatarInitiales, Card, IconBadge, SectionHead } from "../components/ui"
 import { parseDateFlexible, todayIso } from "../lib/dates";
 import { JOURS_SEMAINE } from "../lib/jours";
 import { isoJour, joursEntre, semaineDuPlanAu } from "../lib/semaineCoach";
-import { ROW_STYLE } from "../lib/styles";
+import { ROW_STYLE, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 
@@ -120,7 +120,7 @@ export function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes =
       <IconBadge icon={n ? AlertCircle : CheckCircle2} color={couleur} size={40} iconSize={19} />
       <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
         <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>À traiter aujourd'hui</div>
-        <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600 }}>{n === null ? "Analyse en cours…" : n ? `${n} client${n > 1 ? "s" : ""} à relancer` : "Rien à traiter ✅"}</div>
+        <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600 }}>{n === null ? "Analyse en cours…" : n ? `${n} client${n > 1 ? "s" : ""} à relancer` : "Rien à traiter"}</div>
       </div>
       {n > 0 && <span style={{ minWidth: 30, height: 30, padding: "0 8px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: "#FFF", background: "#FF5D6C", boxShadow: "0 0 12px rgba(255,93,108,0.5)" }}>{n}</span>}
       <ChevronRight size={18} color={C.textDim} />
@@ -134,7 +134,7 @@ export function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes =
       {alertes === null ? (
         <div style={{ fontSize: 13.5, color: C.textMuted }}>Analyse de tes clients…</div>
       ) : visibles.length === 0 ? (
-        <div style={{ fontSize: 14, color: C.textMuted }}>✅ Rien à traiter, tout le monde est sur les rails.{traites ? ` (${traites} marqué${traites > 1 ? "s" : ""} comme traité${traites > 1 ? "s" : ""} aujourd'hui)` : ""}</div>
+        <div style={{ fontSize: 14, color: C.textMuted }}><CheckCircle2 size={15} color="#3AD6A0" style={ICONE_LIGNE} />Rien à traiter, tout le monde est sur les rails.{traites ? ` (${traites} marqué${traites > 1 ? "s" : ""} comme traité${traites > 1 ? "s" : ""} aujourd'hui)` : ""}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {affiches.map(({ client, raisons }) => (
