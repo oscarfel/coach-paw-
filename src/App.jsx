@@ -12413,6 +12413,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
   const [groupeInput, setGroupeInput] = useState("");
   const [tachesEnAttenteCount, setTachesEnAttenteCount] = useState(0);
   const [tachesApercu, setTachesApercu] = useState([]);
+  const [tachesTotal, setTachesTotal] = useState(0);
   const [dernierSeanceParClient, setDernierSeanceParClient] = useState({});
   const [premiereSeanceParClient, setPremiereSeanceParClient] = useState({});
   const [derniereConnexionParClient, setDerniereConnexionParClient] = useState({});
@@ -12452,11 +12453,12 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
           supabase.from("seances").select("profil_id").in("profil_id", ids).eq("date", today),
           supabase.from("seances").select("profil_id, date").in("profil_id", ids).order("date", { ascending: false }).limit(500),
           supabase.from("poids_historique").select("profil_id, poids, date").in("profil_id", ids).order("date", { ascending: false }).limit(300),
-          supabase.from("taches").select("*").eq("coach_id", coachProfil.id).eq("statut", "a_faire").order("date_echeance", { ascending: true }).limit(5),
+          supabase.from("taches").select("*", { count: "exact" }).eq("coach_id", coachProfil.id).eq("statut", "a_faire").order("date_echeance", { ascending: true }).limit(2),
           supabase.from("connexions_log").select("profil_id, connected_at").in("profil_id", ids).order("connected_at", { ascending: false }).limit(500),
         ]);
         setRecentSeances(dedoublonnerSeances(seancesRes.data || [], () => 0));
         setTachesApercu(tachesRes.data || []);
+        setTachesTotal(tachesRes.count ?? (tachesRes.data || []).length);
 
         const derniereConnexion = {};
         for (const c of connexionsRes.data || []) {
@@ -12512,6 +12514,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
         setDernierBilanParClient({});
         setSeancesEnAttente([]);
         setTachesApercu([]);
+        setTachesTotal(0);
         setDernierSeanceParClient({});
         setPremiereSeanceParClient({});
         setTendancePoidsParClient({});
@@ -12816,7 +12819,7 @@ function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMod
 
             {tachesApercu.length > 0 && (
               <Card style={{ marginBottom: 16 }}>
-                <SectionHead icon={ClipboardList} title="Tes prochaines tâches" count={tachesApercu.length} action={
+                <SectionHead icon={ClipboardList} title="Tes prochaines tâches" count={tachesTotal} action={
                   <button onClick={() => setCoachTab("taches")} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13.5, fontWeight: 700, padding: 0 }}>Voir tout</button>
                 } />
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
