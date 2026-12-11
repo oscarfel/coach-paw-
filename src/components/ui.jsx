@@ -81,12 +81,45 @@ export const FontImports = () => (
     @keyframes supersetLueur { 0%,100% { box-shadow: 0 0 14px rgba(167,139,250,.28); } 50% { box-shadow: 0 0 24px rgba(167,139,250,.5); } }
     @keyframes boutonPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
     @keyframes carteIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+    /* ---------- Mouvements (effet premium) ---------- */
+    @keyframes ongletIn { from { opacity:0; transform: translateY(10px); } }
+    @keyframes modalPop { from { opacity:0; transform: translateY(16px) scale(.97); } }
+    @keyframes barreIn { from { width: 0; } }
+    /* Changement d'onglet / d'écran : le contenu arrive en fondu en remontant légèrement */
+    .cw-onglet { animation: ongletIn .34s cubic-bezier(.2,.8,.2,1) backwards; }
+    /* Cartes : apparition en cascade (les 6 premières d'un même bloc, décalées) */
+    [data-carte] { animation: carteIn .45s cubic-bezier(.2,.8,.2,1) backwards; }
+    [data-carte]:nth-child(2) { animation-delay: .04s; }
+    [data-carte]:nth-child(3) { animation-delay: .08s; }
+    [data-carte]:nth-child(4) { animation-delay: .12s; }
+    [data-carte]:nth-child(5) { animation-delay: .16s; }
+    [data-carte]:nth-child(n+6) { animation-delay: .2s; }
+    /* Fenêtres (fond noir plein écran) : fond en fondu, fenêtre qui monte avec un petit rebond.
+       Ne s'applique pas à celles qui ont déjà leur propre animation (style en ligne prioritaire). */
+    div[style*="position: fixed"][style*="inset: 0px"][style*="rgba(0, 0, 0"] { animation: fondIn .2s ease backwards; }
+    div[style*="position: fixed"][style*="inset: 0px"][style*="rgba(0, 0, 0"] > div { animation: modalPop .32s cubic-bezier(.2,.9,.3,1.06) backwards; }
+    /* Barres de progression : se remplissent à l'affichage */
+    .cw-barre { animation: barreIn .9s cubic-bezier(.2,.8,.2,1) backwards; }
+    /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */
+    @keyframes anneauIn { from { stroke-dashoffset: var(--circ); } }
+    .cw-anneau { animation: anneauIn 1s cubic-bezier(.2,.8,.2,1) .1s backwards; }
+    /* Retour au toucher : le bouton ou la carte cliquable s'enfonce légèrement */
+    button { transition: transform .14s ease; }
+    button:not(:disabled):active { transform: scale(.96); }
+    [data-carte][data-cliquable] { transition: transform .16s ease; }
+    [data-carte][data-cliquable]:active { transform: scale(.98); }
+    /* Réglage « Réduire les animations » du téléphone : on coupe tout */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   `}</style>
 );
 
 export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
   <div
     ref={ref}
+    data-carte=""
+    data-cliquable={rest.onClick ? "" : undefined}
     style={{
       background: `linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 38%), ${C.card}`,
       border: "1px solid rgba(110,150,255,0.5)",
@@ -145,6 +178,7 @@ export const ProgressBar = ({ value, max, color = C.blue, height = 8, bg = C.car
   return (
     <div style={{ width: "100%", height, borderRadius: height, background: bg, overflow: "hidden" }}>
       <div
+        className="cw-barre"
         style={{
           width: `${pct}%`,
           height: "100%",

@@ -18,7 +18,7 @@ export function MacroRing({ label, val, obj, color }) {
             cx={size / 2} cy={size / 2} r={r} fill="none" stroke={arc} strokeWidth="8" strokeLinecap="round"
             strokeDasharray={circ} strokeDashoffset={circ - Math.min(1, ratio) * circ}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            style={{ transition: "stroke-dashoffset .4s ease" }}
+            className="cw-anneau" style={{ transition: "stroke-dashoffset .4s ease", "--circ": circ }}
           />
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: depasse ? C.red : C.text }}>

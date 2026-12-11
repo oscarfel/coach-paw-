@@ -24,6 +24,7 @@ import { RecettesCoachView } from "./RecettesCoachView";
 import { TaSemaineCoach } from "./TaSemaineCoach";
 import { TachesView } from "./TachesView";
 import { VODView } from "./VODView";
+import { ChiffreAnime } from "../components/ChiffreAnime";
 
 export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, setViewMode }) {
   const [coachTab, setCoachTab] = useState("dashboard");
@@ -400,6 +401,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
           </div>
         </div>
 
+        <div key={loading ? "chargement" : coachTab} className="cw-onglet">
         {loading ? (
           <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
         ) : coachTab === "taches" ? (
@@ -428,12 +430,12 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 10, marginBottom: 14, alignItems: "stretch" }}>
               <Card style={{ padding: 12, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
                 <IconBadge icon={User} color="#7FA0FF" size={30} iconSize={15} />
-                <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{clientsActifs.length}</div>
+                <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}><ChiffreAnime valeur={clientsActifs.length} /></div>
                 <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Clients <span style={{ color: "#7FA0FF" }}>· Gérer</span></div>
               </Card>
               <Card style={{ padding: 12, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.75)" : "1.5px solid rgba(58,214,160,0.6)" }}>
                 <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={30} iconSize={15} />
-                <div style={{ fontSize: 28, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 10 }}>{bilansEnAttente.length}</div>
+                <div style={{ fontSize: 28, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 10 }}><ChiffreAnime valeur={bilansEnAttente.length} /></div>
                 <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Bilans en attente</div>
               </Card>
               <TaSemaineCoach clients={clientsSuivis} onOuvrirClient={setSelectedClient} />
@@ -576,6 +578,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             )}
           </>
         )}
+        </div>
       </div>
     </div>
   );

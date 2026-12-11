@@ -4,6 +4,7 @@ import { Card } from "../components/ui";
 import { lundiIso } from "../lib/course";
 import { ajouterJours, bilanPret, calculerRecordsSemaine, calculerSemaineCoach, lundiParDefaut } from "../lib/semaineCoach";
 import { C } from "../lib/theme";
+import { ChiffreAnime } from "../components/ChiffreAnime";
 
 export function TaSemaineCoach({ clients, onOuvrirClient }) {
   const [lundi, setLundi] = useState(lundiParDefaut());
@@ -57,9 +58,9 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
             <span style={{ position: "relative", width: 66, height: 66, display: "block", borderRadius: "50%", boxShadow: pret ? "0 0 18px rgba(245,184,51,0.6)" : "none", animation: pret ? "pulseGlow 1.6s ease-in-out infinite" : "none" }}>
               <svg width="66" height="66" viewBox="0 0 66 66">
                 <circle cx="33" cy="33" r={r} fill="rgba(22,29,61,0.9)" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
-                <circle cx="33" cy="33" r={r} fill="none" stroke={pret ? "#F5B833" : colPct} strokeWidth="6" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 33 33)" style={{ transition: "stroke-dashoffset .6s ease" }} />
+                <circle cx="33" cy="33" r={r} fill="none" stroke={pret ? "#F5B833" : colPct} strokeWidth="6" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 33 33)" className="cw-anneau" style={{ transition: "stroke-dashoffset .6s ease", "--circ": circ }} />
               </svg>
-              <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: C.text }}>{stats === null ? "…" : pct == null ? "—" : `${pct}%`}</span>
+              <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: C.text }}>{stats === null ? "…" : pct == null ? "—" : <><ChiffreAnime valeur={pct} />%</>}</span>
             </span>
           );
         })()}

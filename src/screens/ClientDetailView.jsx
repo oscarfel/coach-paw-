@@ -660,6 +660,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           })}
         </div>
 
+        <div key={loading ? "chargement" : tab} className="cw-onglet">
         {loading ? (
           <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
         ) : tab === "programme" ? (
@@ -1355,6 +1356,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
             </Card>
           </div>
         )}
+        </div>
       </div>
         {showSeanceForm && (
           <SeanceForm

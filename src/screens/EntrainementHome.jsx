@@ -10,6 +10,7 @@ import { COURSES_POINTS_MAX, COURSES_POINTS_PAR_ARTICLE } from "../lib/listesCou
 import { C, FONT_BODY, FONT_DISPLAY, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { SeanceForm } from "./SeanceForm";
+import { ChiffreAnime } from "../components/ChiffreAnime";
 
 export function EntrainementHome({ user, stats, onStart, fireToast, customProgrammes, isCoach, profilId, onSeanceCreated, weightHistory, recentSeances, setTab, mode = "accueil", meals, objectifsNutrition, streak = 0, streakEnAttente = false, routinesDuJour = [], onLaunchRoutine, onManageRoutines, prochaineRoutine = null, toutesRoutines = [], onVoirRoutines }) {
   const [showSeanceForm, setShowSeanceForm] = useState(false);
@@ -308,7 +309,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   <TrophyIcon color={tierInfo.color} size={56} />
                 </div>
                 <div style={{ position: "absolute", left: "50%", bottom: -6, transform: "translateX(-50%)", fontSize: 14, fontWeight: 800, color: tierInfo.color, background: "linear-gradient(180deg, #16204A, #0A1029)", border: `1.5px solid ${tierInfo.color}`, borderRadius: 999, padding: "3px 11px", boxShadow: `0 4px 12px rgba(0,0,0,0.6), 0 0 12px ${tierInfo.color}88`, whiteSpace: "nowrap" }}>
-                  {Math.round(badgeScore)}%
+                  <ChiffreAnime valeur={Math.round(badgeScore)} />%
                 </div>
               </button>
             </div>
@@ -461,7 +462,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Séances</span>
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-                <div style={{ fontSize: 52, color: C.text, fontWeight: 800, lineHeight: 1 }}>{stats.seancesRealisees}</div>
+                <div style={{ fontSize: 52, color: C.text, fontWeight: 800, lineHeight: 1 }}><ChiffreAnime valeur={stats.seancesRealisees} /></div>
                 <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4, marginBottom: 10 }}>réalisées ce mois</div>
                 {objectifSeancesSemaine > 0 && (
                   <div style={{ fontSize: 12.5, fontWeight: 700, color: seancesCetteSemaine >= objectifSeancesSemaine ? C.green : seancesCetteSemaine === 0 ? C.red : "#F5C542", background: seancesCetteSemaine >= objectifSeancesSemaine ? C.greenSoft : seancesCetteSemaine === 0 ? C.redSoft : "rgba(245,197,66,0.16)", borderRadius: 999, padding: "5px 12px" }}>
@@ -476,14 +477,14 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Calories</span>
               </div>
               <div style={{ fontSize: 34, color: C.text, fontWeight: 800, lineHeight: 1.1 }}>
-                {Math.round(caloriesConsommees)} <span style={{ fontSize: 14, color: C.textMuted, fontWeight: 600 }}>kcal</span>
+                <ChiffreAnime valeur={Math.round(caloriesConsommees)} /> <span style={{ fontSize: 14, color: C.textMuted, fontWeight: 600 }}>kcal</span>
               </div>
               <div style={{ fontSize: 11, color: C.textDim, marginBottom: 6 }}>
                 {caloriesObjectif ? `sur ${Math.round(caloriesObjectif)} kcal` : "objectif non défini"}
               </div>
               {caloriesObjectif > 0 && (
                 <div style={{ height: 8, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${Math.min(100, (caloriesConsommees / caloriesObjectif) * 100)}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #7FA0FF)" }} />
+                  <div className="cw-barre" style={{ height: "100%", width: `${Math.min(100, (caloriesConsommees / caloriesObjectif) * 100)}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #7FA0FF)" }} />
                 </div>
               )}
               {streak > 0 && (
@@ -501,7 +502,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 10 }}>
               <div>
                 <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1.05 }}>
-                  {user.poidsActuel} <span style={{ fontSize: 18, color: C.textMuted, fontWeight: 700 }}>kg</span>
+                  <ChiffreAnime valeur={user.poidsActuel} /> <span style={{ fontSize: 18, color: C.textMuted, fontWeight: 700 }}>kg</span>
                 </div>
                 <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>Poids actuel</div>
               </div>
@@ -515,7 +516,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
             </div>
             <div style={{ height: 10, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${Math.max(0, Math.min(100, progressPoids))}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)", transition: "width .4s ease" }} />
+              <div className="cw-barre" style={{ height: "100%", width: `${Math.max(0, Math.min(100, progressPoids))}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)", transition: "width .4s ease" }} />
             </div>
           </Card>
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12 }}>
@@ -621,7 +622,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     cx="48" cy="48" r="40" fill="none" stroke={C.blue} strokeWidth="9"
                     strokeDasharray={bigRingCirc} strokeDashoffset={bigRingOffset}
                     strokeLinecap="round" transform="rotate(-90 48 48)"
-                    style={{ transition: "stroke-dashoffset .4s ease" }}
+                    className="cw-anneau" style={{ transition: "stroke-dashoffset .4s ease", "--circ": bigRingCirc }}
                   />
                 </svg>
                 <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
