@@ -62,8 +62,6 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - Ne pas lui demander de lancer d'autres commandes, sauf si c'est indispensable.
 
 ## À faire (V2)
-1. Créer `api/reset-client-password.js` (appelé par l'app mais absent), avec vérification coach.
-2. Vérifier les règles RLS de toutes les tables (un client ne doit lire que ses données,
-   le coach celles de ses clients).
-3. Abonnement Stripe : prix fixé côté serveur, webhook `/api/stripe-webhook`, statut dans `profils`.
-4. Mot de passe minimum 8 caractères à la création de client.
+1. Abonnement Stripe : prix fixé côté serveur, webhook `/api/stripe-webhook`, statut dans `profils`.
+2. Retirer l'ancien système `seances_en_cours` (table sans règle RLS, remplacé par le
+   brouillon de séance envoyé en direct) ou le réactiver sans créer de doublons.

@@ -54,7 +54,7 @@ export function AddClientForm({ coachProfilId, onClose, onCreated, fireToast, gr
           <Field label="Nom"><input style={inputStyle} required value={form.nom} onChange={set("nom")} /></Field>
         </div>
         <Field label="Email"><input type="email" style={inputStyle} required value={form.email} onChange={set("email")} /></Field>
-        <Field label="Mot de passe"><input type="password" style={inputStyle} required minLength={6} value={form.password} onChange={set("password")} /></Field>
+        <Field label="Mot de passe"><input type="password" style={inputStyle} required minLength={8} value={form.password} onChange={set("password")} /></Field>
         <Field label="Dossier (optionnel)">
           <input style={inputStyle} list="dossiers-existants" placeholder="ex : Perte de poids" value={form.groupe} onChange={set("groupe")} />
           <datalist id="dossiers-existants">
@@ -135,32 +135,20 @@ export function MiniCalendarClient({ seancesDates, poidsDates, bilansDates, nutr
 
 export function ResetPasswordCard({ client, fireToast }) {
   const [nouveauMdp, setNouveauMdp] = useState(null);
+  const [aConfirmer, setAConfirmer] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const genererMotDePasse = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-    let mdp = "";
-    for (let i = 0; i < 8; i++) mdp += chars[Math.floor(Math.random() * chars.length)];
-    return mdp;
-  };
-
+  // Deux appuis : le 1er demande confirmation (pas de confirm() du navigateur, qui ne
+  // s'affiche pas partout), le 2e génère le mot de passe côté serveur.
   const reinitialiser = async () => {
-    if (!client.auth_user_id) {
-      fireToast("Impossible : ce compte n'a pas d'identifiant d'authentification");
-      return;
-    }
-    if (!confirm(`Générer un nouveau mot de passe pour ${client.prenom} ? L'ancien ne fonctionnera plus.`)) return;
+    if (!aConfirmer) { setAConfirmer(true); return; }
+    setAConfirmer(false);
     setLoading(true);
     try {
-      const mdp = genererMotDePasse();
-      const res = await fetch("/api/reset-client-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ authUserId: client.auth_user_id, newPassword: mdp }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur inconnue");
-      setNouveauMdp(mdp);
+      const res = await appelApi("/api/reset-client-password", { profilId: client.id });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.motDePasse) throw new Error(data.error || "Erreur inconnue");
+      setNouveauMdp(data.motDePasse);
       fireToast("Nouveau mot de passe généré", "green");
     } catch (err) {
       console.error(err);
@@ -190,9 +178,9 @@ export function ResetPasswordCard({ client, fireToast }) {
       <button
         onClick={reinitialiser}
         disabled={loading}
-        style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 12, padding: "12px", fontWeight: 700, fontSize: 13.5, opacity: loading ? 0.6 : 1 }}
+        style={{ width: "100%", background: aConfirmer ? "rgba(255,93,108,0.12)" : C.surface, border: `1px solid ${aConfirmer ? "rgba(255,93,108,0.5)" : C.cardBorderLight}`, color: aConfirmer ? C.red : C.blue, borderRadius: 12, padding: "12px", fontWeight: 700, fontSize: 13.5, opacity: loading ? 0.6 : 1 }}
       >
-        {loading ? "Génération..." : "Générer un nouveau mot de passe"}
+        {loading ? "Génération..." : aConfirmer ? `Confirmer : l'ancien mot de passe de ${client.prenom} ne marchera plus` : "Générer un nouveau mot de passe"}
       </button>
     </Card>
   );

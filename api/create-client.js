@@ -21,8 +21,8 @@ export default async function handler(req, res) {
   if (!prenom || !nom || !email || !password || !coachId) {
     return res.status(400).json({ error: 'Champs manquants' });
   }
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'Le mot de passe doit faire au moins 6 caractères' });
+  if (String(password).length < 8) {
+    return res.status(400).json({ error: 'Le mot de passe doit faire au moins 8 caractères' });
   }
 
   try {
