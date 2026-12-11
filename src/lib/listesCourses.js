@@ -40,3 +40,10 @@ export function grouperItemsCourse(items) {
   return COURSES_CATEGORIES.map((c) => ({ ...c, items: items.map((it, i) => ({ ...normaliserItemCourse(it), index: i })).filter((it) => it.cat === c.key) }))
     .filter((g) => g.items.length > 0);
 }
+
+export const cleItemCourse = (it) => `${it.index}:${it.nom}`;
+
+// Points de palier : +0,5 par article coché ce mois-ci, plafonné à 5 (bonus, voir EntrainementHome).
+export const COURSES_POINTS_PAR_ARTICLE = 0.5;
+
+export const COURSES_POINTS_MAX = 5;
