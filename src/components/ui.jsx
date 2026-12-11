@@ -128,11 +128,16 @@ export const FontImports = () => (
   `}</style>
 );
 
+// Effet d'enfoncement seulement pour une carte qui fait vraiment quelque chose au clic.
+// Les fenêtres (modales) ont un onClick qui sert juste à ne pas se fermer
+// (e.stopPropagation()) : elles ne doivent pas bouger quand on touche une zone vide.
+const estCarteCliquable = (onClick) => typeof onClick === "function" && !String(onClick).includes("stopPropagation");
+
 export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
   <div
     ref={ref}
     data-carte=""
-    data-cliquable={rest.onClick ? "" : undefined}
+    data-cliquable={estCarteCliquable(rest.onClick) ? "" : undefined}
     style={{
       position: "relative",
       background: `linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 55%), ${C.card}`,
