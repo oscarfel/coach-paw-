@@ -120,8 +120,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
         onClick={() => setOpen(true)}
         style={{
           width: 44, height: 44, borderRadius: 14,
-          background: "rgba(255,255,255,0.06)", border: "1px solid rgba(110,150,255,0.5)",
-          boxShadow: "0 0 14px rgba(76,125,240,0.3)",
+          background: "rgba(255,255,255,0.06)", border: "1px solid rgba(150,175,255,0.18)",
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0,
         }}
@@ -139,8 +138,8 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
               style={{
                 position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "9px 12px", borderRadius: 16, width: "100%", textAlign: "left",
                 background: on ? "linear-gradient(90deg, rgba(76,125,240,0.32), rgba(76,125,240,0.08))" : "transparent",
-                border: on ? "1px solid rgba(110,150,255,0.55)" : "1px solid transparent",
-                boxShadow: on ? "0 0 18px rgba(76,125,240,0.35)" : "none",
+                border: on ? "1px solid rgba(110,150,255,0.3)" : "1px solid transparent",
+                boxShadow: "none",
                 color: on ? "#FFFFFF" : C.textMuted, fontWeight: 700, fontSize: 15,
               }}
             >
@@ -148,7 +147,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
                 <Icon size={17} color={on ? "#FFFFFF" : "#9DB8FF"} />
               </span>
               <span style={{ flex: 1 }}>{label}</span>
-              {badge > 0 && <span style={{ background: C.red, color: "#FFFFFF", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "2px 8px", boxShadow: "0 0 10px rgba(240,84,110,0.6)" }}>{badge}</span>}
+              {badge > 0 && <span style={{ background: C.red, color: "#FFFFFF", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "2px 8px", boxShadow: "none" }}>{badge}</span>}
               {chevron && <ChevronDown size={16} style={{ transform: chevronOpen ? "rotate(180deg)" : "none", transition: "transform .2s" }} />}
             </button>
           );
@@ -171,7 +170,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
               position: "relative", width: 292, maxWidth: "84%", height: "100%",
               background: "linear-gradient(180deg, #151D42 0%, #0B1230 100%)",
               borderRight: "1px solid rgba(110,150,255,0.5)",
-              boxShadow: "6px 0 40px rgba(0,0,0,0.6), 0 0 26px rgba(76,125,240,0.25)",
+              boxShadow: "6px 0 40px rgba(0,0,0,0.6)",
               padding: "26px 16px 22px", display: "flex", flexDirection: "column", gap: 22,
               animation: "slideInLeft .25s ease", overflowY: "auto",
             }}

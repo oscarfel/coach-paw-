@@ -433,7 +433,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
                 <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}><ChiffreAnime cle="coach-clients" valeur={clientsActifs.length} /></div>
                 <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Clients <span style={{ color: "#7FA0FF" }}>· Gérer</span></div>
               </Card>
-              <Card style={{ padding: 12, border: bilansEnAttente.length > 0 ? "1.5px solid rgba(240,84,110,0.75)" : "1.5px solid rgba(58,214,160,0.6)" }}>
+              <Card style={{ padding: 12, border: bilansEnAttente.length > 0 ? "1px solid rgba(240,84,110,0.5)" : "1px solid rgba(58,214,160,0.4)" }}>
                 <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={30} iconSize={15} />
                 <div style={{ fontSize: 28, color: bilansEnAttente.length > 0 ? "#FF6B84" : C.green, fontWeight: 800, lineHeight: 1, marginTop: 10 }}><ChiffreAnime cle="coach-bilans" valeur={bilansEnAttente.length} /></div>
                 <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Bilans en attente</div>

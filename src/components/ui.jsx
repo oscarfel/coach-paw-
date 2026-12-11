@@ -62,7 +62,7 @@ export const FontImports = () => (
     }
     input::placeholder, textarea::placeholder { color: rgba(185,196,224,0.55); }
     /* Boutons principaux bleus : texte blanc (comme le visuel) au lieu du texte sombre */
-    button[style*="background: rgb(59, 111, 224)"] { box-shadow: 0 4px 16px rgba(59,111,224,0.5) !important; font-weight: 800; }
+    button[style*="background: rgb(59, 111, 224)"] { box-shadow: 0 4px 14px rgba(59,111,224,0.3) !important; font-weight: 800; }
     button[style*="rgb(6, 23, 31)"][style*="background: rgb(59, 111, 224)"],
     button[style*="rgb(2, 7, 26)"][style*="background: rgb(59, 111, 224)"] { color: #FFFFFF !important; }
     button { font-family: ${FONT_BODY}; cursor: pointer; }
@@ -121,11 +121,11 @@ export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
     data-carte=""
     data-cliquable={rest.onClick ? "" : undefined}
     style={{
-      background: `linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 38%), ${C.card}`,
-      border: "1px solid rgba(110,150,255,0.5)",
+      background: `linear-gradient(160deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0) 42%), ${C.card}`,
+      border: "1px solid rgba(150,175,255,0.16)",
       borderRadius: 20,
       padding: 16,
-      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(76,125,240,0.16), 0 10px 28px rgba(0,0,0,0.45), 0 0 24px rgba(76,125,240,0.3)",
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.35)",
       ...style,
     }}
     {...rest}
@@ -135,7 +135,7 @@ export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
 ));
 
 export const IconBadge = ({ icon: Icon, color = "#9DB8FF", size = 36, iconSize = 18 }) => (
-  <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.34), flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.06)", border: `1px solid ${color}55`, boxShadow: `0 0 12px ${color}33` }}>
+  <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.34), flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: `${color}14`, border: `1px solid ${color}33` }}>
     <Icon size={iconSize} color={color} />
   </div>
 );
@@ -150,7 +150,7 @@ export const SectionHead = ({ icon, title, count, color = "#9DB8FF", action }) =
 );
 
 export const AvatarInitiales = ({ prenom, nom, photo, size = 40, ring = "#4C7DF0" }) => (
-  <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: photo ? `url(${photo}) center/cover` : "linear-gradient(135deg, #4C7DF0, #2B3F8F)", border: `2px solid ${ring}`, boxShadow: `0 0 12px ${ring}66`, display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", fontWeight: 800, fontSize: Math.round(size * 0.38) }}>
+  <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: photo ? `url(${photo}) center/cover` : "linear-gradient(135deg, #4C7DF0, #2B3F8F)", border: `2px solid ${ring}`, display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", fontWeight: 800, fontSize: Math.round(size * 0.38) }}>
     {!photo && `${(prenom || "?").charAt(0)}${(nom || "").charAt(0)}`.toUpperCase()}
   </div>
 );
@@ -205,7 +205,7 @@ export const PillButton = ({ children, onClick, active, color = C.blue, style, d
       fontWeight: 700,
       opacity: disabled ? 0.4 : 1,
       transition: "all .15s ease",
-      boxShadow: active ? "0 0 12px rgba(59,111,224,0.55)" : "none",
+      boxShadow: active ? "0 4px 12px rgba(59,111,224,0.3)" : "none",
       ...style,
     }}
   >

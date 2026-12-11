@@ -561,7 +561,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       {blocs.map((bloc, bidx) =>
                         bloc.type === "superset" ? (
-                          <div key={bidx} style={{ border: `2px solid ${C.blue}`, boxShadow: "0 0 16px rgba(76,125,240,0.35)", borderRadius: 20, padding: 8, display: "flex", flexDirection: "column", gap: 8 }}>
+                          <div key={bidx} style={{ border: `1.5px solid ${C.blue}`, borderRadius: 20, padding: 8, display: "flex", flexDirection: "column", gap: 8 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                               <Zap size={12} color={C.blue} />
                               <span style={{ fontSize: 12.5, fontWeight: 700, color: C.blue, textTransform: "none", letterSpacing: 0 }}>Superset</span>
@@ -751,7 +751,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                             style={{
                               cursor: p ? "pointer" : "default", display: "flex", alignItems: "center", gap: 14, padding: 16,
                               border: estValide ? `2px solid ${C.green}` : undefined,
-                              boxShadow: estValide ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(58,214,160,0.45), 0 0 26px rgba(58,214,160,0.55), 0 10px 28px rgba(0,0,0,0.4)" : undefined,
+                              boxShadow: estValide ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 0 0 1px rgba(58,214,160,0.35), 0 10px 28px rgba(0,0,0,0.35)" : undefined,
                             }}
                           >
                             <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: estValide ? "rgba(58,214,160,0.2)" : "rgba(255,255,255,0.06)", border: `1px solid ${estValide ? "rgba(58,214,160,0.5)" : "rgba(255,255,255,0.08)"}` }}>
@@ -784,7 +784,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                     const statut = semCourante < 1 ? "Commence le " + formatDateDisplay(String(debut).slice(0, 10)) : semCourante > 4 ? "Plan terminé · crée le mois suivant" : `Semaine ${semCourante}/4 en cours`;
                     const faites = programmesPlan.filter((p) => seancesAvecSeries.some((x) => x.programme_id === p.id)).length;
                     return (
-                      <Card onClick={() => setShowPlanVue(true)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 12, border: "1.5px solid rgba(58,214,160,0.6)", boxShadow: "0 0 18px rgba(58,214,160,0.25), 0 10px 28px rgba(0,0,0,0.4)" }}>
+                      <Card onClick={() => setShowPlanVue(true)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 12, border: "1px solid rgba(58,214,160,0.45)" }}>
                         <IconBadge icon={Footprints} color="#3AD6A0" size={44} iconSize={21} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>Plan course du mois</div>

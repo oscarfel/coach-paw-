@@ -373,7 +373,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                       textAlign: "left",
                       background: "linear-gradient(135deg, rgba(76,125,240,0.22), rgba(255,255,255,0.05))",
                       border: "1px solid rgba(110,150,255,0.55)",
-                      boxShadow: "0 0 16px rgba(76,125,240,0.35)",
+                      boxShadow: "0 4px 12px rgba(76,125,240,0.25)",
                       cursor: "pointer",
                     }}
                   >
@@ -459,7 +459,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             )}
           </Card>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <Card style={{ padding: 14, cursor: "pointer", border: "1.5px solid rgba(255,150,40,0.85)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,140,26,0.4), 0 0 24px rgba(255,140,26,0.5), 0 0 8px rgba(255,166,64,0.6), 0 10px 28px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
+            <Card style={{ padding: 14, cursor: "pointer", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
                 <Flame size={14} color={C.blue} />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Séances</span>
@@ -474,7 +474,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 )}
               </div>
             </Card>
-            <Card style={{ padding: 14, cursor: "pointer", border: "1.5px solid rgba(255,150,40,0.85)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,140,26,0.4), 0 0 24px rgba(255,140,26,0.5), 0 0 8px rgba(255,166,64,0.6), 0 10px 28px rgba(0,0,0,0.45)" }} onClick={() => setTab("nutrition")}>
+            <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("nutrition")}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
                 <Flame size={14} color={C.blue} />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Calories</span>
@@ -671,7 +671,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                         style={{
                           display: "flex", alignItems: "center", gap: 14, padding: 16,
                           border: estValide ? `2px solid ${C.green}` : (estAujourdhui ? "2px solid #F5C542" : undefined),
-                          boxShadow: estValide ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(58,214,160,0.45), 0 0 26px rgba(58,214,160,0.55), 0 0 8px rgba(58,214,160,0.5), 0 10px 28px rgba(0,0,0,0.4)" : (estAujourdhui ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(245,197,66,0.45), 0 0 26px rgba(245,197,66,0.55), 0 0 8px rgba(245,197,66,0.5), 0 10px 28px rgba(0,0,0,0.4)" : undefined),
+                          boxShadow: estValide ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 0 0 1px rgba(58,214,160,0.35), 0 10px 28px rgba(0,0,0,0.35)" : (estAujourdhui ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 0 0 1px rgba(245,197,66,0.35), 0 10px 28px rgba(0,0,0,0.35)" : undefined),
                           userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
                         }}
                       >

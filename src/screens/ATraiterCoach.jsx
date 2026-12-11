@@ -116,7 +116,7 @@ export function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes =
   const couleur = n ? "#FF6B84" : "#3AD6A0";
   return (
     <>
-    <Card onClick={() => setOuvert(true)} style={{ marginBottom: 16, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, border: `1.5px solid ${n ? "rgba(255,93,108,0.55)" : "rgba(58,214,160,0.5)"}` }}>
+    <Card onClick={() => setOuvert(true)} style={{ marginBottom: 16, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, border: `1px solid ${n ? "rgba(255,93,108,0.5)" : "rgba(58,214,160,0.4)"}` }}>
       <IconBadge icon={n ? AlertCircle : CheckCircle2} color={couleur} size={40} iconSize={19} />
       <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
         <div style={{ fontSize: 16.5, fontWeight: 800, color: C.text }}>À traiter aujourd'hui</div>
