@@ -472,14 +472,14 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Card style={{ padding: 14, cursor: "pointer", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Flame size={14} color={C.blue} />
+                <Dumbbell size={14} color="#9DB8FF" />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Séances</span>
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
                 <div style={{ fontSize: 52, color: C.text, fontWeight: 800, lineHeight: 1 }}><ChiffreAnime cle="accueil-seances" valeur={stats.seancesRealisees} /></div>
                 <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4, marginBottom: 10 }}>réalisées ce mois</div>
                 {objectifSeancesSemaine > 0 && (
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: seancesCetteSemaine >= objectifSeancesSemaine ? C.green : seancesCetteSemaine === 0 ? C.red : "#F5C542", background: seancesCetteSemaine >= objectifSeancesSemaine ? C.greenSoft : seancesCetteSemaine === 0 ? C.redSoft : "rgba(245,197,66,0.16)", borderRadius: 999, padding: "5px 12px" }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: seancesCetteSemaine >= objectifSeancesSemaine ? C.green : seancesCetteSemaine === 0 ? C.red : "#F5C542", background: seancesCetteSemaine >= objectifSeancesSemaine ? C.greenSoft : seancesCetteSemaine === 0 ? C.redSoft : "rgba(245,197,66,0.12)", border: `1px solid ${seancesCetteSemaine >= objectifSeancesSemaine ? "rgba(58,214,160,0.35)" : seancesCetteSemaine === 0 ? "rgba(255,93,108,0.35)" : "rgba(245,197,66,0.35)"}`, borderRadius: 999, padding: "4px 12px" }}>
                     {seancesCetteSemaine}/{objectifSeancesSemaine} cette semaine
                   </div>
                 )}
@@ -487,7 +487,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             </Card>
             <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("nutrition")}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Flame size={14} color={C.blue} />
+                <Flame size={14} color="#FF9F43" />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Calories</span>
               </div>
               <div style={{ fontSize: 34, color: C.text, fontWeight: 800, lineHeight: 1.1 }}>

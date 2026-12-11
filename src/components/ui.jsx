@@ -88,6 +88,15 @@ export const FontImports = () => (
     @keyframes barreIn { from { width: 0; } }
     /* Changement d'onglet / d'écran : le contenu arrive en fondu en remontant légèrement */
     .cw-onglet { animation: ongletIn .34s cubic-bezier(.2,.8,.2,1) backwards; }
+    /* Contour des cartes : liseré en dégradé (plus clair en haut à gauche, comme une lumière
+       qui accroche le bord, puis une pointe de bleu en bas à droite). Dessiné par-dessus la
+       bordure, sans capter les clics. */
+    [data-carte]::before {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.07) 28%, rgba(255,255,255,0.025) 60%, rgba(130,160,255,0.2) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
     /* Cartes : apparition en cascade (les 6 premières d'un même bloc, décalées) */
     [data-carte] { animation: carteIn .45s cubic-bezier(.2,.8,.2,1) backwards; }
     [data-carte]:nth-child(2) { animation-delay: .04s; }
@@ -125,8 +134,9 @@ export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
     data-carte=""
     data-cliquable={rest.onClick ? "" : undefined}
     style={{
-      background: `linear-gradient(160deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0) 42%), ${C.card}`,
-      border: "1px solid rgba(150,175,255,0.16)",
+      position: "relative",
+      background: `linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 55%), ${C.card}`,
+      border: "1px solid rgba(150,175,255,0.08)",
       borderRadius: 20,
       padding: 16,
       boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.35)",
