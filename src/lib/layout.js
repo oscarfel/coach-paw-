@@ -14,7 +14,7 @@ export const loadingScreenStyle = {
   minHeight: "100vh",
   background: C.bg,
   display: "flex",
-  alignItems: "center",
+  alignItems: "flex-start",
   justifyContent: "center",
   color: C.textMuted,
   fontFamily: FONT_BODY,

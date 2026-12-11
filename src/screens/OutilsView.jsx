@@ -1,6 +1,6 @@
 import { FileText, Trash2, Upload, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Card, IconBadge, SectionHead } from "../components/ui";
+import { Card, IconBadge, SectionHead, SqueletteListe } from "../components/ui";
 import { SIGNED_URL_EXPIRY } from "../lib/api";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -97,7 +97,7 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
           </Card>
 
           {loading ? (
-            <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+            <SqueletteListe />
           ) : documents.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
               {documents.map((d) => {

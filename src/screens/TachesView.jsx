@@ -1,7 +1,7 @@
 import { Check, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MiniDatePicker } from "../components/MiniDatePicker";
-import { Card, PillButton, SectionHead } from "../components/ui";
+import { Card, PillButton, SectionHead, SqueletteListe } from "../components/ui";
 import { formatDateDisplay } from "../lib/dates";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -100,7 +100,7 @@ export function TachesView({ coachId, fireToast }) {
       </div>
 
       {loading ? (
-        <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
+        <SqueletteListe />
       ) : filtered.length === 0 ? (
         <Card><div style={{ color: C.textMuted, fontSize: 13, textAlign: "center" }}>Aucune tâche ici</div></Card>
       ) : (

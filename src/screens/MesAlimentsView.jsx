@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Apple, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
-import { Card, Field, SectionHead } from "../components/ui";
+import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieAliment, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
 import { ROW_STYLE, inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
@@ -191,7 +191,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
       <Card>
         <SectionHead icon={Apple} title={dossierActif ? `${dossierActif.emoji} ${dossierActif.label}` : "Mes aliments"} count={liste.length} />
         {loading ? (
-          <div style={{ fontSize: 13.5, color: C.textMuted }}>Chargement...</div>
+          <SqueletteListe lignes={2} hauteur={52} />
         ) : liste.length === 0 ? (
           <div style={{ fontSize: 13.5, color: C.textMuted }}>{aliments.length === 0 ? "Aucun aliment pour l'instant." : "Aucun résultat."}</div>
         ) : (

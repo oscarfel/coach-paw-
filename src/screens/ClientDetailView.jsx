@@ -6,7 +6,7 @@ import { PastillesCourse } from "../components/course";
 import { NouveautesClientModal } from "../components/nouveautes";
 import { RoutineMobiliteModal } from "../components/routines";
 import { EtiquetteNonValidee, PopupSeanceNonValidee } from "../components/seances";
-import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel, SqueletteListe } from "../components/ui";
 import { appelApi, supprimerLignes } from "../lib/api";
 import { PHOTO_CATS } from "../lib/bilans";
 import { estSeanceCourse, estimerCourse, programmeVisibleCetteSemaine, semaineDuPlan } from "../lib/course";
@@ -662,7 +662,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
 
         <div key={loading ? "chargement" : tab} className="cw-onglet">
         {loading ? (
-          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
+          <SqueletteListe />
         ) : tab === "programme" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <button onClick={() => setShowPlanCourse(true)} style={{ background: "rgba(58,214,160,0.12)", border: "1.5px solid rgba(58,214,160,0.7)", color: "#3AD6A0", borderRadius: 18, padding: "13px", fontWeight: 800, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 0 16px rgba(58,214,160,0.3)" }}>

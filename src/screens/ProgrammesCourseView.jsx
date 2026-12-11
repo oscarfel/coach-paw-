@@ -2,7 +2,7 @@ import { Calendar, ChevronRight, Footprints, Plus, Send, Trash2, User } from "lu
 import { useEffect, useState } from "react";
 import { PastillesCourse, SchemaBlocsCourse } from "../components/course";
 import { ChoixDeroulant } from "../components/feuilles";
-import { Card, IconBadge, PillButton, SectionHead } from "../components/ui";
+import { Card, IconBadge, PillButton, SectionHead, SqueletteListe } from "../components/ui";
 import { COURSE_NIVEAUX, COURSE_OBJECTIFS, estimerCourse } from "../lib/course";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -160,7 +160,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
               options={[{ value: "tous", label: "Tous" }, ...Object.entries(COURSE_OBJECTIFS).map(([k, v]) => ({ value: k, label: v.label }))]} />
           </div>
           {loading ? (
-            <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
+            <SqueletteListe />
           ) : plansFiltres.length === 0 ? (
             <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>{plans.length ? "Aucun plan pour ces filtres" : "Aucun plan type pour le moment\nCrée ton premier plan débutant, intermédiaire…"}</div></Card>
           ) : (
@@ -210,7 +210,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           <button onClick={() => setEdition({})} style={{ ...btnPrincipal, width: "100%", marginBottom: 12 }}><Plus size={17} /> Nouvelle séance</button>
           <div style={{ fontSize: 13, color: C.textOnBgMuted, marginBottom: 12 }}>Tes séances de course réutilisables : crée-les une fois, puis envoie-les à n'importe quel client.</div>
           {loading ? (
-            <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
+            <SqueletteListe />
           ) : modeles.length === 0 ? (
             <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune séance de course pour le moment</div></Card>
           ) : (

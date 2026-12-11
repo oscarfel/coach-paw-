@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DailyCheckinModal, PhotoProfilObligatoireModal } from "../components/modalesClient";
 import { BottomNav, SideMenu } from "../components/navigation";
 import { RoutineMobiliteModal, RoutineMobilitePlayer, RoutinePreviewModal, RoutinesListeClientModal } from "../components/routines";
-import { Card, FontImports, SectionLabel } from "../components/ui";
+import { Card, FontImports, SectionLabel, SqueletteEcran } from "../components/ui";
 import { SIGNED_URL_EXPIRY, appelApi } from "../lib/api";
 import { programmeVisibleCetteSemaine } from "../lib/course";
 import { formatDateDisplay, isoLocal, todayIso } from "../lib/dates";
@@ -1210,13 +1210,14 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
           minHeight: "100vh",
           background: C.bg,
           display: "flex",
-          alignItems: "center",
+          alignItems: "flex-start",
           justifyContent: "center",
           color: C.textMuted,
           fontFamily: FONT_BODY,
         }}
       >
-        Chargement...
+        <FontImports />
+        <SqueletteEcran />
       </div>
     );
   }

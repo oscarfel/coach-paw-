@@ -108,6 +108,9 @@ export const FontImports = () => (
     button:not(:disabled):active { transform: scale(.96); }
     [data-carte][data-cliquable] { transition: transform .16s ease; }
     [data-carte][data-cliquable]:active { transform: scale(.98); }
+    /* Chargement : formes grises qui scintillent à la place du contenu */
+    @keyframes scintille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .cw-squelette { background: linear-gradient(90deg, rgba(255,255,255,0.045) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.045) 75%); background-size: 200% 100%; animation: scintille 1.5s linear infinite; border-radius: 16px; }
     /* Réglage « Réduire les animations » du téléphone : on coupe tout */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -217,5 +220,31 @@ export const Field = ({ label, children }) => (
   <div>
     <div style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, marginBottom: 6, fontWeight: 700, letterSpacing: 0, textTransform: "none", textAlign: "left" }}>{label}</div>
     {children}
+  </div>
+);
+
+// Chargement : un bloc gris qui scintille (à la place d'un texte « Chargement... »).
+export const SqueletteBloc = ({ hauteur = 16, largeur = "100%", rayon = 16, style }) => (
+  <div className="cw-squelette" style={{ height: hauteur, width: largeur, borderRadius: rayon, ...style }} />
+);
+
+// Chargement d'une liste : quelques cartes grises.
+export const SqueletteListe = ({ lignes = 3, hauteur = 72 }) => (
+  <div role="status" aria-label="Chargement" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    {Array.from({ length: lignes }, (_, i) => <SqueletteBloc key={i} hauteur={hauteur} rayon={20} style={{ opacity: 1 - i * 0.18 }} />)}
+  </div>
+);
+
+// Chargement d'un écran entier (ouverture de l'app) : titre, grandes cartes, liste.
+export const SqueletteEcran = () => (
+  <div role="status" aria-label="Chargement" style={{ width: "100%", maxWidth: 440, padding: "24px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
+    <SqueletteBloc hauteur={44} largeur={44} rayon={14} />
+    <SqueletteBloc hauteur={30} largeur="55%" rayon={10} style={{ alignSelf: "center" }} />
+    <SqueletteBloc hauteur={110} rayon={20} />
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <SqueletteBloc hauteur={140} rayon={20} />
+      <SqueletteBloc hauteur={140} rayon={20} />
+    </div>
+    <SqueletteBloc hauteur={120} rayon={20} />
   </div>
 );

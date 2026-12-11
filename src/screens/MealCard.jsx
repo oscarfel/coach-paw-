@@ -2,7 +2,7 @@ import { Check, ChevronDown, ChevronRight, ClipboardList, Download, Edit3, Flame
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
-import { Card, SectionHead } from "../components/ui";
+import { Card, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
 import { todayIso } from "../lib/dates";
 import { TRANCHES_KCAL, kcalRecette, nomBaseAliment } from "../lib/nutrition";
@@ -876,7 +876,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
               <button onClick={() => setShowUseRecette(false)} style={{ background: "transparent", border: "none", color: C.textMuted }}><X size={18} /></button>
             </div>
             {loadingRecettes ? (
-              <div style={{ color: C.textMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+              <SqueletteListe />
             ) : mesRecettes.length === 0 && recettesCoach.length === 0 ? (
               <div style={{ fontSize: 13, color: C.textMuted, textAlign: "center", padding: 10 }}>
                 Aucune recette enregistrée. Utilise "Enregistrer comme recette" une fois que tu as ajouté des aliments.

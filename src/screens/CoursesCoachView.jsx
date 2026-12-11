@@ -1,6 +1,6 @@
 import { Edit3, Folder, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, Field, SectionHead } from "../components/ui";
+import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { appelApi } from "../lib/api";
 import { COURSES_CATEGORIES, COURSES_UNITES, devinerCategorieCourse, formatQteCourse, grouperItemsCourse, normaliserItemCourse } from "../lib/listesCourses";
 import { formatDateDisplay } from "../lib/dates";
@@ -208,7 +208,7 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
 
       <Card style={{ marginBottom: 18 }}>
         <SectionHead icon={Folder} title="Listes de côté" count={modeles.length} color="#F5B833" />
-        {loading ? <div style={{ fontSize: 13.5, color: C.textMuted }}>Chargement...</div> : modeles.length === 0 ? (
+        {loading ? <SqueletteListe lignes={2} hauteur={52} /> : modeles.length === 0 ? (
           <div style={{ fontSize: 13.5, color: C.textMuted }}>Aucune liste de côté. Prépare une liste puis « Mettre de côté » pour la réutiliser avec plusieurs clients.</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -235,7 +235,7 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
 
       <Card>
         <SectionHead icon={Send} title="Listes envoyées" count={envoyees.length} color={C.green} />
-        {loading ? <div style={{ fontSize: 13.5, color: C.textMuted }}>Chargement...</div> : envoyees.length === 0 ? (
+        {loading ? <SqueletteListe lignes={2} hauteur={52} /> : envoyees.length === 0 ? (
           <div style={{ fontSize: 13.5, color: C.textMuted }}>Aucune liste envoyée pour le moment.</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>

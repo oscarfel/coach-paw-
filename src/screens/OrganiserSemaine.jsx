@@ -1,7 +1,7 @@
 import { Calendar, ChevronRight, Dumbbell, Footprints, GripVertical, Trash2, X, Moon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FeuilleBas, TuileChoix } from "../components/feuilles";
-import { Card, SectionHead } from "../components/ui";
+import { Card, SectionHead, SqueletteListe } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { estSeanceCourse, programmeVisibleCetteSemaine } from "../lib/course";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL } from "../lib/jours";
@@ -137,7 +137,7 @@ export function OrganiserSemaine({ clientId, onClose, onCreated, fireToast }) {
         </div>
         <div style={{ fontSize: 13, color: C.textMuted, margin: "-4px 0 12px" }}>Glisse ⋮⋮ une séance vers un autre jour, ou touche-la pour choisir.</div>
         {seances === null ? (
-          <div style={{ color: C.textMuted, textAlign: "center", padding: 24 }}>Chargement...</div>
+          <SqueletteListe />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {jours.map((j) => {

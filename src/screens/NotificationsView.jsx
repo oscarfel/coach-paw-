@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
-import { Card, IconBadge, PillButton, SectionHead } from "../components/ui";
+import { Card, IconBadge, PillButton, SectionHead, SqueletteListe } from "../components/ui";
 import { appelApi } from "../lib/api";
 import { lireEnvoiPush } from "../lib/push";
 import { C } from "../lib/theme";
@@ -121,7 +121,7 @@ export function NotificationsView({ coachId, clients, fireToast }) {
       </Card>
 
       {loading ? (
-        <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+        <SqueletteListe />
       ) : notifications.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {notifications.map((n) => {

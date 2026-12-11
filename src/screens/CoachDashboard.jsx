@@ -2,7 +2,7 @@ import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Du
 import { useEffect, useMemo, useState } from "react";
 import { AddClientForm, GestionSuiviClients } from "../components/coachClient";
 import { SideMenu } from "../components/navigation";
-import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe } from "../components/ui";
 import { rattraperSeancesOubliees } from "../lib/api";
 import { formatDateDisplay, formatDerniereConnexion, formatDureeSuivi, parseDateFlexible, todayIso } from "../lib/dates";
 import { appShellStyle } from "../lib/layout";
@@ -403,7 +403,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
 
         <div key={loading ? "chargement" : coachTab} className="cw-onglet">
         {loading ? (
-          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 40 }}>Chargement...</div>
+          <SqueletteListe />
         ) : coachTab === "taches" ? (
           <TachesView coachId={coachProfil.id} fireToast={fireToast} />
         ) : coachTab === "programmes" ? (

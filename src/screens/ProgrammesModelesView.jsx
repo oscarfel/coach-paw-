@@ -1,6 +1,6 @@
 import { Calendar, ChevronRight, Dumbbell, Plus, Trash2, User } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, IconBadge, PillButton, SectionHead, SectionLabel } from "../components/ui";
+import { Card, IconBadge, PillButton, SectionHead, SectionLabel, SqueletteListe } from "../components/ui";
 import { formatDateDisplay } from "../lib/dates";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -302,7 +302,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
             <Plus size={18} /> Créer un modèle
           </button>
           {loading ? (
-            <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
+            <SqueletteListe />
           ) : modelesSansSemaine.length === 0 ? (
             <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun modèle individuel pour le moment</div></Card>
           ) : (
@@ -343,7 +343,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
             <Plus size={18} /> Créer une semaine type
           </button>
           {loading ? (
-            <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 30 }}>Chargement...</div>
+            <SqueletteListe />
           ) : semaines.length === 0 ? (
             <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune semaine type pour le moment</div></Card>
           ) : (

@@ -4,7 +4,7 @@ import { C } from "./lib/theme";
 import { rattraperSeancesOubliees } from "./lib/api";
 import { resyncPush } from "./lib/push";
 import { fetchProfilByAuthUserId } from "./lib/profil";
-import { FontImports, Card } from "./components/ui";
+import { FontImports, Card, SqueletteEcran } from "./components/ui";
 import { useToast } from "./components/outils";
 import { appShellStyle, loadingScreenStyle } from "./lib/layout";
 import { LogoutButton } from "./components/navigation";
@@ -83,7 +83,7 @@ export default function App() {
     return (
       <div style={loadingScreenStyle}>
         <FontImports />
-        Chargement...
+        <SqueletteEcran />
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function App() {
     return (
       <div style={loadingScreenStyle}>
         <FontImports />
-        Chargement...
+        <SqueletteEcran />
       </div>
     );
   }

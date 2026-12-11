@@ -1,6 +1,6 @@
 import { ClipboardList, Folder, Pill, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, IconBadge, SectionHead } from "../components/ui";
+import { Card, IconBadge, SectionHead, SqueletteListe } from "../components/ui";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 
@@ -212,7 +212,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
         </Card>
 
         {loading ? (
-          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+          <SqueletteListe />
         ) : (
           <>
             <SectionHead icon={Folder} title="Brouillons — à préparer et envoyer plus tard" />
@@ -308,7 +308,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
         </Card>
 
         {loading ? (
-          <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+          <SqueletteListe />
         ) : listesCourses.length === 0 ? (
           <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucune liste envoyée pour le moment</div></Card>
         ) : (
@@ -344,7 +344,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
       </Card>
 
       {loading ? (
-        <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+        <SqueletteListe />
       ) : supplements.length === 0 ? (
         <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun supplément pour le moment</div></Card>
       ) : (

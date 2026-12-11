@@ -1,6 +1,6 @@
 import { ChevronRight, Dumbbell, Trash2, Video as VideoIcon, X, Pencil } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Card, IconBadge, SectionHead, SectionLabel } from "../components/ui";
+import { Card, IconBadge, SectionHead, SectionLabel, SqueletteListe } from "../components/ui";
 import { VideoPlayer, VideoThumb } from "../components/video";
 import { GROUPES_MUSCULAIRES } from "../lib/exercices";
 import { C, FONT_DISPLAY } from "../lib/theme";
@@ -201,7 +201,7 @@ export function VODView({ coachId, fireToast }) {
       </Card>
 
       {loading ? (
-        <div style={{ color: C.textOnBgMuted, textAlign: "center", padding: 20 }}>Chargement...</div>
+        <SqueletteListe />
       ) : exercices.length === 0 ? (
         <Card><div style={{ color: C.textMuted, fontSize: 14.5, textAlign: "center" }}>Aucun exercice pour le moment</div></Card>
       ) : selectedGroupeVOD ? (
