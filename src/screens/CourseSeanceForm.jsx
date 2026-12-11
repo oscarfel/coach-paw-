@@ -10,6 +10,7 @@ import { JOURS_SEMAINE } from "../lib/jours";
 import { inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 // modeLocal : modifie une séance de l'aperçu du plan (pas encore en base) et la renvoie via onLocalSave.
 export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreated, fireToast, entete = null, modeLocal = false, onLocalSave = null }) {
@@ -87,7 +88,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   };
 
   const supprimerSeance = async () => {
-    if (!confirm(`Supprimer définitivement la séance « ${p.nom || nom} » ? Le client ne la verra plus dans son programme.`)) return;
+    if (!(await demanderConfirmation(`Supprimer définitivement la séance « ${p.nom || nom} » ? Le client ne la verra plus dans son programme.`))) return;
     setSaving(true);
     const res = await supprimerLignes("programmes", p.id);
     setSaving(false);

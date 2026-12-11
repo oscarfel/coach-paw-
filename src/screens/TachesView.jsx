@@ -5,6 +5,7 @@ import { Card, PillButton, SectionHead, SqueletteListe, EtatVide } from "../comp
 import { formatDateDisplay } from "../lib/dates";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function TachesView({ coachId, fireToast }) {
   const [taches, setTaches] = useState([]);
@@ -65,7 +66,7 @@ export function TachesView({ coachId, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!confirm("Supprimer cette tâche ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette tâche ?"))) return;
     try {
       const { error } = await supabase.from("taches").delete().eq("id", id);
       if (error) throw error;

@@ -22,6 +22,7 @@ import { Nutrition } from "./Nutrition";
 import { Profil } from "./Profil";
 import { SessionView } from "./SessionView";
 import { NAV_ITEMS } from "../lib/navigation";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
   const [tab, setTab] = useState("accueil");
@@ -303,7 +304,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
     }
   };
   const supprimerRoutineMobiliteSelf = async (id) => {
-    if (!confirm("Supprimer cette routine ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette routine ?"))) return;
     try {
       const { error } = await supabase.from("routines_mobilite").delete().eq("id", id);
       if (error) throw error;

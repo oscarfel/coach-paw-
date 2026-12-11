@@ -5,6 +5,7 @@ import { rattraperSeancesOubliees } from "./lib/api";
 import { resyncPush } from "./lib/push";
 import { fetchProfilByAuthUserId } from "./lib/profil";
 import { FontImports, Card, SqueletteEcran } from "./components/ui";
+import { FenetreConfirmation } from "./components/confirmation";
 import { useToast } from "./components/outils";
 import { appShellStyle, loadingScreenStyle } from "./lib/layout";
 import { LogoutButton } from "./components/navigation";
@@ -93,6 +94,7 @@ export default function App() {
       <>
         <LoginScreen fireToast={fireToast} />
         {toastNode}
+        <FenetreConfirmation />
       </>
     );
   }
@@ -120,6 +122,7 @@ export default function App() {
           </Card>
         </div>
         {toastNode}
+        <FenetreConfirmation />
       </div>
     );
   }
@@ -145,6 +148,7 @@ export default function App() {
           />
         )}
         {toastNode}
+        <FenetreConfirmation />
       </>
     );
   }
@@ -153,6 +157,7 @@ export default function App() {
     <>
       <ClientApp profilRow={myProfil} onLogout={handleLogout} fireToast={fireToast} />
       {toastNode}
+      <FenetreConfirmation />
     </>
   );
 }

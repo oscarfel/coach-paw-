@@ -7,6 +7,7 @@ import { formatDateDisplay } from "../lib/dates";
 import { ROW_STYLE, inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 // Coach : créer des listes, les garder de côté (modèles réutilisables) et les envoyer
 // à un client, à tous, ou à soi-même.
@@ -120,7 +121,7 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const supprimer = async (l) => {
-    if (!confirm(`Supprimer « ${l.nom || "cette liste"} » ?`)) return;
+    if (!(await demanderConfirmation(`Supprimer « ${l.nom || "cette liste"} » ?`))) return;
     const { error } = await supabase.from("listes_courses").delete().eq("id", l.id);
     if (error) { fireToast("Erreur suppression"); return; }
     setListes((prev) => prev.filter((x) => x.id !== l.id));

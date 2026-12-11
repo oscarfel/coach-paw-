@@ -8,6 +8,7 @@ import { ingredientDepuisBase, rechercherAlimentsRecette, totauxRecette } from "
 import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fireToast }) {
   const r0 = recette || {};
@@ -193,7 +194,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   };
   useEffect(() => { load(); }, [coachId]);
   const supprimer = async (r) => {
-    if (!confirm(`Supprimer la recette « ${r.nom} » ?${r.envoyee !== false ? " Le client ne la verra plus." : ""}`)) return;
+    if (!(await demanderConfirmation(`Supprimer la recette « ${r.nom} » ?${r.envoyee !== false ? " Le client ne la verra plus." : ""}`))) return;
     const res = await supprimerLignes("recettes", r.id);
     if (!res.ok) { fireToast(res.message); return; }
     setRecettes((p) => p.filter((x) => x.id !== r.id));

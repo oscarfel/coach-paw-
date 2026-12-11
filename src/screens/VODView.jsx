@@ -6,6 +6,7 @@ import { GROUPES_MUSCULAIRES } from "../lib/exercices";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { getYouTubeEmbedId } from "../lib/videos";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function VODView({ coachId, fireToast }) {
   const [exercices, setExercices] = useState([]);
@@ -106,7 +107,7 @@ export function VODView({ coachId, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!confirm("Supprimer cet exercice de la bibliothèque ?")) return;
+    if (!(await demanderConfirmation("Supprimer cet exercice de la bibliothèque ?"))) return;
     try {
       const { error } = await supabase.from("exercices_bibliotheque").delete().eq("id", id);
       if (error) throw error;

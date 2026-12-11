@@ -5,6 +5,7 @@ import { formatDateDisplay } from "../lib/dates";
 import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { SeanceForm } from "./SeanceForm";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   const [modeles, setModeles] = useState([]);
@@ -65,7 +66,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   };
 
   const supprimerSemaine = async (id) => {
-    if (!confirm("Supprimer cette semaine type et toutes ses séances ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette semaine type et toutes ses séances ?"))) return;
     try {
       const { error } = await supabase.from("modeles_semaine").delete().eq("id", id);
       if (error) throw error;
@@ -114,7 +115,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!confirm("Supprimer ce modèle ?")) return;
+    if (!(await demanderConfirmation("Supprimer ce modèle ?"))) return;
     try {
       const { error } = await supabase.from("programmes_modeles").delete().eq("id", id);
       if (error) throw error;

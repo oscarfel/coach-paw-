@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Card, IconBadge, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function AlimentationView({ coachId, clients, fireToast, section }) {
   const [targetClientId, setTargetClientId] = useState("tous");
@@ -96,7 +97,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerRecette = async (id) => {
-    if (!confirm("Supprimer cette recette ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette recette ?"))) return;
     await supabase.from("recettes").delete().eq("id", id);
     setRecettes((prev) => prev.filter((r) => r.id !== id));
   };
@@ -128,7 +129,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerListeCourses = async (id) => {
-    if (!confirm("Supprimer cette liste ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette liste ?"))) return;
     await supabase.from("listes_courses").delete().eq("id", id);
     setListesCourses((prev) => prev.filter((l) => l.id !== id));
   };
@@ -150,7 +151,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerSupplement = async (id) => {
-    if (!confirm("Supprimer ce supplément ?")) return;
+    if (!(await demanderConfirmation("Supprimer ce supplément ?"))) return;
     await supabase.from("listes_supplements").delete().eq("id", id);
     setSupplements((prev) => prev.filter((s) => s.id !== id));
   };

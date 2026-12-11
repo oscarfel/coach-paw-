@@ -10,6 +10,7 @@ import { chargerRecettesCoachPourMoi, totauxRecette } from "../lib/recettes";
 import { C, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { ICONE_LIGNE } from "../lib/styles";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, profilId, isCoach = false, coachIdAliments = null }) {
   const [showScanner, setShowScanner] = useState(false);
@@ -122,7 +123,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
   };
 
   const supprimerRecette = async (id) => {
-    if (!confirm("Supprimer cette recette ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette recette ?"))) return;
     await supabase.from("recettes_personnelles").delete().eq("id", id);
     setMesRecettes((prev) => prev.filter((r) => r.id !== id));
   };

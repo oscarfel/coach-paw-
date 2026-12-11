@@ -25,6 +25,7 @@ import { PlanAlimentaireModal } from "./PlanAlimentaireModal";
 import { PlanCourseCoachView } from "./PlanCourseCoachView";
 import { PlanCourseGenerateur } from "./PlanCourseGenerateur";
 import { SeanceForm } from "./SeanceForm";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function ClientDetailView({ client, onBack, onLogout, fireToast, onDeleted }) {
   const [showPlanCourse, setShowPlanCourse] = useState(false);
@@ -77,7 +78,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   const [suppressionPhotoId, setSuppressionPhotoId] = useState(null);
 
   const supprimerPhotoBilan = async (photo) => {
-    if (!confirm("Supprimer définitivement cette photo ?")) return;
+    if (!(await demanderConfirmation("Supprimer définitivement cette photo ?"))) return;
     setSuppressionPhotoId(photo.id);
     try {
       const { error } = await supabase.from("photos_bilan").delete().eq("id", photo.id);
@@ -144,8 +145,8 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   };
 
   const supprimerClient = async () => {
-    if (!confirm(`Supprimer définitivement le profil de ${client.prenom} ${client.nom} ? Toutes ses données (séances, nutrition, bilans, photos) seront perdues. Cette action est irréversible.`)) return;
-    if (!confirm("Vraiment sûr(e) ? Cette action ne peut pas être annulée.")) return;
+    if (!(await demanderConfirmation(`Supprimer définitivement le profil de ${client.prenom} ${client.nom} ? Toutes ses données (séances, nutrition, bilans, photos) seront perdues. Cette action est irréversible.`))) return;
+    if (!(await demanderConfirmation("Cette action ne peut pas être annulée.", { titre: "Vraiment sûr(e) ?", bouton: "Supprimer définitivement" }))) return;
     setDeleting(true);
     try {
       const res = await appelApi("/api/delete-client", ({ profilId: client.id, authUserId: client.auth_user_id })
@@ -206,7 +207,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   };
 
   const supprimerRoutineMobilite = async (id) => {
-    if (!confirm("Supprimer cette routine ?")) return;
+    if (!(await demanderConfirmation("Supprimer cette routine ?"))) return;
     try {
       const { error } = await supabase.from("routines_mobilite").delete().eq("id", id);
       if (error) throw error;
@@ -722,7 +723,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button onClick={(e) => { e.stopPropagation(); setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
-                      <button onClick={async (e) => { e.stopPropagation(); if (!confirm("Supprimer cette séance ?")) return; const res = await supprimerLignes("programmes", p.id); if (!res.ok) { fireToast(res.message); return; } setCustomProgrammes((prev) => prev.filter((x) => x.id !== p.id)); }} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={14} /></button>
+                      <button onClick={async (e) => { e.stopPropagation(); if (!(await demanderConfirmation("Supprimer cette séance ?"))) return; const res = await supprimerLignes("programmes", p.id); if (!res.ok) { fireToast(res.message); return; } setCustomProgrammes((prev) => prev.filter((x) => x.id !== p.id)); }} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={14} /></button>
                     </div>
                   </div>
                   <div style={{ fontSize: 13.5, color: C.textMuted, marginBottom: 6 }}>{p.muscle}</div>

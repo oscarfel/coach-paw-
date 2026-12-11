@@ -9,6 +9,7 @@ import { supabase } from "../supabaseClient";
 import { CourseSeanceForm } from "./CourseSeanceForm";
 import { PlanCourseGenerateur } from "./PlanCourseGenerateur";
 import { ICONE_LIGNE } from "../lib/styles";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function ProgrammesCourseView({ coachId, clients, fireToast }) {
   const [onglet, setOnglet] = useState("plans"); // "plans" | "seances"
@@ -63,7 +64,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
   };
 
   const supprimer = async (table, item) => {
-    if (!confirm(`Supprimer « ${item.nom} » de ta bibliothèque ?`)) return;
+    if (!(await demanderConfirmation(`Supprimer « ${item.nom} » de ta bibliothèque ?`))) return;
     const { error } = await supabase.from(table).delete().eq("id", item.id);
     if (error) { fireToast("Erreur suppression"); return; }
     load();

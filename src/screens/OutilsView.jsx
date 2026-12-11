@@ -4,6 +4,7 @@ import { Card, IconBadge, SectionHead, SqueletteListe } from "../components/ui";
 import { SIGNED_URL_EXPIRY } from "../lib/api";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function OutilsView({ coachId, clients, fireToast, section }) {
   const [documents, setDocuments] = useState([]);
@@ -54,7 +55,7 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
   };
 
   const remove = async (id) => {
-    if (!confirm("Supprimer ce document ?")) return;
+    if (!(await demanderConfirmation("Supprimer ce document ?"))) return;
     try {
       const { error } = await supabase.from("documents_coach").delete().eq("id", id);
       if (error) throw error;

@@ -8,13 +8,14 @@ import { formatDateDisplay } from "../lib/dates";
 import { appShellStyle } from "../lib/layout";
 import { C } from "../lib/theme";
 import { CourseSeanceForm } from "./CourseSeanceForm";
+import { demanderConfirmation } from "../lib/confirmation";
 
 // Coach : le plan du mois complet, toujours accessible et modifiable (le client ne voit que la semaine en cours)
 export function PlanCourseCoachView({ client, programmesPlan, seances, onBack, onRecharger, onRegenerer, onSupprime, fireToast }) {
   const [edition, setEdition] = useState(null);
   const [suppression, setSuppression] = useState(false);
   const supprimerPlan = async () => {
-    if (!confirm(`Supprimer tout le plan course du mois de ${client.prenom || "ce client"} (${programmesPlan.length} séances) ? Les résultats déjà saisis par le client restent dans son historique.`)) return;
+    if (!(await demanderConfirmation(`Supprimer tout le plan course du mois de ${client.prenom || "ce client"} (${programmesPlan.length} séances) ? Les résultats déjà saisis par le client restent dans son historique.`))) return;
     setSuppression(true);
     const ids = programmesPlan.map((p) => p.id);
     const res = await supprimerLignes("programmes", ids);

@@ -11,6 +11,7 @@ import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C, FONT_MONO } from "../lib/theme";
 import { getYouTubeEmbedId } from "../lib/videos";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele, modeleSemaineId, modeleJourFixe, onClose, onCreated, fireToast, entete = null }) {
   const [selectedForSuperset, setSelectedForSuperset] = useState([]); // uids
@@ -181,9 +182,9 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
     setExEchauffement(0);
   };
 
-  const removeExercice = (idx) => {
+  const removeExercice = async (idx) => {
     const nomEx = exercices[idx]?.nom || "cet exercice";
-    if (!confirm(`Supprimer "${nomEx}" de la séance ?`)) return;
+    if (!(await demanderConfirmation(`Supprimer "${nomEx}" de la séance ?`))) return;
     const uid = exercices[idx]?.uid;
     setSelectedForSuperset((prev) => prev.filter((x) => x !== uid));
     setExpandedIdx(null);
@@ -262,7 +263,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
   const listeOrdonnee = () => exercices.map((ex, i) => ({ ...ex, ordre: i }));
   const supprimerSeance = async () => {
     if (!editingProgramme?.id) return;
-    if (!confirm(`Supprimer définitivement la séance « ${editingProgramme.nom || nom} » ?${estModele ? "" : " Le client ne la verra plus dans son programme."}`)) return;
+    if (!(await demanderConfirmation(`Supprimer définitivement la séance « ${editingProgramme.nom || nom} » ?${estModele ? "" : " Le client ne la verra plus dans son programme."}`))) return;
     setSaving(true);
     const res = await supprimerLignes(estModele ? "programmes_modeles" : "programmes", editingProgramme.id);
     setSaving(false);
@@ -565,9 +566,9 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
             <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>Exercices</div>
             {exercices.length > 0 && (
               <div style={{ display: "flex", gap: 12 }}>
-                <button onClick={() => { if (confirm("Retirer l'échauffement de tous les exercices de cette séance ?")) setExercices((prev) => prev.map((ex) => ({ ...ex, echauffement: 0 }))); }}
+                <button onClick={async () => { if (await demanderConfirmation("Retirer l'échauffement de tous les exercices de cette séance ?", { bouton: "Retirer" })) setExercices((prev) => prev.map((ex) => ({ ...ex, echauffement: 0 }))); }}
                   style={{ background: "transparent", border: "none", color: C.amber, fontSize: 11.5, fontWeight: 700, padding: 0 }}>Retirer l'échauffement</button>
-                <button onClick={() => { if (confirm("Vider tous les exercices de cette séance ?")) { setExercices([]); setSelectedForSuperset([]); } }}
+                <button onClick={async () => { if (await demanderConfirmation("Vider tous les exercices de cette séance ?", { bouton: "Vider" })) { setExercices([]); setSelectedForSuperset([]); } }}
                   style={{ background: "transparent", border: "none", color: C.red, fontSize: 11.5, fontWeight: 700, padding: 0 }}>Tout vider</button>
               </div>
             )}

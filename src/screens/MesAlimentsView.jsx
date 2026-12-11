@@ -5,6 +5,7 @@ import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieAliment, categorieS
 import { ROW_STYLE, inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
+import { demanderConfirmation } from "../lib/confirmation";
 
 // Base d'aliments personnelle du coach : valeurs pour 100 g. Ces aliments apparaissent
 // dans la recherche d'aliments du coach ET de tous ses clients (MealCard, source
@@ -127,7 +128,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
   };
 
   const supprimer = async (a) => {
-    if (!confirm(`Supprimer « ${a.nom} » ?`)) return;
+    if (!(await demanderConfirmation(`Supprimer « ${a.nom} » ?`))) return;
     const { error } = await supabase.from("aliments_coach").delete().eq("id", a.id);
     if (error) { fireToast("Erreur suppression"); return; }
     setAliments((prev) => prev.filter((x) => x.id !== a.id));
