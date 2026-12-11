@@ -2,7 +2,7 @@ import { Edit3, Folder, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react
 import { useEffect, useState } from "react";
 import { Card, Field, SectionHead } from "../components/ui";
 import { appelApi } from "../lib/api";
-import { COURSES_CATEGORIES, COURSES_UNITES, devinerCategorieCourse, formatQteCourse, grouperItemsCourse, normaliserItemCourse } from "../lib/courses";
+import { COURSES_CATEGORIES, COURSES_UNITES, devinerCategorieCourse, formatQteCourse, grouperItemsCourse, normaliserItemCourse } from "../lib/listesCourses";
 import { formatDateDisplay } from "../lib/dates";
 import { ROW_STYLE, inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
