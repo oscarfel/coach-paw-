@@ -285,9 +285,6 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
   };
   const badgeTierKey = badgeScore >= 75 ? "or" : badgeScore >= 40 ? "argent" : "bronze";
   const tierInfo = TIER_INFO[badgeTierKey];
-  const badgeRingRadius = 36;
-  const badgeRingCirc = 2 * Math.PI * badgeRingRadius;
-  const badgeRingOffset = badgeRingCirc - (badgeScore / 100) * badgeRingCirc;
   const [showBadgeDetail, setShowBadgeDetail] = useState(false);
 
   const [editingProgramme, setEditingProgramme] = useState(null);

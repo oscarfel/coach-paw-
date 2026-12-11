@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AddClientForm, GestionSuiviClients } from "../components/coachClient";
 import { SideMenu } from "../components/navigation";
 import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe, EnTeteDefilement, EtatVide } from "../components/ui";
-import { rattraperSeancesOubliees } from "../lib/api";
 import { formatDateDisplay, formatDerniereConnexion, formatDureeSuivi, parseDateFlexible, todayIso } from "../lib/dates";
 import { appShellStyle } from "../lib/layout";
 import { LIBELLES_NOUVEAUTE, NOUVEAUTE_STYLE, compterNouveautesClients } from "../lib/nouveautes";
@@ -158,8 +157,6 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
 
   useEffect(() => {
     loadClients();
-    // Rattrape les séances oubliées des clients, puis recharge si de nouvelles ont été créées.
-    rattraperSeancesOubliees().then((r) => { if (r && r.enregistrees > 0) loadClients(); });
   }, [coachProfil.id]);
 
   const saveGroupe = async (clientId, groupe) => {

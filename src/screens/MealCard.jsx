@@ -260,7 +260,6 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
       setSearching(false);
     }
   };
-  const [open, setOpen] = useState(false);
   const [grams, setGrams] = useState("");
   const [modeQuantite, setModeQuantite] = useState("grammes");
   const [nbPortions, setNbPortions] = useState("");

@@ -10,25 +10,6 @@ export async function appelApi(url, corps) {
   });
 }
 
-export async function rattraperSeancesOubliees() {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) return null;
-    const ctrl = new AbortController();
-    const minuteur = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch("/api/finaliser-seances", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      signal: ctrl.signal,
-    });
-    clearTimeout(minuteur);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
 // Suppression vérifiée : Supabase ne renvoie pas d'erreur quand les droits (RLS) bloquent une suppression,
 // il renvoie juste 0 ligne. On vérifie donc ce qui a vraiment été supprimé.
 export async function supprimerLignes(table, ids) {

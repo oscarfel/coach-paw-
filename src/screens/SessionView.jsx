@@ -5,12 +5,11 @@ import { playBeep, unlockAudio } from "../lib/audio";
 import { fmtTime, isoLocal } from "../lib/dates";
 import { seriesDepuisLogs, supprimerBrouillonSeance, synchroniserBrouillonSeance } from "../lib/seances";
 import { C, FONT_DISPLAY, FONT_MONO } from "../lib/theme";
-import { supabase } from "../supabaseClient";
 import { ExerciceCard } from "./ExerciceCard";
 import { RestScreen } from "./RestScreen";
 import { ICONE_LIGNE } from "../lib/styles";
 
-export function SessionView({ programme, history, setHistory, onFinish, onCancel, fireToast, onSessionComplete, profilId, coachId, onSaveNotePerso }) {
+export function SessionView({ programme, history, setHistory, onFinish, onCancel, fireToast, onSessionComplete, profilId, onSaveNotePerso }) {
   const [seconds, setSeconds] = useState(0);
   const [saveStatus, setSaveStatus] = useState("pending"); // "pending" | "ok" | "error"
   // Verrou anti double-envoi : un double-tap sur "Terminer" avant le prochain rendu pouvait
@@ -83,68 +82,9 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     return () => clearInterval(id);
   }, []);
 
-  // Suivi côté serveur de la séance en cours : permet d'envoyer un rappel push à 3h
-  // même si l'app est totalement fermée (le timer JS ci-dessus ne peut pas tourner
-  // dans ce cas). Un cron externe (api/check-long-sessions.js) lit cette table.
-  useEffect(() => {
-    if (!profilId) return;
-    const start = localStorage.getItem(startTimeKey);
-    const demarreeA = start ? new Date(parseInt(start, 10)).toISOString() : new Date().toISOString();
-    supabase
-      .from("seances_en_cours")
-      .upsert(
-        { profil_id: profilId, coach_id: coachId || null, programme_nom: programme.nom, demarree_a: demarreeA, alerte_envoyee: false },
-        { onConflict: "profil_id" }
-      )
-      .then(({ error }) => {
-        if (error) { console.error("Erreur suivi séance en cours:", error); return; }
-        // Nouvelle séance (rien de rempli) : on repart d'une progression vide, sans lien avec
-        // une éventuelle séance auto-enregistrée précédente. Séance reprise : on garde tout.
-        const aucuneSerie = Object.values(logs).every((l) => !l?.sets?.length);
-        const maj = aucuneSerie
-          ? { progression: null, derniere_maj: new Date().toISOString(), seance_auto_id: null, finalisee_a: null }
-          : { derniere_maj: new Date().toISOString() };
-        supabase.from("seances_en_cours").update(maj).eq("profil_id", profilId)
-          .then(({ error: e2 }) => { if (e2) console.error("Suivi séance (colonnes progression absentes ?) :", e2.message); });
-      });
-  }, [profilId]);
-
-  // Enregistrement au fil de la séance : chaque série remplie est recopiée côté serveur
-  // (seances_en_cours.progression). Si le client oublie de valider, le serveur transforme
-  // cette progression en séance pour le coach après 1h sans activité (api/_lib/seances-auto.js).
+  // Durée courante, lue par l'envoi en direct au coach (brouillon de séance)
   const secondsRef = useRef(0);
   secondsRef.current = seconds;
-  useEffect(() => {
-    if (!profilId) return;
-    const series = [];
-    for (const ex of programme.exercices) {
-      const log = logs[ex.id];
-      if (!log || !log.sets?.length) continue;
-      log.sets.forEach((set, idx) => {
-        series.push({
-          exercice_nom: ex.nom,
-          poids: Number.isFinite(Number(set.poids)) ? Number(set.poids) : 0,
-          reps: Number.isFinite(Number(set.reps)) ? Number(set.reps) : 0,
-          rpe: set.rpe === "" || set.rpe == null || Number.isNaN(Number(set.rpe)) ? null : String(set.rpe),
-          tempo: set.tempo || "",
-          video_url: typeof log.video === "string" && /^https?:/.test(log.video) ? log.video : null,
-          numero_serie: idx + 1,
-        });
-      });
-    }
-    if (series.length === 0) return;
-    const t = setTimeout(() => {
-      supabase
-        .from("seances_en_cours")
-        .update({
-          progression: { programme_id: programme.id || null, nom_programme: programme.nom, duree_secondes: secondsRef.current, series },
-          derniere_maj: new Date().toISOString(),
-        })
-        .eq("profil_id", profilId)
-        .then(({ error }) => { if (error) console.error("Sauvegarde progression séance :", error.message); });
-    }, 1200);
-    return () => clearTimeout(t);
-  }, [logs, profilId]);
 
   // Envoi en direct au coach (voir synchroniserBrouillonSeance) : 1,5 s après chaque série,
   // et immédiatement quand l'app passe en arrière-plan ou se ferme.
@@ -339,11 +279,6 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     localStorage.removeItem(startTimeKey);
     localStorage.removeItem(logsKey);
     localStorage.removeItem(restKey);
-    if (profilId) {
-      supabase.from("seances_en_cours").delete().eq("profil_id", profilId).then(({ error }) => {
-        if (error) console.error("Erreur nettoyage séance en cours (serveur):", error);
-      });
-    }
   };
 
   // Auto-envoi à 3h de séance en cours : plutôt que de compter sur une notification que le

@@ -64,7 +64,6 @@ export function LoginScreen({ fireToast }) {
 
   const loginInput = { width: "100%", background: "rgba(255,255,255,0.88)", border: "1.5px solid rgba(40,100,230,0.85)", borderRadius: 14, padding: "14px 16px", color: "#08122E", fontSize: 15, fontWeight: 600, boxShadow: "0 0 10px rgba(60,120,255,0.35)" };
   const loginLabel = { fontFamily: FONT_DISPLAY, fontSize: 12.5, color: "#08122E", marginBottom: 6, fontWeight: 800, textAlign: "left" };
-  const bgImg = "url(/cowave-wave-clean.png)";
 
   return (
     <div style={{ ...appShellStyle, background: "#4F80DC", position: "relative", overflow: "hidden", minHeight: "100dvh" }}>

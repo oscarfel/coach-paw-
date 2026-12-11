@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "./supabaseClient";
 import { C } from "./lib/theme";
-import { rattraperSeancesOubliees } from "./lib/api";
 import { resyncPush } from "./lib/push";
 import { fetchProfilByAuthUserId } from "./lib/profil";
 import { FontImports, Card, SqueletteEcran } from "./components/ui";
@@ -53,7 +52,6 @@ export default function App() {
       try {
         const profil = await fetchProfilByAuthUserId(session.user.id);
         if (active) setMyProfil(profil);
-        if (profil && profil.role !== "coach") rattraperSeancesOubliees();
       } catch (err) {
         console.error(err);
         fireToast("Erreur chargement profil");

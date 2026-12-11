@@ -48,8 +48,7 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
 
       {(() => {
         const num = (v) => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(n) ? null : n; };
-        const pa = num(user.poidsActuel), po = num(user.poidsObjectif), t = num(user.taille);
-        const imc = pa && t ? pa / Math.pow(t / 100, 2) : null;
+        const pa = num(user.poidsActuel), po = num(user.poidsObjectif);
         const ecart = pa != null && po != null ? pa - po : null;
         const tile = (label, val, unit, col, Icon) => (
           <div style={{ borderRadius: 18, padding: "12px 10px", textAlign: "center", background: "rgba(255,255,255,0.05)", border: `1.5px solid ${col}`, boxShadow: `0 0 16px ${col}66, inset 0 1px 0 rgba(255,255,255,0.1)` }}>
@@ -119,12 +118,12 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
         <SectionHead icon={Target} title={<>Objectifs</>} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <Field label="Objectif principal">
-            <select style={inputStyle} value={user.objectifPrincipal} onChange={set("objectifPrincipal")}>
+            <select style={inputStyle} value={user.objectifPrincipal ?? ""} onChange={set("objectifPrincipal")}>
               {["Perte de graisse", "Prise de masse", "Recomposition corporelle", "Performance / force", "Remise en forme"].map((o) => <option key={o}>{o}</option>)}
             </select>
           </Field>
           <Field label="Objectif secondaire">
-            <select style={inputStyle} value={user.objectifSecondaire} onChange={set("objectifSecondaire")}>
+            <select style={inputStyle} value={user.objectifSecondaire ?? ""} onChange={set("objectifSecondaire")}>
               {["Gain de force", "Amélioration cardio", "Souplesse / mobilité", "Santé générale", "Préparation compétition"].map((o) => <option key={o}>{o}</option>)}
             </select>
           </Field>

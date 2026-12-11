@@ -26,8 +26,8 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - `src/lib/` : logique sans affichage (`theme.js` couleurs `C`, `api.js` appelApi et
   supprimerLignes, `dates.js`, `push.js`, `profil.js`, un fichier par domaine).
   Règle : un fichier `.jsx` n'exporte que des composants ; constantes et fonctions vont dans `lib/`.
-- `api/` : `send-push`, `create-client`, `delete-client`, `finaliser-seances`, crons
-  (`cron-daily`, `cron-bilan`, `check-long-sessions`, protégés par `CRON_SECRET`),
+- `api/` : `send-push`, `create-client`, `delete-client`, `reset-client-password`, crons
+  (`cron-daily`, `cron-bilan`, protégés par `CRON_SECRET`),
   `_lib/appelant.js` (identifie l'appelant via le jeton de session).
 - `supabase/migrations/` : scripts SQL. **Oscar les lance lui-même** dans l'éditeur SQL
   Supabase : ne jamais supposer qu'un script est déjà appliqué ; le code doit avoir un repli
@@ -47,6 +47,8 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - `profils` est protégé par le trigger `proteger_profil` (rôle, coach_id, auth_user_id non
   modifiables depuis le navigateur).
 - Suppressions : utiliser `supprimerLignes(table, ids)` qui vérifie que la base a vraiment supprimé.
+- Confirmations : `await demanderConfirmation(message, { titre, bouton })` (`lib/confirmation.js`),
+  jamais `confirm()` / `alert()` du navigateur (ne s'affichent pas dans certaines apps installées).
 - Clients `suivi = 'autonome'` : exclus des alertes, bilans en attente, envois groupés et
   notifications automatiques.
 - Secrets (Stripe, service_role, VAPID privée) : uniquement dans les variables Vercel,
@@ -63,5 +65,4 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 
 ## À faire (V2)
 1. Abonnement Stripe : prix fixé côté serveur, webhook `/api/stripe-webhook`, statut dans `profils`.
-2. Retirer l'ancien système `seances_en_cours` (table sans règle RLS, remplacé par le
-   brouillon de séance envoyé en direct) ou le réactiver sans créer de doublons.
+2. Table `seances_en_cours` inutilisée (ancien système retiré du code) : à supprimer en SQL.

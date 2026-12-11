@@ -14,12 +14,10 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
   const [rpe, setRpe] = useState("8");
   const [showTempoExplication, setShowTempoExplication] = useState(false);
   const [showVideoExecution, setShowVideoExecution] = useState(false);
-  const [showEnregistreur, setShowEnregistreur] = useState(false);
   const [showNotePerso, setShowNotePerso] = useState(false);
   const [notePersoDraft, setNotePersoDraft] = useState(ex.notePerso || "");
   const [notePersoStatus, setNotePersoStatus] = useState("idle"); // idle | saving | enregistre
   const notePersoTimeoutRef = useRef(null);
-  const fileRef = useRef(null);
 
   // Auto-sauvegarde de la note perso : dès que le coach/client arrête de taper pendant ~700ms,
   // on enregistre automatiquement (pas de bouton "Enregistrer" à cliquer) — la note doit être
@@ -48,7 +46,6 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
     setShowNotePerso(false);
     setNotePersoStatus("idle");
   };
-  const hasVideo = !!log.video;
   const historique = history[`${programmeNom}::${ex.nom}`]; // { date, sets: [{poids, reps, numeroSerie}, ...] }
   const nbEchauffement = ex.echauffement || 0;
   const currentSetIndex = Math.max(0, log.sets.length - nbEchauffement); // 0-indexée, hors séries d'échauffement

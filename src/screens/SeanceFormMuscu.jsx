@@ -79,7 +79,6 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
       objectifRepsRangeParSerie: ex.objectifRepsRangeParSerie || (ex.objectif_reps_range_par_serie ? JSON.parse(ex.objectif_reps_range_par_serie) : []),
     }));
   });
-  const [exNom, setExNom] = useState("");
   const [exSets, setExSets] = useState(3);
   const [exRest, setExRest] = useState(90);
   const [saving, setSaving] = useState(false);
@@ -116,7 +115,6 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
   const [exTempo, setExTempo] = useState("");
   const [exRpe, setExRpe] = useState("");
   const [exNote, setExNote] = useState("");
-  const [exVideo, setExVideo] = useState(null);
   const [bibliotheque, setBibliotheque] = useState([]);
   const [showNewExercice, setShowNewExercice] = useState(false);
   const [newExNom, setNewExNom] = useState("");
