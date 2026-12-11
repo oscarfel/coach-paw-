@@ -235,7 +235,17 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
     return { ...choisi, emoji };
   }, [tousLesProgres]);
 
-  const poidsRestant = (user.poidsActuel - user.poidsObjectif).toFixed(1);
+  // Objectif de poids : marche en perte ET en prise de masse. Le sens vient du poids de
+  // départ (objectif au-dessus = prise) ; sans poids de départ, l'objectif n'est « atteint »
+  // que si on est à moins de 0,1 kg.
+  const pActuel = Number(user.poidsActuel), pObjectif = Number(user.poidsObjectif), pDepart = Number(user.poidsDepart);
+  const departConnu = Number.isFinite(pDepart) && pDepart > 0 && pDepart !== pObjectif;
+  const prise = departConnu ? pObjectif > pDepart : pObjectif > pActuel;
+  const ecartObjectif = prise ? pObjectif - pActuel : pActuel - pObjectif; // > 0 : il reste du chemin
+  const objectifAtteint = Number.isFinite(ecartObjectif) && (departConnu ? ecartObjectif <= 0 : Math.abs(ecartObjectif) < 0.1);
+  const poidsRestant = Math.abs(ecartObjectif).toFixed(1);
+  // Barre et points du trophée : calcul d'origine inchangé (voir note : poids_depart
+  // n'est jamais enregistré, ce calcul est donc à revoir à part).
   const progressPoids = Math.min(
     100,
     Math.max(
@@ -514,7 +524,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   {user.poidsObjectif} kg
                 </div>
                 <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
-                  {poidsRestant > 0 ? `${poidsRestant} kg restants` : "Objectif atteint 🎉"}
+                  {objectifAtteint ? "Objectif atteint 🎉" : `${poidsRestant} kg ${prise ? "à prendre" : "à perdre"}`}
                 </div>
               </div>
             </div>
