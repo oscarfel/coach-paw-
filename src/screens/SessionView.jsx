@@ -62,6 +62,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
     }
   });
   const [finished, setFinished] = useState(false);
+  const [confirmerReset, setConfirmerReset] = useState(false);
   const [autoEnvoyee, setAutoEnvoyee] = useState(false);
 
   // Persiste la progression à chaque changement : permet de quitter puis revenir sans rien perdre
@@ -253,6 +254,14 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
       localStorage.setItem(restKey, JSON.stringify(maj));
       return maj;
     });
+  };
+
+  const reinitialiser = () => {
+    setConfirmerReset(false);
+    stopLiveRef.current = true;
+    clearTimeout(liveTimerRef.current);
+    liveChainRef.current.then(() => nettoyerStockageSession({ supprimerBrouillon: true }));
+    onCancel();
   };
 
   const arreterAlerteRepos = () => {
@@ -477,6 +486,28 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      {/* Confirmation dans l'app (le confirm() du navigateur ne s'affiche pas partout) */}
+      {confirmerReset && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 190, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={() => setConfirmerReset(false)}>
+          <Card style={{ width: "100%", maxWidth: 340, padding: 20, textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ width: 48, height: 48, borderRadius: 14, background: "rgba(255,93,108,0.12)", border: "1px solid rgba(255,93,108,0.35)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
+              <RotateCcw size={22} color={C.red} />
+            </div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: C.text }}>Réinitialiser la séance ?</div>
+            <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 6, lineHeight: 1.45 }}>
+              Les {totalSets} série{totalSets > 1 ? "s" : ""} déjà validée{totalSets > 1 ? "s" : ""} seront effacée{totalSets > 1 ? "s" : ""}.
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+              <button onClick={() => setConfirmerReset(false)} style={{ flex: 1, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, borderRadius: 14, padding: "12px", fontWeight: 700, fontSize: 14.5 }}>
+                Annuler
+              </button>
+              <button onClick={reinitialiser} style={{ flex: 1, background: C.red, border: "none", color: "#FFFFFF", borderRadius: 14, padding: "12px", fontWeight: 800, fontSize: 14.5 }}>
+                Réinitialiser
+              </button>
+            </div>
+          </Card>
+        </div>
+      )}
       <div>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 24, color: C.textOnBg }}>{programme.nom}</div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 4 }}>
@@ -512,13 +543,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
             {fmtTime(seconds)}
           </div>
         <button
-          onClick={() => {
-            if (totalSets > 0 && !confirm("Réinitialiser va effacer toutes les séries déjà validées dans cette séance. Continuer ?")) return;
-            stopLiveRef.current = true;
-            clearTimeout(liveTimerRef.current);
-            liveChainRef.current.then(() => nettoyerStockageSession({ supprimerBrouillon: true }));
-            onCancel();
-          }}
+          onClick={() => (totalSets > 0 ? setConfirmerReset(true) : reinitialiser())}
           style={{ background: "transparent", border: `1px solid ${C.cardBorderLight}`, color: C.textMuted, borderRadius: 999, padding: "8px 14px", fontSize: 12, display: "flex", alignItems: "center", gap: 4 }}
         >
           <RotateCcw size={13} /> Réinitialiser
