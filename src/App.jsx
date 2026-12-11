@@ -8,7 +8,6 @@ import { FontImports, Card } from "./components/ui";
 import { useToast } from "./components/outils";
 import { appShellStyle, loadingScreenStyle } from "./lib/layout";
 import { LogoutButton } from "./components/navigation";
-import { InviteNotifs } from "./components/InviteNotifs";
 import { LoginScreen } from "./screens/LoginScreen";
 import { CoachDashboard } from "./screens/CoachDashboard";
 import { ClientApp } from "./screens/ClientApp";
@@ -128,7 +127,6 @@ export default function App() {
   if (myProfil.role === "coach") {
     return (
       <>
-        <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />
         {viewMode === "coach" ? (
           <CoachDashboard
             coachProfil={myProfil}
@@ -153,7 +151,6 @@ export default function App() {
 
   return (
     <>
-      {myProfil.suivi !== "autonome" && <InviteNotifs profilId={myProfil.id} fireToast={fireToast} />}
       <ClientApp profilRow={myProfil} onLogout={handleLogout} fireToast={fireToast} />
       {toastNode}
     </>
