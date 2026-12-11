@@ -146,7 +146,8 @@ export function CoursesEtSupplements({ profilId, fireToast, coachIdListes = null
 
 
   return (
-    <div style={{ position: "relative" }}>
+    // zIndex : le menu doit passer au-dessus des cartes qui suivent (elles sont positionnées)
+    <div style={{ position: "relative", zIndex: showChoix ? 40 : "auto" }}>
       <button
         onClick={() => setShowChoix(!showChoix)}
         style={{
@@ -161,8 +162,8 @@ export function CoursesEtSupplements({ profilId, fireToast, coachIdListes = null
 
       {showChoix && (
         <>
-          <div style={{ position: "fixed", inset: 0, zIndex: -1 }} onClick={() => setShowChoix(false)} />
-          <div style={{ position: "absolute", top: 46, right: 0, background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 12, padding: 6, minWidth: 160, boxShadow: "0 8px 24px rgba(10,30,70,0.35)" }}>
+          <div style={{ position: "fixed", inset: 0, zIndex: 0 }} onClick={() => setShowChoix(false)} />
+          <div style={{ position: "absolute", zIndex: 1, top: 46, right: 0, background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 12, padding: 6, minWidth: 160, boxShadow: "0 8px 24px rgba(10,30,70,0.35)" }}>
             <button
               onClick={() => { setShowCourses(true); setShowChoix(false); }}
               style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "transparent", border: "none", color: C.text, padding: "9px 10px", borderRadius: 8, fontSize: 13, fontWeight: 600, textAlign: "left" }}
