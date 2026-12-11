@@ -767,7 +767,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
               <input type="text" placeholder="Nom de l'aliment" value={manualNom} onChange={(e) => setManualNom(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 13 }} />
               <input type="number" placeholder="Quantité en grammes (optionnel)" value={manualGrams} onChange={(e) => setManualGrams(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 13, fontFamily: FONT_MONO }} />
               <input type="number" placeholder="Calories (kcal) — ou laisse vide" value={manualKcal} onChange={(e) => setManualKcal(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 13, fontFamily: FONT_MONO }} />
-              <div style={{ fontSize: 10.5, color: C.textDim }}>Ou renseigne les macros, les calories seront calculées automatiquement :</div>
+              <div style={{ fontSize: 11.5, color: C.textDim }}>Ou renseigne les macros, les calories seront calculées automatiquement :</div>
               <div style={{ display: "flex", gap: 8 }}>
                 <input type="number" placeholder="Protéines (g)" value={manualProt} onChange={(e) => setManualProt(e.target.value)} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 8px", color: C.text, fontSize: 12.5, fontFamily: FONT_MONO }} />
                 <input type="number" placeholder="Glucides (g)" value={manualGluc} onChange={(e) => setManualGluc(e.target.value)} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 8px", color: C.text, fontSize: 12.5, fontFamily: FONT_MONO }} />
@@ -895,8 +895,8 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                             ? <LayoutDashboard size={16} color={t.color} />
                             : Array.from({ length: Math.min(t.flammes, 3) }).map((_, i) => <Flame key={i} size={t.flammes >= 3 ? 12 : 15} color={t.color} fill={t.flammes === 4 ? t.color : "none"} style={{ marginLeft: i ? -3 : 0 }} />)}
                         </span>
-                        <span style={{ fontSize: 10.5, fontWeight: 800, color: actif ? t.color : C.text, whiteSpace: "nowrap" }}>{t.label}</span>
-                        <span style={{ position: "absolute", top: -6, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, fontSize: 10.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center",
+                        <span style={{ fontSize: 11.5, fontWeight: 800, color: actif ? t.color : C.text, whiteSpace: "nowrap" }}>{t.label}</span>
+                        <span style={{ position: "absolute", top: -6, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center",
                           background: n ? (actif ? t.color : "#3B6FE0") : "rgba(255,255,255,0.12)", color: n ? (actif ? "#06171F" : "#FFF") : C.textDim }}>{n}</span>
                       </button>
                     );

@@ -39,7 +39,7 @@ export function MiniDatePicker({ value, onChange }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
             {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => (
-              <div key={i} style={{ textAlign: "center", fontSize: 9, color: C.textDim, fontWeight: 700 }}>{d}</div>
+              <div key={i} style={{ textAlign: "center", fontSize: 10.5, color: C.textDim, fontWeight: 700 }}>{d}</div>
             ))}
             {cells.map((d, i) => d === null ? <div key={i} /> : (
               <button

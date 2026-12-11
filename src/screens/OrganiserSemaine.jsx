@@ -181,7 +181,7 @@ export function OrganiserSemaine({ clientId, onClose, onCreated, fireToast }) {
               return (
                 <TuileChoix key={j || "aucun"} actif={deplacer.jour_fixe === j} couleur="#F5B833" onClick={() => choisirJour(j)}>
                   <span style={{ fontSize: 15, fontWeight: 900, color: deplacer.jour_fixe === j ? "#F5B833" : C.text }}>{j ? JOURS_SEMAINE_LABEL[j] : "Libre"}</span>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: C.textDim }}>{nb ? `${nb} séance${nb > 1 ? "s" : ""}` : j ? "repos" : "sans jour"}</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: C.textDim }}>{nb ? `${nb} séance${nb > 1 ? "s" : ""}` : j ? "repos" : "sans jour"}</span>
                 </TuileChoix>
               );
             })}

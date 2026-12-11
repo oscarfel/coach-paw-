@@ -343,7 +343,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     const estAujourdhui = j === jourDuJourFr();
                     return (
                       <div key={j} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                        <div style={{ fontSize: 8.5, fontWeight: 800, color: estAujourdhui ? C.text : "rgba(255,255,255,0.45)" }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 800, color: estAujourdhui ? C.text : "rgba(255,255,255,0.45)" }}>
                           {JOURS_SEMAINE_LABEL[j][0]}
                         </div>
                         <div
@@ -563,7 +563,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   <div style={{ fontFamily: FONT_MONO, fontSize: 22, color: C.text, fontWeight: 700, lineHeight: 1 }}>
                     {user.poidsActuel} <span style={{ fontSize: 12, color: C.textMuted, fontWeight: 400 }}>kg</span>
                   </div>
-                  <div style={{ fontSize: 10, color: C.textDim, marginTop: 3 }}>Il y a 1 sem.</div>
+                  <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Il y a 1 sem.</div>
                 </div>
                 {poidsEvol7j !== null && poidsEvol7j !== 0 && (
                   <div style={{
@@ -600,7 +600,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div style={{ height: 40, display: "flex", alignItems: "center", fontSize: 10, color: C.textDim }}>Pas encore assez de données</div>
+                <div style={{ height: 40, display: "flex", alignItems: "center", fontSize: 11, color: C.textDim }}>Pas encore assez de données</div>
               )}
             </Card>
             <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("seances")}>
@@ -643,7 +643,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   <div style={{ fontFamily: FONT_MONO, fontSize: 20, color: C.text, fontWeight: 700, lineHeight: 1 }}>
                     {caloriesObjectif ? caloriesRestantes : "—"}
                   </div>
-                  <div style={{ fontSize: 9, color: C.textDim, marginTop: 2 }}>restantes</div>
+                  <div style={{ fontSize: 10.5, color: C.textDim, marginTop: 2 }}>restantes</div>
                 </div>
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -867,11 +867,11 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     </div>
                     <div style={{ display: "flex", gap: 10 }}>
                       <div style={{ flex: 1, background: C.card, borderRadius: 8, padding: 8, textAlign: "center" }}>
-                        <div style={{ fontSize: 9, color: C.textMuted, marginBottom: 2 }}>Avant</div>
+                        <div style={{ fontSize: 10.5, color: C.textMuted, marginBottom: 2 }}>Avant</div>
                         <div style={{ fontFamily: FONT_MONO, fontSize: 14, color: C.text }}>{p.avant.poids}kg × {p.avant.reps}</div>
                       </div>
                       <div style={{ flex: 1, background: C.blueSoft, border: `1px solid ${C.blue}`, borderRadius: 8, padding: 8, textAlign: "center" }}>
-                        <div style={{ fontSize: 9, color: C.blue, marginBottom: 2 }}>Maintenant</div>
+                        <div style={{ fontSize: 10.5, color: C.blue, marginBottom: 2 }}>Maintenant</div>
                         <div style={{ fontFamily: FONT_MONO, fontSize: 14, color: C.text, fontWeight: 700 }}>{p.dernier.poids}kg × {p.dernier.reps}</div>
                       </div>
                     </div>

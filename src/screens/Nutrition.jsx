@@ -204,7 +204,7 @@ export function Nutrition({ meals, onAdd, onRemove, onUpdate, objectifs, profilI
                   <span style={{ fontFamily: FONT_MONO, fontSize: 13, color: C.textMuted }}>{val} {unit}</span>
                 </div>
               ))}
-              <div style={{ fontSize: 10.5, color: C.textDim, marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 4 }}>
                 Ces valeurs dépendent des données disponibles pour chaque aliment renseigné (base Open Food Facts) — certains produits peuvent avoir des informations incomplètes, et les aliments ajoutés manuellement n'incluent pas ces détails.
               </div>
             </div>

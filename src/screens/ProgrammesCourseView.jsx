@@ -195,7 +195,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
                         ))}
                       </div>
                       <div style={{ display: "flex", gap: 6, marginTop: 3 }}>
-                        {minSemaines.map((m, i) => <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 10.5, color: C.textDim, fontWeight: 700 }}>S{i + 1} · {m}′</span>)}
+                        {minSemaines.map((m, i) => <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>S{i + 1} · {m}′</span>)}
                       </div>
                     </div>
                     {actions(() => setAssigner({ type: "plan", item: p }), "Assigner à un client", () => supprimer("plans_course_modeles", p))}

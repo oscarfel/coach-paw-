@@ -122,7 +122,7 @@ export function CalculateurCalories({ client, onUtiliser }) {
             }}
           >
             <div style={{ fontSize: 12.5, fontWeight: 700 }}>{f.label}</div>
-            <div style={{ fontSize: 10.5, color: activite === f.key ? C.blue : C.textMuted }}>{f.description}</div>
+            <div style={{ fontSize: 11.5, color: activite === f.key ? C.blue : C.textMuted }}>{f.description}</div>
           </button>
         ))}
       </div>

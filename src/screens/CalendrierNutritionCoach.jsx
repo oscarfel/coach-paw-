@@ -56,7 +56,7 @@ export function CalendrierNutritionCoach({ repas, plan }) {
                   border: estSelectionne ? "none" : "1px solid transparent",
                 }}
               >
-                <div style={{ fontSize: 10.5, color: estSelectionne ? "#FFFFFF" : C.text, fontWeight: estSelectionne ? 700 : 400 }}>{d}</div>
+                <div style={{ fontSize: 11.5, color: estSelectionne ? "#FFFFFF" : C.text, fontWeight: estSelectionne ? 700 : 400 }}>{d}</div>
                 {hasRepas && <div style={{ width: 4, height: 4, borderRadius: "50%", background: estSelectionne ? "#FFFFFF" : C.green, marginTop: 2 }} />}
               </button>
             );

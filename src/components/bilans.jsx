@@ -135,7 +135,7 @@ export function MensurationsCard({ mensurationsHistory, addMensuration }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
         {champs.map((c) => (
           <div key={c.key}>
-            <div style={{ fontSize: 10.5, color: C.textDim, marginBottom: 4, fontWeight: 700 }}>{c.label} (cm)</div>
+            <div style={{ fontSize: 11.5, color: C.textDim, marginBottom: 4, fontWeight: 700 }}>{c.label} (cm)</div>
             <input
               type="number"
               value={form[c.key]}

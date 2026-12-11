@@ -402,7 +402,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
                   {photosParMois.find(([k]) => k === selectedMonth)[1].map((p) => (
                     <div key={p.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <div style={{ width: "100%", aspectRatio: "3/4", borderRadius: 10, background: `url(${p.url}) center/cover`, border: `1px solid ${C.cardBorderLight}` }} />
-                      <div style={{ fontSize: 9.5, color: C.textDim, textAlign: "center" }}>
+                      <div style={{ fontSize: 10.5, color: C.textDim, textAlign: "center" }}>
                         {PHOTO_CATS.find((c) => c.key === p.categorie)?.nom || p.categorie} · {formatDateDisplay(p.date)}
                       </div>
                     </div>

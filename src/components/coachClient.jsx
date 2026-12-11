@@ -217,15 +217,15 @@ export function JourDetailModal({ date, checkin, poids, seance, seriesDeLaSeance
                 <SectionLabel icon={Flame}>Bilan du jour</SectionLabel>
                 <div style={{ display: "flex", gap: 8 }}>
                   <div style={{ flex: 1, background: C.surface, borderRadius: 10, padding: "8px", textAlign: "center" }}>
-                    <div style={{ fontSize: 10, color: C.textMuted }}>Fatigue</div>
+                    <div style={{ fontSize: 11, color: C.textMuted }}>Fatigue</div>
                     <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{checkin.fatigue}/5</div>
                   </div>
                   <div style={{ flex: 1, background: C.surface, borderRadius: 10, padding: "8px", textAlign: "center" }}>
-                    <div style={{ fontSize: 10, color: C.textMuted }}>Sommeil</div>
+                    <div style={{ fontSize: 11, color: C.textMuted }}>Sommeil</div>
                     <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{checkin.sommeil}/5</div>
                   </div>
                   <div style={{ flex: 1, background: C.surface, borderRadius: 10, padding: "8px", textAlign: "center" }}>
-                    <div style={{ fontSize: 10, color: C.textMuted }}>Énergie</div>
+                    <div style={{ fontSize: 11, color: C.textMuted }}>Énergie</div>
                     <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{checkin.energie}/5</div>
                   </div>
                 </div>

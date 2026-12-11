@@ -86,7 +86,7 @@ export function CalendrierSeances({ recentSeances }) {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6 }}>
         {["L", "M", "M", "J", "V", "S", "D"].map((l, i) => (
-          <div key={i} style={{ fontSize: 10, color: C.textMuted, textAlign: "center", fontWeight: 700 }}>{l}</div>
+          <div key={i} style={{ fontSize: 11, color: C.textMuted, textAlign: "center", fontWeight: 700 }}>{l}</div>
         ))}
         {cases.map((j, i) => {
           const aUneSeance = j && seancesParJour[j];
@@ -112,7 +112,7 @@ export function CalendrierSeances({ recentSeances }) {
           );
         })}
       </div>
-      <div style={{ fontSize: 10.5, color: C.textDim, marginTop: 10, textAlign: "center" }}>Touche un jour en bleu pour voir le détail de la séance</div>
+      <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 10, textAlign: "center" }}>Touche un jour en bleu pour voir le détail de la séance</div>
     </div>
   );
 }

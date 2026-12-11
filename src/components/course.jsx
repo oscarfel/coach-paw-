@@ -15,7 +15,7 @@ export function ZonePastille({ zone, taille = "normal" }) {
     <>
       <button type="button" onClick={(e) => { e.stopPropagation(); setOuvert(true); }}
         style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: taille === "petit" ? 11.5 : 12.5, fontWeight: 800, color: z.color, background: `${z.color}1A`, border: `1px solid ${z.color}88`, borderRadius: 999, padding: taille === "petit" ? "2px 8px" : "3px 10px", boxShadow: `0 0 8px ${z.color}44`, cursor: "pointer" }}>
-        {z.label} · {z.nom} <span style={{ width: 15, height: 15, borderRadius: "50%", border: `1.5px solid ${z.color}`, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 900 }}>i</span>
+        {z.label} · {z.nom} <span style={{ width: 15, height: 15, borderRadius: "50%", border: `1.5px solid ${z.color}`, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900 }}>i</span>
       </button>
       {ouvert && (
         <div style={{ position: "fixed", inset: 0, zIndex: 260, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={(e) => { e.stopPropagation(); setOuvert(false); }}>

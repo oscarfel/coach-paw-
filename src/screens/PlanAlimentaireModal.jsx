@@ -105,7 +105,7 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
         <div style={{ display: "flex", gap: 6 }}>
           {[["P %", "pctProt"], ["G %", "pctGluc"], ["L %", "pctLip"]].map(([label, key]) => (
             <div key={key} style={{ flex: 1 }}>
-              <div style={{ fontSize: 10, color: C.textDim, marginBottom: 2 }}>{label}</div>
+              <div style={{ fontSize: 11, color: C.textDim, marginBottom: 2 }}>{label}</div>
               <input type="number" value={cfg[key]} onChange={(e) => setCfg({ ...cfg, [key]: e.target.value })} style={{ width: "100%", background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "6px 8px", color: C.text, fontSize: 13, boxSizing: "border-box" }} />
             </div>
           ))}
@@ -115,7 +115,7 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
         <div style={{ display: "flex", gap: 6 }}>
           {[["P g", "gProt"], ["G g", "gGluc"], ["L g", "gLip"]].map(([label, key]) => (
             <div key={key} style={{ flex: 1 }}>
-              <div style={{ fontSize: 10, color: C.textDim, marginBottom: 2 }}>{label}</div>
+              <div style={{ fontSize: 11, color: C.textDim, marginBottom: 2 }}>{label}</div>
               <input type="number" value={cfg[key]} onChange={(e) => setCfg({ ...cfg, [key]: e.target.value })} style={{ width: "100%", background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "6px 8px", color: C.text, fontSize: 13, fontFamily: FONT_MONO, boxSizing: "border-box" }} />
             </div>
           ))}
@@ -123,16 +123,16 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
       )}
       {cfg.macroMode === "poids" && (
         <>
-          {!poidsClient && <div style={{ fontSize: 10.5, color: C.red, marginBottom: 6 }}>Poids actuel non renseigné.</div>}
+          {!poidsClient && <div style={{ fontSize: 11.5, color: C.red, marginBottom: 6 }}>Poids actuel non renseigné.</div>}
           <div style={{ display: "flex", gap: 6 }}>
             {[["P g/kg", "protParKg"], ["L g/kg", "lipParKg"]].map(([label, key]) => (
               <div key={key} style={{ flex: 1 }}>
-                <div style={{ fontSize: 10, color: C.textDim, marginBottom: 2 }}>{label}</div>
+                <div style={{ fontSize: 11, color: C.textDim, marginBottom: 2 }}>{label}</div>
                 <input type="number" step="0.1" value={cfg[key]} onChange={(e) => setCfg({ ...cfg, [key]: e.target.value })} style={{ width: "100%", background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "6px 8px", color: C.text, fontSize: 13, fontFamily: FONT_MONO, boxSizing: "border-box" }} />
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 10, color: C.textDim, marginTop: 3 }}>Glucides = reste des calories du jour</div>
+          <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Glucides = reste des calories du jour</div>
         </>
       )}
     </div>
@@ -153,10 +153,10 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
             onChange={(e) => setCfg({ ...cfg, kcal: e.target.value })}
             style={{ flex: 1, background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "6px 8px", color: C.text, fontSize: 13, fontFamily: FONT_MONO, boxSizing: "border-box" }}
           />
-          <span style={{ fontSize: 10, color: C.textDim, width: 22, flexShrink: 0 }}>kcal</span>
+          <span style={{ fontSize: 11, color: C.textDim, width: 22, flexShrink: 0 }}>kcal</span>
           <ChevronDown size={14} color={C.textDim} style={{ transform: isOpen ? "rotate(180deg)" : "none", flexShrink: 0 }} />
         </div>
-        <div style={{ fontSize: 10.5, color: C.textDim, marginTop: 4, marginLeft: 66 }}>
+        <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 4, marginLeft: 66 }}>
           P {m.prot}g · G {m.gluc}g · L {m.lip}g
         </div>
         {isOpen && renderMacroInputs(cfg, setCfg)}

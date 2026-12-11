@@ -46,7 +46,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
     <div style={{ borderRadius: 14, padding: "10px 6px", textAlign: "center", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
       <div style={{ display: "flex", justifyContent: "center", height: 19, alignItems: "center" }}>{emoji}</div>
       <div style={{ fontSize: 17, fontWeight: 900, color: col || C.text, marginTop: 2 }}>{valeur}</div>
-      <div style={{ fontSize: 10.5, color: C.textDim, fontWeight: 700 }}>{libelle}</div>
+      <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>{libelle}</div>
     </div>
   );
   const pastilleClient = (l, texte, col) => (
@@ -103,7 +103,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
                     </div>
                   ))}
                 </div>
-                <div style={{ fontSize: 10.5, color: C.textDim, textAlign: "center", marginTop: -8 }}>Repas et records à titre indicatif, hors pourcentage</div>
+                <div style={{ fontSize: 11.5, color: C.textDim, textAlign: "center", marginTop: -8 }}>Repas et records à titre indicatif, hors pourcentage</div>
 
                 {reussites.length > 0 && (
                   <div style={{ borderRadius: 14, padding: 12, background: "rgba(58,214,160,0.07)", border: "1px solid rgba(58,214,160,0.35)" }}>

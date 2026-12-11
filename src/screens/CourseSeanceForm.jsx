@@ -192,7 +192,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
                           return (
                             <button key={k} type="button" onClick={() => majBloc(b.id, "zone", actif ? null : k)} style={{ padding: "8px 2px", borderRadius: 11, textAlign: "center", border: `1.5px solid ${actif ? z.color : z.color + "44"}`, background: actif ? `${z.color}26` : "transparent", boxShadow: actif ? `0 0 10px ${z.color}66` : "none" }}>
                               <div style={{ fontSize: 13.5, fontWeight: 900, color: z.color }}>Z{k.slice(1)}</div>
-                              <div style={{ fontSize: 10, color: C.textMuted, fontWeight: 700 }}>{z.nom}</div>
+                              <div style={{ fontSize: 11, color: C.textMuted, fontWeight: 700 }}>{z.nom}</div>
                             </button>
                           );
                         })}

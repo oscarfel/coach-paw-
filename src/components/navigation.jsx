@@ -69,7 +69,7 @@ export const BottomNav = ({ active, setActive }) => {
             </div>
             <span
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 color: isActive ? "#FFFFFF" : "rgba(255,255,255,0.7)",
                 letterSpacing: 0.3,
@@ -273,7 +273,7 @@ export function ViewModeToggle({ viewMode, setViewMode }) {
       </button>
       <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
         <span style={{ fontSize: 12.5, fontWeight: 700, color: C.text }}>{isClient ? "Vue Client" : "Vue Coach"}</span>
-        <span style={{ fontSize: 10, color: C.textDim }}>{isClient ? "Tu vois l'app comme un client" : "Gestion de tes clients"}</span>
+        <span style={{ fontSize: 11, color: C.textDim }}>{isClient ? "Tu vois l'app comme un client" : "Gestion de tes clients"}</span>
       </div>
     </div>
   );

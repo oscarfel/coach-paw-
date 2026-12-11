@@ -125,7 +125,7 @@ export function RoutinesListeClientModal({ routines, onLaunch, onPreview, onClos
                       </div>
                       <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                         {JOURS_SEMAINE.map((j) => (
-                          <span key={j} style={{ fontSize: 10, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : "transparent", color: r.jours.includes(j) ? C.blue : C.textDim }}>
+                          <span key={j} style={{ fontSize: 11, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : "transparent", color: r.jours.includes(j) ? C.blue : C.textDim }}>
                             {JOURS_SEMAINE_LABEL[j]}
                           </span>
                         ))}

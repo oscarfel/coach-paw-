@@ -270,7 +270,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
             >
               <Clock size={13} color={C.blue} />
               <span style={{ fontSize: 12, color: C.text, fontWeight: 700, fontFamily: FONT_MONO }}>Tempo {ex.tempo}</span>
-              <span style={{ fontSize: 10, color: C.textMuted }}>(?)</span>
+              <span style={{ fontSize: 11, color: C.textMuted }}>(?)</span>
             </button>
           )}
           {showTempoExplication && <TempoExplanationModal tempo={ex.tempo} onClose={() => setShowTempoExplication(false)} />}

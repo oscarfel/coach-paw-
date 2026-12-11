@@ -448,7 +448,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
         const col = range ? infoFourchette(range)[1] : null;
         return (
           <button key={si} type="button" onClick={() => ouvrir(si)} style={{ borderRadius: 12, padding: "6px 4px 8px", textAlign: "center", background: range ? `${col}1A` : "rgba(255,255,255,0.04)", border: `1.5px solid ${range ? col + "88" : "rgba(255,255,255,0.1)"}` }}>
-            <div style={{ fontSize: 10.5, color: C.textDim, fontWeight: 800 }}>S{si + 1}</div>
+            <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 800 }}>S{si + 1}</div>
             <div style={{ fontSize: 13.5, fontWeight: 900, fontFamily: FONT_MONO, color: range ? col : C.textDim }}>{range ? `${range.min}-${range.max}` : "—"}</div>
           </button>
         );
@@ -464,7 +464,7 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
     const coche = selectedForSuperset.includes(ex.uid);
     const ranges = fmtRanges(ex);
     const chip = { fontSize: 11.5, fontWeight: 800, color: C.text, background: "rgba(255,255,255,0.06)", borderRadius: 7, padding: "2px 6px", whiteSpace: "nowrap", display: "inline-flex", gap: 4, alignItems: "baseline" };
-    const chipLib = { fontSize: 10, fontWeight: 700, color: C.textDim };
+    const chipLib = { fontSize: 11, fontWeight: 700, color: C.textDim };
     return (
       <div style={{ borderRadius: 16, background: glisse ? "#1D2650" : coche ? `${VIOLET}14` : "rgba(255,255,255,0.04)", border: `1.5px solid ${glisse || coche ? (coche ? VIOLET : col) : col + "55"}`,
         boxShadow: glisse ? `0 16px 34px rgba(0,0,0,0.55), 0 0 20px ${col}55` : coche ? `0 0 16px ${VIOLET}44` : "none",
