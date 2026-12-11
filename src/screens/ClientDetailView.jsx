@@ -1,6 +1,6 @@
 import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon, Utensils } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CourbePoids } from "../components/graphiques";
 import { JourDetailModal, MiniCalendarClient, ResetPasswordCard } from "../components/coachClient";
 import { PastillesCourse } from "../components/course";
 import { NouveautesClientModal } from "../components/nouveautes";
@@ -912,31 +912,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                       return <span style={{ marginLeft: "auto", background: "rgba(245,184,51,0.2)", border: "1px solid rgba(245,184,51,0.5)", color: "#F8D27A", borderRadius: 12, padding: "5px 11px", fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>{d <= 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />} {d > 0 ? "+" : ""}{d.toFixed(1).replace(".", ",")} kg</span>;
                     })()}
                   </div>
-                  <div style={{ height: 180 }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={weightHistory} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="coachWgrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#4C7DF0" stopOpacity={0.55} />
-                            <stop offset="100%" stopColor="#4C7DF0" stopOpacity={0} />
-                          </linearGradient>
-                          <linearGradient id="coachWstroke" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#7FA0FF" />
-                            <stop offset="100%" stopColor="#F5C542" />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid stroke="rgba(255,255,255,0.07)" vertical={false} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: C.textDim }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={28} />
-                        <YAxis orientation="right" domain={["dataMin - 1", "dataMax + 1"]} tick={{ fontSize: 11, fill: C.textDim }} axisLine={false} tickLine={false} width={34} tickFormatter={(v) => Math.round(v)} />
-                        <Tooltip contentStyle={{ background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 12, fontSize: 13 }} />
-                        <Area type="monotone" dataKey="poids" stroke="url(#coachWstroke)" strokeWidth={3.5} fill="url(#coachWgrad)"
-                          dot={(pr) => (pr.index === weightHistory.length - 1
-                            ? <circle key={pr.index} cx={pr.cx} cy={pr.cy} r={7} fill="#FFFFFF" stroke="#F5C542" strokeWidth={4} />
-                            : <g key={pr.index} />)}
-                          activeDot={{ r: 6, fill: "#FFFFFF", stroke: "#4C7DF0", strokeWidth: 3 }} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
+                  <CourbePoids data={weightHistory} id="coachPoids" hauteur={180} />
                 </>
               ) : (
                 <div style={{ color: C.textMuted, fontSize: 14 }}>Aucune donnée de poids</div>

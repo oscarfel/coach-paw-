@@ -1,6 +1,6 @@
 import { Camera, ChevronRight, ClipboardList, Plus, Send, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CourbePoids } from "../components/graphiques";
 import { CheckinSlider, MensurationsCard, PhotoTile } from "../components/bilans";
 import { Card, PillButton, SectionLabel } from "../components/ui";
 import { PHOTO_CATS } from "../lib/bilans";
@@ -134,32 +134,8 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
           <span style={{ fontSize: 15, fontWeight: 600, color: C.textMuted }}>Poids</span>
           {weightHistory.length > 1 && <span style={{ fontSize: 13, fontWeight: 700, color: "#F5C542" }}>Depuis le {weightHistory[0].date}</span>}
         </div>
-        <div style={{ height: 190, marginBottom: 14 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={weightHistory} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="wgrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4C7DF0" stopOpacity={0.55} />
-                  <stop offset="100%" stopColor="#4C7DF0" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="wstroke" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#7FA0FF" />
-                  <stop offset="100%" stopColor="#F5C542" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.07)" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: C.textDim }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={28} />
-              <YAxis orientation="right" domain={["dataMin - 1", "dataMax + 1"]} tick={{ fontSize: 11, fill: C.textDim }} axisLine={false} tickLine={false} width={34} tickFormatter={(v) => Math.round(v)} />
-              <Tooltip contentStyle={{ background: C.card, border: `1px solid ${C.cardBorderLight}`, borderRadius: 12, fontSize: 13 }} labelStyle={{ color: C.textMuted }} />
-              <Area
-                type="monotone" dataKey="poids" stroke="url(#wstroke)" strokeWidth={3.5} fill="url(#wgrad)"
-                dot={(pr) => (pr.index === weightHistory.length - 1
-                  ? <circle key={pr.index} cx={pr.cx} cy={pr.cy} r={7} fill="#FFFFFF" stroke="#F5C542" strokeWidth={4} />
-                  : <g key={pr.index} />)}
-                activeDot={{ r: 6, fill: "#FFFFFF", stroke: "#4C7DF0", strokeWidth: 3 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div style={{ marginBottom: 14 }}>
+          <CourbePoids data={weightHistory} id="bilanPoids" hauteur={190} />
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <input type="number" step="0.1" placeholder="Poids de la semaine (kg)" value={newWeight} onChange={(e) => setNewWeight(e.target.value)} style={{ flex: 1, border: "1px solid rgba(255,255,255,0.12)", padding: "13px 14px", color: C.text, fontSize: 14.5 }} />
