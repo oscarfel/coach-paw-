@@ -9,3 +9,13 @@ export const appShellStyle = {
   display: "flex",
   justifyContent: "center",
 };
+
+export const loadingScreenStyle = {
+  minHeight: "100vh",
+  background: C.bg,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  color: C.textMuted,
+  fontFamily: FONT_BODY,
+};

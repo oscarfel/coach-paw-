@@ -42,3 +42,5 @@ export async function supprimerLignes(table, ids) {
   if (!data || data.length === 0) return { ok: false, message: "La base a refusé la suppression (droits) : lance le script SQL « suppression séances » dans Supabase" };
   return { ok: true, n: data.length };
 }
+
+export const SIGNED_URL_EXPIRY = 315360000; // ~10 ans, pour les fichiers sur buckets privés (photos-bilan, documents-coach)
