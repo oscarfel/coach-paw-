@@ -47,9 +47,15 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
   notifications automatiques.
 - Secrets (Stripe, service_role, VAPID privée) : uniquement dans les variables Vercel,
   jamais dans le code ni dans la conversation.
-- Commits : messages en français. Oscar fait `git push` lui-même.
-- Oscar lance lui-même git push, les scripts SQL et les commandes importantes :
-  donne-les-lui prêtes à copier dans le terminal plutôt que de les exécuter.
+
+## Façon de travailler
+- Quand Oscar demande une modification : modifier directement les fichiers du projet,
+  vérifier que `npm run build` passe, puis faire le commit soi-même (message en français).
+- Base Supabase : créer le script dans `supabase/migrations/` et le donner en entier dans
+  un bloc à copier. Oscar le lance lui-même dans l'éditeur SQL.
+- Oscar lance seulement `git push` et `npm run dev`. À la fin de chaque modification,
+  lui rappeler lesquelles lancer.
+- Ne pas lui demander de lancer d'autres commandes, sauf si c'est indispensable.
 
 ## À faire (V2)
 1. Découper `src/App.jsx` en fichiers par écran (`src/screens/…`, `src/components/…`,
