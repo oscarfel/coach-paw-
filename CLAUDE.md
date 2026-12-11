@@ -48,6 +48,8 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - Secrets (Stripe, service_role, VAPID privée) : uniquement dans les variables Vercel,
   jamais dans le code ni dans la conversation.
 - Commits : messages en français. Oscar fait `git push` lui-même.
+- Oscar lance lui-même git push, les scripts SQL et les commandes importantes :
+  donne-les-lui prêtes à copier dans le terminal plutôt que de les exécuter.
 
 ## À faire (V2)
 1. Découper `src/App.jsx` en fichiers par écran (`src/screens/…`, `src/components/…`,
