@@ -107,11 +107,12 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
         padding: 0,
         overflow: "hidden",
         background: progressionPct >= 100 ? `linear-gradient(160deg, rgba(58,214,160,0.10), rgba(58,214,160,0) 60%), ${C.card}` : C.card,
-        transition: "border-color .3s ease, box-shadow .3s ease, opacity .3s ease",
+        transition: "border-color .3s ease, box-shadow .3s ease",
         // Terminé : vert. En cours : bleu, seul exercice mis en avant. À venir : neutre.
         border: progressionPct >= 100 ? "1.5px solid rgba(58,214,160,0.6)" : actuel ? "1.5px solid rgba(110,150,255,0.75)" : "1px solid rgba(150,175,255,0.14)",
         boxShadow: actuel && progressionPct < 100 ? "0 0 0 4px rgba(76,125,240,0.14), 0 10px 28px rgba(0,0,0,0.35)" : "0 10px 28px rgba(0,0,0,0.3)",
-        opacity: progressionPct >= 100 && !actuel ? 0.85 : 1,
+        // Pas d'opacité ici : la fenêtre de l'exercice est rendue DANS la carte, une opacité < 1
+        // la rendait transparente et la faisait passer sous les cartes suivantes.
         borderRadius: 22,
       }}
     >
@@ -183,9 +184,9 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
         </div>
       </button>
       {segmentsSeries.length > 0 && segmentsSeries.length <= 12 && (
-        <div style={{ display: "flex", gap: 4, padding: "0 14px 12px" }}>
+        <div style={{ display: "flex", gap: 6, padding: "2px 14px 14px" }}>
           {segmentsSeries.map((couleur, i) => (
-            <div key={i} style={{ flex: 1, height: 4, borderRadius: 99, background: couleur || "rgba(255,255,255,0.08)", transition: "background .3s ease" }} />
+            <div key={i} style={{ flex: 1, height: 8, borderRadius: 99, background: couleur || "rgba(255,255,255,0.08)", transition: "background .3s ease" }} />
           ))}
         </div>
       )}
