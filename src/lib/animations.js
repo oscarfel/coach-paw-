@@ -71,3 +71,19 @@ export function useCompteur(cible, duree = 900, cle) {
   }, [cible, duree, jeton]);
   return mouvementReduit() ? cible : valeur;
 }
+
+// Vrai quand la page est descendue de plus de `seuil` pixels. Dans l'app, c'est <body>
+// qui défile (pas la fenêtre) : on écoute les deux.
+export function useDefilement(seuil = 80) {
+  const [depasse, setDepasse] = useState(false);
+  useEffect(() => {
+    const lire = () => setDepasse(Math.max(window.scrollY || 0, document.body.scrollTop || 0, document.documentElement.scrollTop || 0) > seuil);
+    const surDefilement = (e) => {
+      if (e.target === document || e.target === document.body || e.target === document.documentElement) lire();
+    };
+    document.addEventListener("scroll", surDefilement, { passive: true, capture: true });
+    lire();
+    return () => document.removeEventListener("scroll", surDefilement, { capture: true });
+  }, [seuil]);
+  return depasse;
+}

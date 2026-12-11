@@ -2,7 +2,7 @@ import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Du
 import { useEffect, useMemo, useState } from "react";
 import { AddClientForm, GestionSuiviClients } from "../components/coachClient";
 import { SideMenu } from "../components/navigation";
-import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, PillButton, SectionHead, SqueletteListe, EnTeteDefilement } from "../components/ui";
 import { rattraperSeancesOubliees } from "../lib/api";
 import { formatDateDisplay, formatDerniereConnexion, formatDureeSuivi, parseDateFlexible, todayIso } from "../lib/dates";
 import { appShellStyle } from "../lib/layout";
@@ -391,6 +391,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
     <div style={appShellStyle}>
       <FontImports />
       <div style={{ width: "100%", maxWidth: 440, padding: "24px 16px 40px", textAlign: "left" }}>
+        <EnTeteDefilement titre={coachTab === "dashboard" ? "Tableau de bord" : coachTab === "clients" ? "Mes clients" : coachTab === "taches" ? "Mes tâches" : coachTab === "programmes" ? "Programmes muscu" : coachTab === "programmes-course" ? "Programmes course" : coachTab === "alimentation-aliments" ? "Mes aliments" : coachTab === "alimentation-recettes" ? "Recettes" : coachTab === "alimentation-courses" ? "Liste de courses" : coachTab === "alimentation-supplements" ? "Suppléments" : coachTab === "outils-drive" ? "Drive" : coachTab === "outils-automatisation" ? "Automatisation" : coachTab === "vod" ? "VOD" : "Notifications"} />
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 20 }}>
           <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={true} coachTab={coachTab} setCoachTab={setCoachTab} tachesEnAttenteCount={tachesEnAttenteCount} />
           <div>

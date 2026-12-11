@@ -1,5 +1,6 @@
 import React from "react";
 import { C, FONT_BODY, FONT_DISPLAY } from "../lib/theme";
+import { useDefilement } from "../lib/animations";
 
 export const FontImports = () => (
   <style>{`
@@ -248,3 +249,26 @@ export const SqueletteEcran = () => (
     <SqueletteBloc hauteur={120} rayon={20} />
   </div>
 );
+
+// Bandeau fin et flouté qui apparaît en haut quand on descend dans la page, avec le titre
+// de l'écran. Ne capte pas les clics et reste sous les fenêtres et le menu.
+export const EnTeteDefilement = ({ titre }) => {
+  const visible = useDefilement(90);
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 30, pointerEvents: "none",
+        display: "flex", justifyContent: "center", paddingTop: "env(safe-area-inset-top, 0px)",
+        background: "rgba(8,11,26,0.72)", backdropFilter: "blur(16px) saturate(140%)", WebkitBackdropFilter: "blur(16px) saturate(140%)",
+        borderBottom: "1px solid rgba(255,255,255,0.07)",
+        transform: visible ? "none" : "translateY(-100%)", opacity: visible ? 1 : 0,
+        transition: "transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease",
+      }}
+    >
+      <div style={{ height: 46, display: "flex", alignItems: "center", fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 800, color: C.text, maxWidth: 440, padding: "0 60px", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+        {titre}
+      </div>
+    </div>
+  );
+};

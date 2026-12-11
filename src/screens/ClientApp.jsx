@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DailyCheckinModal, PhotoProfilObligatoireModal } from "../components/modalesClient";
 import { BottomNav, SideMenu } from "../components/navigation";
 import { RoutineMobiliteModal, RoutineMobilitePlayer, RoutinePreviewModal, RoutinesListeClientModal } from "../components/routines";
-import { Card, FontImports, SectionLabel, SqueletteEcran } from "../components/ui";
+import { Card, FontImports, SectionLabel, SqueletteEcran, EnTeteDefilement } from "../components/ui";
 import { SIGNED_URL_EXPIRY, appelApi } from "../lib/api";
 import { programmeVisibleCetteSemaine } from "../lib/course";
 import { formatDateDisplay, isoLocal, todayIso } from "../lib/dates";
@@ -21,6 +21,7 @@ import { EntrainementHome } from "./EntrainementHome";
 import { Nutrition } from "./Nutrition";
 import { Profil } from "./Profil";
 import { SessionView } from "./SessionView";
+import { NAV_ITEMS } from "../lib/navigation";
 
 export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
   const [tab, setTab] = useState("accueil");
@@ -1235,6 +1236,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
         }}
       >
         <div style={{ width: "100%", padding: "24px 16px 110px", position: "relative" }}>
+          <EnTeteDefilement titre={(NAV_ITEMS.find((n) => n.key === tab) || {}).label || ""} />
           <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: 8 }}>
             <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={!!setViewMode} />
           </div>

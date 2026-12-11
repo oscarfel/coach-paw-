@@ -6,7 +6,7 @@ import { PastillesCourse } from "../components/course";
 import { NouveautesClientModal } from "../components/nouveautes";
 import { RoutineMobiliteModal } from "../components/routines";
 import { EtiquetteNonValidee, PopupSeanceNonValidee } from "../components/seances";
-import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel, SqueletteListe } from "../components/ui";
+import { AvatarInitiales, Card, FontImports, IconBadge, SectionHead, SectionLabel, SqueletteListe, EnTeteDefilement } from "../components/ui";
 import { appelApi, supprimerLignes } from "../lib/api";
 import { PHOTO_CATS } from "../lib/bilans";
 import { estSeanceCourse, estimerCourse, programmeVisibleCetteSemaine, semaineDuPlan } from "../lib/course";
@@ -597,6 +597,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   return (
     <div style={appShellStyle}>
       <FontImports />
+      <EnTeteDefilement titre={`${client.prenom || ""} ${client.nom || ""}`.trim()} />
       {showNouveautes && (
         <NouveautesClientModal
           client={client}
