@@ -4,15 +4,59 @@ import { useEffect, useRef, useState } from "react";
 export const mouvementReduit = () =>
   typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Fait monter un nombre jusqu'à `cible` (depuis 0 au premier affichage, puis depuis
+/* ---------- « Une fois par ouverture de l'app » ----------
+   Chaque élément animé a une clé (ex. "accueil-seances"). La première fois qu'il s'affiche
+   après l'ouverture de l'app, il s'anime ; si on change d'onglet puis qu'on revient, non.
+   L'app compte comme rouverte si elle est restée en arrière-plan plus de REOUVERTURE_MS
+   (ou si elle a été fermée complètement : tout repart de zéro). */
+const REOUVERTURE_MS = 5 * 60 * 1000;
+let ouverture = 0;
+const dejaVus = new Set();
+const abonnes = new Set();
+let cacheDepuis = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      cacheDepuis = Date.now();
+    } else if (cacheDepuis && Date.now() - cacheDepuis > REOUVERTURE_MS) {
+      cacheDepuis = null;
+      ouverture += 1;
+      dejaVus.clear();
+      abonnes.forEach((f) => f(ouverture));
+    }
+  });
+}
+
+// Renvoie { animer, jeton } : animer = faut-il jouer l'animation maintenant ;
+// jeton change quand l'app est rouverte alors que l'élément est déjà affiché.
+// Sans clé : anime à chaque affichage.
+export function useUneFoisParOuverture(cle) {
+  // Pas d'effet de bord ici (React peut appeler cet initialiseur deux fois en dev).
+  const [depart] = useState(() => ({ animer: !cle || !dejaVus.has(cle), ouverture }));
+  const [jeton, setJeton] = useState(depart.ouverture);
+  useEffect(() => {
+    if (!cle) return undefined;
+    dejaVus.add(cle);
+    const f = (o) => { dejaVus.add(cle); setJeton(o); };
+    abonnes.add(f);
+    return () => { abonnes.delete(f); };
+  }, [cle]);
+  return { animer: depart.animer || jeton !== depart.ouverture, jeton };
+}
+
+// Fait monter un nombre jusqu'à `cible` (depuis 0 quand il faut animer, puis depuis
 // la valeur précédente quand la cible change). Courbe qui ralentit à la fin.
-export function useCompteur(cible, duree = 900) {
-  const initial = mouvementReduit() ? cible : 0;
+export function useCompteur(cible, duree = 900, cle) {
+  const { animer, jeton } = useUneFoisParOuverture(cle);
+  const initial = animer && !mouvementReduit() ? 0 : cible;
   const [valeur, setValeur] = useState(initial);
   const depart = useRef(initial);
+  const jetonPrecedent = useRef(jeton);
   useEffect(() => {
     if (!Number.isFinite(cible)) return undefined;
+    if (jetonPrecedent.current !== jeton) { jetonPrecedent.current = jeton; depart.current = 0; }
     const de = mouvementReduit() ? cible : depart.current;
+    if (de === cible) return undefined;
     const t0 = performance.now();
     let id;
     const pas = (t) => {
@@ -24,6 +68,6 @@ export function useCompteur(cible, duree = 900) {
     };
     id = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(id);
-  }, [cible, duree]);
-  return valeur;
+  }, [cible, duree, jeton]);
+  return mouvementReduit() ? cible : valeur;
 }
