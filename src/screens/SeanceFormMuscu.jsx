@@ -13,7 +13,7 @@ import { getYouTubeEmbedId } from "../lib/videos";
 import { supabase } from "../supabaseClient";
 import { demanderConfirmation } from "../lib/confirmation";
 
-export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele, modeleSemaineId, modeleJourFixe, onClose, onCreated, fireToast, entete = null }) {
+export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editingProgramme, estModele, modeleSemaineId, modeleJourFixe, onClose, onCreated, fireToast, entete = null }) {
   const [selectedForSuperset, setSelectedForSuperset] = useState([]); // uids
   const [supersetAnime, setSupersetAnime] = useState(null);
 
@@ -122,10 +122,13 @@ export function SeanceFormMuscu({ clientId, coachId, editingProgramme, estModele
   const [selectedExId, setSelectedExId] = useState("");
   const [showAjoutExercice, setShowAjoutExercice] = useState(false);
 
+  // Bibliothèque : la sienne, plus celle de son coach pour un client autonome (lecture seule,
+  // avec les vidéos de démonstration). Les exercices ajoutés vont dans la sienne.
   useEffect(() => {
     if (!coachId) return;
-    supabase.from("exercices_bibliotheque").select("*").eq("coach_id", coachId).order("nom").then(({ data }) => setBibliotheque(data || []));
-  }, [coachId]);
+    const ids = [coachId, coachIdBibliotheque].filter(Boolean);
+    supabase.from("exercices_bibliotheque").select("*").in("coach_id", ids).order("nom").then(({ data }) => setBibliotheque(data || []));
+  }, [coachId, coachIdBibliotheque]);
 
   const createExercice = async () => {
     if (!newExNom.trim()) return;

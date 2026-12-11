@@ -14,8 +14,10 @@ import { ChiffreAnime } from "../components/ChiffreAnime";
 import { useUneFoisParOuverture } from "../lib/animations";
 import { ICONE_LIGNE } from "../lib/styles";
 
-export function EntrainementHome({ user, stats, onStart, fireToast, customProgrammes, isCoach, profilId, onSeanceCreated, weightHistory, recentSeances, setTab, mode = "accueil", meals, objectifsNutrition, streak = 0, streakEnAttente = false, routinesDuJour = [], onLaunchRoutine, onManageRoutines, prochaineRoutine = null, toutesRoutines = [], onVoirRoutines }) {
+export function EntrainementHome({ user, stats, onStart, fireToast, customProgrammes, isCoach, peutCreer: peutCreerProp, coachIdBibliotheque, profilId, onSeanceCreated, weightHistory, recentSeances, setTab, mode = "accueil", meals, objectifsNutrition, streak = 0, streakEnAttente = false, routinesDuJour = [], onLaunchRoutine, onManageRoutines, prochaineRoutine = null, toutesRoutines = [], onVoirRoutines }) {
   const [showSeanceForm, setShowSeanceForm] = useState(false);
+  // Créer / modifier ses séances : le coach, et les clients en autonomie
+  const peutCreer = peutCreerProp ?? isCoach;
   const [draggedProgIdx, setDraggedProgIdx] = useState(null);
   const [dragOverProgIdx, setDragOverProgIdx] = useState(null);
   const progCardRefs = useRef([]);
@@ -711,7 +713,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                             <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
                               <Play size={13} fill="#FFFFFF" /> {course ? "Voir" : "Démarrer"}
                             </button>
-                            {isCoach && (
+                            {peutCreer && (
                               <button onClick={(e) => { e.stopPropagation(); setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
                             )}
                           </div>
@@ -724,14 +726,14 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
             )}
             <SectionLabel icon={Dumbbell} onBg>{programmesJourFixe.length > 0 ? "Autres séances (cycle)" : "Mes séances"}</SectionLabel>
-            {isCoach && (
+            {peutCreer && (
               <button onClick={() => setShowSeanceForm(true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 10 }}>
                 <Plus size={16} /> Créer une séance
               </button>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {programmesCycle.length === 0 ? (
-                <Card><EtatVide icone={Dumbbell} texte={programmesJourFixe.length > 0 ? "Aucune autre séance" : "Ton coach ne t'a pas encore assigné de séance"} /></Card>
+                <Card><EtatVide icone={Dumbbell} texte={programmesJourFixe.length > 0 ? "Aucune autre séance" : peutCreer ? "Crée ta première séance avec le bouton ci-dessus" : "Ton coach ne t'a pas encore assigné de séance"} /></Card>
               ) : programmesCycle.map((p, pIdx) => (
                 <Card
                   key={p.id}
@@ -740,13 +742,13 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     display: "flex", alignItems: "center", justifyContent: "space-between",
                     opacity: draggedProgIdx === pIdx ? 0.4 : 1,
                     border: dragOverProgIdx === pIdx && draggedProgIdx !== pIdx ? `2px dashed ${C.blue}` : `1px solid ${C.cardBorder}`,
-                    userSelect: isCoach ? "none" : "auto",
-                    WebkitUserSelect: isCoach ? "none" : "auto",
-                    WebkitTouchCallout: isCoach ? "none" : "default",
+                    userSelect: peutCreer ? "none" : "auto",
+                    WebkitUserSelect: peutCreer ? "none" : "auto",
+                    WebkitTouchCallout: peutCreer ? "none" : "default",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    {isCoach && (
+                    {peutCreer && (
                       <div
                         onMouseDown={() => setDraggedProgIdx(pIdx)}
                         onTouchStart={() => setDraggedProgIdx(pIdx)}
@@ -770,7 +772,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
                       <Play size={13} fill="#FFFFFF" /> Démarrer
                     </button>
-                    {isCoach && (
+                    {peutCreer && (
                       <button onClick={() => { setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
                     )}
                   </div>
@@ -782,6 +784,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             <SeanceForm
               clientId={profilId}
               coachId={profilId}
+              coachIdBibliotheque={coachIdBibliotheque}
               editingProgramme={editingProgramme}
               onClose={() => { setShowSeanceForm(false); setEditingProgramme(null); }}
               onCreated={onSeanceCreated}
