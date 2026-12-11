@@ -10,7 +10,7 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - Supabase (auth + Postgres + storage). Client navigateur : `src/supabaseClient.js`
   (clé publishable uniquement ; toute la sécurité repose sur les règles RLS).
 - Fonctions serverless Vercel dans `api/` (clé service_role via variables d'environnement).
-- Notifications push : `web-push`, clés VAPID (publique dans `App.jsx`, privée dans Vercel).
+- Notifications push : `web-push`, clés VAPID (publique dans `src/lib/push.js`, privée dans Vercel).
 
 ## Commandes
 - `npm run dev` (ajouter `-- --host` pour tester sur téléphone, port 5173)
@@ -18,10 +18,14 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - `npm run lint`
 
 ## Organisation actuelle
-- `src/App.jsx` : TOUTE l'app (~17 000 lignes) dans un seul fichier. Composants principaux :
-  `App` (racine, choix coach/client), `CoachDashboard`, `ClientApp`, `Profil`, `MealCard`,
-  `MesAlimentsView`, `RecettesCoachView`, `SeanceFormMuscu`, `OrganiserSemaine`,
-  `PlanCourseGenerateur`, `NotificationsView`, `TaSemaineCoach`, `ATraiterCoach`.
+- `src/App.jsx` : racine seulement (session, chargement du profil, choix coach/client).
+- `src/screens/` : un fichier par écran (`CoachDashboard`, `ClientApp`, `ClientDetailView`,
+  `Profil`, `Nutrition`, `SeanceFormMuscu`, `PlanCourseGenerateur`, `TaSemaineCoach`…).
+- `src/components/` : composants partagés (`ui.jsx` : Card, SectionHead… ; `feuilles.jsx` :
+  FeuilleBas, ChoixDeroulant… ; un fichier par domaine : `course.jsx`, `nutrition.jsx`…).
+- `src/lib/` : logique sans affichage (`theme.js` couleurs `C`, `api.js` appelApi et
+  supprimerLignes, `dates.js`, `push.js`, `profil.js`, un fichier par domaine).
+  Règle : un fichier `.jsx` n'exporte que des composants ; constantes et fonctions vont dans `lib/`.
 - `api/` : `send-push`, `create-client`, `delete-client`, `finaliser-seances`, crons
   (`cron-daily`, `cron-bilan`, `check-long-sessions`, protégés par `CRON_SECRET`),
   `_lib/appelant.js` (identifie l'appelant via le jeton de session).
@@ -58,11 +62,8 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
 - Ne pas lui demander de lancer d'autres commandes, sauf si c'est indispensable.
 
 ## À faire (V2)
-1. Découper `src/App.jsx` en fichiers par écran (`src/screens/…`, `src/components/…`,
-   `src/lib/…`) sans changer le comportement, étape par étape, build vert à chaque étape.
-2. `node_modules/` est suivi par git malgré le .gitignore : `git rm -r --cached node_modules`.
-3. Créer `api/reset-client-password.js` (appelé par l'app mais absent), avec vérification coach.
-4. Vérifier les règles RLS de toutes les tables (un client ne doit lire que ses données,
+1. Créer `api/reset-client-password.js` (appelé par l'app mais absent), avec vérification coach.
+2. Vérifier les règles RLS de toutes les tables (un client ne doit lire que ses données,
    le coach celles de ses clients).
-5. Abonnement Stripe : prix fixé côté serveur, webhook `/api/stripe-webhook`, statut dans `profils`.
-6. Mot de passe minimum 8 caractères à la création de client.
+3. Abonnement Stripe : prix fixé côté serveur, webhook `/api/stripe-webhook`, statut dans `profils`.
+4. Mot de passe minimum 8 caractères à la création de client.
