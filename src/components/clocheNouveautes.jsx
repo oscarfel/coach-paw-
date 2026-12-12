@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Bell, Check, ChefHat, Dumbbell, FileText, Footprints, MessageCircle, ShoppingCart } from "lucide-react";
-import { FeuilleBas } from "./feuilles";
 import { Card, SectionHead } from "./ui";
 import { chargerNouveautesPourClient, dateVuClient, ilYaSeptJours, marquerNouveautesVues, nonVues } from "../lib/nouveautesClient";
 import { C } from "../lib/theme";
@@ -34,7 +33,7 @@ function LigneNouveaute({ e, coche, onClick }) {
     <button type="button" onClick={onClick} disabled={!onClick}
       style={{ display: "flex", gap: 11, alignItems: "center", textAlign: "left", width: "100%", borderRadius: 14, padding: "11px 12px", background: avecCase && coche ? `${st.couleur}1F` : `${st.couleur}0F`, border: `1.5px solid ${avecCase && coche ? st.couleur : `${st.couleur}40`}`, color: C.text, cursor: onClick ? "pointer" : "default", transition: "all .15s" }}>
       <span style={{ width: 36, height: 36, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: `${st.couleur}22` }}><Icone size={18} color={st.couleur} /></span>
-      <span style={{ flex: 1, minWidth: 0 }}>
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 800, color: st.couleur }}>{e.titre}</span>
           {!avecCase && <span style={{ fontSize: 11.5, color: C.textDim, whiteSpace: "nowrap" }}>{ilYa(e.quand)}</span>}
@@ -50,16 +49,14 @@ function LigneNouveaute({ e, coche, onClick }) {
   );
 }
 
-// Nouveautés envoyées par le coach (clients seulement) :
-// - à l'ouverture de l'app (`pret` = check-in et photo faits), une page bloquante liste ce
-//   qui n'a pas encore été validé ; le client coche chaque nouveauté puis « Lu et validé » ;
-// - sur l'accueil (`afficherCloche`), une cloche pour relire les nouveautés de la semaine.
-export function NouveautesClient({ profilRow, setTab, pret, afficherCloche }) {
+// Nouveautés envoyées par le coach (clients seulement) : à l'ouverture de l'app (`pret` =
+// check-in et photo faits), une page bloquante liste ce qui n'a pas encore été validé ;
+// le client coche chaque nouveauté puis « Lu et validé ».
+export function NouveautesClient({ profilRow, pret }) {
   const [evts, setEvts] = useState([]);
   const [vu, setVu] = useState(() => dateVuClient(profilRow));
   const [cochees, setCochees] = useState([]);
   const [validation, setValidation] = useState(false);
-  const [clocheOuverte, setClocheOuverte] = useState(false);
 
   useEffect(() => {
     let actif = true;
@@ -86,34 +83,21 @@ export function NouveautesClient({ profilRow, setTab, pret, afficherCloche }) {
   };
 
   const n = aValider.length;
+  const visible = pret && n > 0;
+
+  // Page ouverte : le fond ne bouge plus (sinon tout glisse sous le doigt sur iPhone)
+  useEffect(() => {
+    if (!visible) return;
+    const avant = { o: document.body.style.overflow, t: document.body.style.touchAction };
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    return () => { document.body.style.overflow = avant.o; document.body.style.touchAction = avant.t; };
+  }, [visible]);
   return (
     <>
-      {afficherCloche && (
-        <button onClick={() => setClocheOuverte(true)} aria-label="Nouveautés" style={{ position: "relative", width: 44, height: 44, borderRadius: 14, flexShrink: 0, background: "rgba(255,255,255,0.06)", border: `1px solid ${n ? "rgba(245,184,51,0.55)" : "rgba(150,175,255,0.18)"}`, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
-          <Bell size={19} color={n ? C.amber : C.text} />
-          {n > 0 && (
-            <span style={{ position: "absolute", top: -6, right: -6, minWidth: 20, height: 20, padding: "0 5px", borderRadius: 999, background: C.red, color: "#FFF", fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${C.bg}` }}>
-              {n > 9 ? "9+" : n}
-            </span>
-          )}
-        </button>
-      )}
-
-      {clocheOuverte && (
-        <FeuilleBas titre="Nouveautés de la semaine" couleur="#F5B833" onClose={() => setClocheOuverte(false)}>
-          {evts.length === 0 ? (
-            <div style={{ fontSize: 14, color: C.textMuted, textAlign: "center", padding: "14px 0 6px" }}>Rien de nouveau cette semaine.</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {evts.map((e) => <LigneNouveaute key={cle(e)} e={e} onClick={e.onglet ? () => { setClocheOuverte(false); setTab(e.onglet); } : undefined} />)}
-            </div>
-          )}
-        </FeuilleBas>
-      )}
-
-      {pret && n > 0 && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "rgba(5,6,12,0.72)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}>
-          <Card style={{ width: "100%", maxWidth: 400, maxHeight: "88vh", overflowY: "auto", padding: 18, textAlign: "left", border: "1.5px solid rgba(245,184,51,0.9)", boxShadow: "0 0 28px rgba(245,184,51,0.35), 0 14px 36px rgba(0,0,0,0.5)" }}>
+      {visible && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, overflow: "hidden", overscrollBehavior: "none", touchAction: "none", background: "rgba(5,6,12,0.72)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}>
+          <Card style={{ width: "100%", maxWidth: 400, maxHeight: "88vh", overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", touchAction: "pan-y", padding: 18, textAlign: "left", border: "1.5px solid rgba(245,184,51,0.9)", boxShadow: "0 0 28px rgba(245,184,51,0.35), 0 14px 36px rgba(0,0,0,0.5)" }}>
             <SectionHead icon={Bell} title="Nouveautés de ton coach" count={`${aValider.filter((e) => cochees.includes(cle(e))).length}/${n}`} color="#F5B833" />
             <div style={{ fontSize: 13, color: C.textMuted, marginTop: -6, marginBottom: 14 }}>Touche chaque nouveauté pour la marquer comme lue.</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

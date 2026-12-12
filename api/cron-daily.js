@@ -88,7 +88,9 @@ export default async function handler(req, res) {
       resume.notifsProgrammeesEnvoyees = notifsDues.length;
     }
 
-    const { data: clients } = await supabase.from('profils').select('*').eq('role', 'client');
+    // Clients en autonomie : ni relance, ni rapport hebdo, ni alerte stagnation
+    const { data: tous } = await supabase.from('profils').select('*').eq('role', 'client');
+    const clients = (tous || []).filter((c) => c.suivi !== 'autonome');
     const jourDeLaSemaine = new Date().getDay(); // 0 = dimanche, 1 = lundi ... 6 = samedi
 
     if (clients && clients.length > 0) {

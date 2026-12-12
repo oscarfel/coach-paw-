@@ -62,7 +62,9 @@ export default async function handler(req, res) {
   let rappelsBilan = 0;
 
   try {
-    const { data: clients } = await supabase.from('profils').select('*').eq('role', 'client');
+    // Clients en autonomie : pas de rappel bilan
+    const { data: tous } = await supabase.from('profils').select('*').eq('role', 'client');
+    const clients = (tous || []).filter((c) => c.suivi !== 'autonome');
     if (!clients || clients.length === 0) {
       return res.status(200).json({ ok: true, rappelsBilan: 0 });
     }

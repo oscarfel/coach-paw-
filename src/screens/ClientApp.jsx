@@ -1242,7 +1242,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
           <EnTeteDefilement titre={(NAV_ITEMS.find((n) => n.key === tab) || {}).label || ""} />
           <div style={{ display: "flex", justifyContent: "flex-start", gap: 8, marginBottom: 8 }}>
             <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={!!setViewMode} />
-            {profilRow.role !== "coach" && <NouveautesClient profilRow={profilRow} setTab={setTab} afficherCloche={tab === "accueil"} pret={dailyCheckinDone === true && !!user.photoUrl} />}
+            {profilRow.role !== "coach" && <NouveautesClient profilRow={profilRow} pret={dailyCheckinDone === true && !!user.photoUrl} />}
           </div>
           <div key={tab} className="cw-onglet">
           {tab === "accueil" && !activeProgramme && (

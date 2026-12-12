@@ -13,8 +13,11 @@ export function dateVuClient(profilRow) {
   try { local = localStorage.getItem(cleLocale(profilRow?.id)); } catch { /* ignoré */ }
   const base = profilRow?.client_vu_le || null;
   const plusRecente = [local, base].filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
-  // Jamais ouverte : on montre ce qui a été envoyé ces 7 derniers jours
-  return plusRecente || new Date(Date.now() - 7 * 864e5).toISOString();
+  if (plusRecente) return plusRecente;
+  // Première fois : on part de maintenant (pas d'historique), seuls les prochains envois comptent
+  const maintenant = new Date().toISOString();
+  try { localStorage.setItem(cleLocale(profilRow?.id), maintenant); } catch { /* ignoré */ }
+  return maintenant;
 }
 
 export async function marquerNouveautesVues(profilId, notesIds) {
@@ -43,7 +46,10 @@ export async function chargerNouveautesPourClient(profilId, coachId, depuis) {
 
   for (const n of notesR.data || []) {
     if (n.envoyee === false || (n.date_prevue && new Date(n.date_prevue) > maintenant)) continue;
-    if (n.lu && !apres(n.created_at, depuis)) continue;
+    // Seulement les messages écrits par le coach : pas les envois automatiques
+    // (rapport hebdo, rappel bilan, relance, bienvenue), qui passent déjà en notification push
+    if (n.type && n.type !== "note") continue;
+    if (!apres(n.created_at, depuis)) continue;
     evts.push({ type: "note", id: n.id, nonLue: !n.lu, quand: n.date_prevue || n.created_at, titre: n.titre || "Message de ton coach", detail: n.message || "", onglet: null });
   }
   for (const r of recettesR.data || []) {
