@@ -84,7 +84,8 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
     const clientIdCible = !cible || cible === "tous" ? null : cible;
     setEnvoyingRecetteId(recette.id);
     try {
-      const { error } = await supabase.from("recettes").update({ client_id: clientIdCible, envoyee: true }).eq("id", recette.id);
+      let { error } = await supabase.from("recettes").update({ client_id: clientIdCible, envoyee: true, envoyee_le: new Date().toISOString() }).eq("id", recette.id);
+      if (error && /envoyee_le|column|schema cache/i.test(error.message || "")) ({ error } = await supabase.from("recettes").update({ client_id: clientIdCible, envoyee: true }).eq("id", recette.id));
       if (error) throw error;
       fireToast("Recette envoyée", "green");
       setRecettes((prev) => prev.map((r) => (r.id === recette.id ? { ...r, client_id: clientIdCible, envoyee: true } : r)));

@@ -77,13 +77,17 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
       ingredients: texte, instructions, items: itemsPropres.length ? itemsPropres : null, type_repas: typeRepas, // petit-déj, repas ou collation (null = n'importe quel repas)
     };
     if (cible === "brouillon") { row.envoyee = false; row.client_id = null; }
-    else if (cible) { row.envoyee = true; row.client_id = cible === "tous" ? null : cible; }
+    else if (cible) { row.envoyee = true; row.client_id = cible === "tous" ? null : cible; row.envoyee_le = new Date().toISOString(); }
     else if (!r0.id) { row.envoyee = false; row.client_id = null; }
     setSaving(true);
     const ecrire = (l) => (r0.id ? supabase.from("recettes").update(l).eq("id", r0.id) : supabase.from("recettes").insert(l));
     let { error } = await ecrire(row);
+    if (error && /envoyee_le/i.test(error.message || "")) {
+      delete row.envoyee_le; // script SQL « nouveautés client » pas encore lancé
+      ({ error } = await ecrire(row));
+    }
     if (error && /items|type_repas|column|schema cache/i.test(error.message || "")) {
-      const { items: _i, type_repas: _t, ...simple } = row;
+      const { items: _i, type_repas: _t, envoyee_le: _e, ...simple } = row;
       ({ error } = await ecrire(simple));
       if (!error) fireToast("Enregistrée sans le détail des aliments : lance le script SQL « recettes »");
     }

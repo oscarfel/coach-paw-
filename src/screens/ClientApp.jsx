@@ -24,6 +24,7 @@ import { SessionView } from "./SessionView";
 import { NAV_ITEMS } from "../lib/navigation";
 import { demanderConfirmation } from "../lib/confirmation";
 import { CREATION_SEANCES_AUTONOMES } from "../lib/options";
+import { ClocheNouveautes } from "../components/clocheNouveautes";
 
 export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMode }) {
   const [tab, setTab] = useState("accueil");
@@ -1239,8 +1240,9 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
       >
         <div style={{ width: "100%", padding: "24px 16px 110px", position: "relative" }}>
           <EnTeteDefilement titre={(NAV_ITEMS.find((n) => n.key === tab) || {}).label || ""} />
-          <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: 8 }}>
+          <div style={{ display: "flex", justifyContent: "flex-start", gap: 8, marginBottom: 8 }}>
             <SideMenu viewMode={viewMode} setViewMode={setViewMode} onLogout={onLogout} showViewToggle={!!setViewMode} />
+            {tab === "accueil" && profilRow.role !== "coach" && <ClocheNouveautes profilRow={profilRow} setTab={setTab} />}
           </div>
           <div key={tab} className="cw-onglet">
           {tab === "accueil" && !activeProgramme && (

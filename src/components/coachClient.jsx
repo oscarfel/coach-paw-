@@ -1,6 +1,7 @@
-import { AlertCircle, Apple, Calendar, ChevronRight, ClipboardList, Dumbbell, Flame, Plus, Search, TrendingUp, Video as VideoIcon, X } from "lucide-react";
+import { AlertCircle, Apple, Calendar, MessageCircle, Send, ChevronRight, ClipboardList, Dumbbell, Flame, Plus, Search, TrendingUp, Video as VideoIcon, X } from "lucide-react";
 import { useState } from "react";
 import { appelApi } from "../lib/api";
+import { lireEnvoiPush } from "../lib/push";
 import { fmtTime, formatDateDisplay, todayIso } from "../lib/dates";
 import { MEAL_DEFS } from "../lib/nutrition";
 import { inputStyle } from "../lib/styles";
@@ -352,5 +353,39 @@ export function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
         })}
       </div>
     </FeuilleBas>
+  );
+}
+
+// Petite note du coach à un client : apparaît dans la cloche « Nouveautés » de son accueil
+// (et en notification push si le client les a activées).
+export function NoteAuClient({ client, fireToast }) {
+  const [texte, setTexte] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const envoyer = async () => {
+    const message = texte.trim();
+    if (!message) return;
+    setEnvoi(true);
+    try {
+      const titre = "Note de ton coach";
+      const { error } = await supabase.from("notifications").insert({ coach_id: client.coach_id, client_id: client.id, titre, message, lu: false, envoyee: true, type: "note" });
+      if (error) throw error;
+      const push = await appelApi("/api/send-push", { clientId: client.id, titre, message, manuel: true }).then(lireEnvoiPush).catch(() => ({ sent: 0 }));
+      fireToast(push.sent ? "Note envoyée ✅" : "Note envoyée · visible dans sa cloche (notifications non activées)", "green");
+      setTexte("");
+    } catch (err) {
+      console.error(err);
+      fireToast("Erreur envoi de la note");
+    } finally {
+      setEnvoi(false);
+    }
+  };
+  return (
+    <Card>
+      <SectionHead icon={MessageCircle} title={<>Note à {client.prenom}</>} />
+      <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={3} placeholder="ex : Pense à boire 2 L aujourd'hui 💧" style={{ ...inputStyle, fontSize: 14.5, resize: "vertical" }} />
+      <button onClick={envoyer} disabled={envoi || !texte.trim()} style={{ marginTop: 10, width: "100%", border: "none", borderRadius: 14, padding: 12, fontWeight: 800, fontSize: 14.5, color: "#FFF", background: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, opacity: envoi || !texte.trim() ? 0.5 : 1 }}>
+        <Send size={15} /> {envoi ? "Envoi..." : "Envoyer la note"}
+      </button>
+    </Card>
   );
 }

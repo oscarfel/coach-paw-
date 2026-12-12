@@ -1,7 +1,7 @@
 import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon, Utensils } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CourbePoids } from "../components/graphiques";
-import { JourDetailModal, MiniCalendarClient, ResetPasswordCard } from "../components/coachClient";
+import { JourDetailModal, MiniCalendarClient, NoteAuClient, ResetPasswordCard } from "../components/coachClient";
 import { PastillesCourse } from "../components/course";
 import { NouveautesClientModal } from "../components/nouveautes";
 import { RoutineMobiliteModal } from "../components/routines";
@@ -1240,6 +1240,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                 ))}
               </div>
             </Card>
+            <NoteAuClient client={client} fireToast={fireToast} />
             <Card>
               <SectionHead icon={Bell} title={<>Notifications push</>} />
               {notifActivees === null ? (
