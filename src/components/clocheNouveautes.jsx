@@ -31,12 +31,12 @@ export function ClocheNouveautes({ profilRow, setTab }) {
 
   useEffect(() => {
     let actif = true;
-    const charger = () => chargerNouveautesPourClient(profilRow.id, profilRow.coach_id, depuis).then((e) => actif && setEvts(e)).catch(() => {});
+    const charger = () => chargerNouveautesPourClient(profilRow.id, profilRow.coach_id, depuis, profilRow.role === "coach").then((e) => actif && setEvts(e)).catch(() => {});
     charger();
     const auRetour = () => { if (!document.hidden) charger(); };
     document.addEventListener("visibilitychange", auRetour);
     return () => { actif = false; document.removeEventListener("visibilitychange", auRetour); };
-  }, [profilRow.id, profilRow.coach_id, depuis]);
+  }, [profilRow.id, profilRow.coach_id, profilRow.role, depuis]);
 
   const ouvrir = async () => {
     setAffiches(evts);

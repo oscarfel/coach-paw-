@@ -28,13 +28,19 @@ export async function marquerNouveautesVues(profilId, notesIds) {
 const apres = (date, depuis) => !!date && new Date(date) > new Date(depuis);
 const sansErreur = (r) => (r.error ? { data: [] } : r);
 
-export async function chargerNouveautesPourClient(profilId, coachId, depuis) {
+// estCoach : la cloche du coach montre les messages qui lui sont adressés (bilans reçus,
+// alertes) et ses propres séances ; pas ses recettes ni ses documents, qu'il envoie lui-même.
+export async function chargerNouveautesPourClient(profilId, coachId, depuis, estCoach = false) {
   if (!profilId) return [];
   const maintenant = new Date();
+  if (estCoach) coachId = null;
   const [recettesR, progsR, notesR, docsR, listesR] = await Promise.all([
     coachId ? supabase.from("recettes").select("*").eq("coach_id", coachId).then(sansErreur) : { data: [] },
     supabase.from("programmes").select("id, nom, created_at, updated_at, type_seance").eq("profil_id", profilId).then(sansErreur),
-    supabase.from("notifications").select("*").eq("client_id", profilId).order("created_at", { ascending: false }).limit(30).then(sansErreur),
+    (estCoach
+      ? supabase.from("notifications").select("*").eq("coach_id", profilId).is("client_id", null)
+      : supabase.from("notifications").select("*").eq("client_id", profilId)
+    ).order("created_at", { ascending: false }).limit(30).then(sansErreur),
     coachId ? supabase.from("documents_coach").select("*").eq("coach_id", coachId).then(sansErreur) : { data: [] },
     coachId ? supabase.from("listes_courses").select("id, nom, client_id, envoyee, updated_at, created_at").eq("coach_id", coachId).then(sansErreur) : { data: [] },
   ]);
@@ -44,7 +50,7 @@ export async function chargerNouveautesPourClient(profilId, coachId, depuis) {
   for (const n of notesR.data || []) {
     if (n.envoyee === false || (n.date_prevue && new Date(n.date_prevue) > maintenant)) continue;
     if (n.lu && !apres(n.created_at, depuis)) continue;
-    evts.push({ type: "note", id: n.id, quand: n.date_prevue || n.created_at, titre: n.titre || "Message de ton coach", detail: n.message || "", onglet: null });
+    evts.push({ type: "note", id: n.id, quand: n.date_prevue || n.created_at, titre: n.titre || (estCoach ? "Message" : "Message de ton coach"), detail: n.message || "", onglet: null });
   }
   for (const r of recettesR.data || []) {
     if (r.envoyee === false || !pourMoi(r)) continue;
