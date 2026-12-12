@@ -6,7 +6,7 @@ import { Card, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
 import { todayIso } from "../lib/dates";
 import { TRANCHES_KCAL, kcalRecette, nomBaseAliment } from "../lib/nutrition";
-import { chargerRecettesCoachPourMoi, totauxRecette } from "../lib/recettes";
+import { chargerRecettesCoachPourMoi, totauxRecette, TYPES_RECETTE, typeRecette, typeRecetteDepuisRepas } from "../lib/recettes";
 import { C, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { ICONE_LIGNE } from "../lib/styles";
@@ -79,12 +79,13 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
           ingredients: ingredientsTexte,
           instructions: "",
           envoyee: false, // atterrit dans le dossier "Brouillons" du coach, à envoyer plus tard
+          type_repas: typeRecetteDepuisRepas(meal.key),
           // détail des aliments : la recette garde ses calories et macros
           items: items.map((it) => ({ nom: it.nom, grams: it.grams, kcal: it.kcal, prot: it.prot, gluc: it.gluc, lip: it.lip, fibres: it.fibres || 0, sucres: it.sucres || 0, sodium: it.sodium || 0, potassium: it.potassium || 0, calcium: it.calcium || 0, fer: it.fer || 0, magnesium: it.magnesium || 0, vitamineD: it.vitamineD || 0 })),
         };
         const res = await supabase.from("recettes").insert(brouillon);
         if (res.error && /items|column|schema cache/i.test(res.error.message || "")) {
-          const { items: _i, ...simple } = brouillon; // colonne « items » pas encore créée
+          const { items: _i, type_repas: _t, ...simple } = brouillon; // colonnes pas encore créées
           await supabase.from("recettes").insert(simple);
         }
       }
@@ -115,7 +116,10 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
       if (error) throw error;
       setMesRecettes(data || []);
       const duCoach = await chargerRecettesCoachPourMoi(profilId, coachIdAliments).catch(() => []);
-      setRecettesCoach(duCoach.filter((r) => Array.isArray(r.items) && r.items.length));
+      // Recettes du coach : celles faites pour ce moment de la journée d'abord
+      const typeIci = typeRecetteDepuisRepas(meal.key);
+      const rang = (r) => (typeRecette(r) === typeIci ? 0 : typeRecette(r) ? 2 : 1);
+      setRecettesCoach(duCoach.filter((r) => Array.isArray(r.items) && r.items.length).sort((x, y) => rang(x) - rang(y)));
     } catch (err) {
       console.error("Erreur chargement recettes:", err);
     } finally {
@@ -915,7 +919,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                   const t = totauxRecette(r.items);
                   return (
                     <button key={`c${r.id}`} onClick={() => utiliserRecette(r)} style={{ background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.35)", borderRadius: 10, padding: "10px 12px", textAlign: "left" }}>
-                      <div style={{ fontSize: 13.5, color: C.text, fontWeight: 700 }}>{r.nom}</div>
+                      <div style={{ fontSize: 13.5, color: C.text, fontWeight: 700 }}>{(() => { const ty = TYPES_RECETTE.find((x) => x.key === typeRecette(r)); return ty ? <span style={{ marginRight: 5 }}>{ty.emoji}</span> : null; })()}{r.nom}</div>
                       <div style={{ fontSize: 11, color: C.textDim }}>{r.items.length} aliment(s) · {Math.round(t.kcal)} kcal · P {Math.round(t.prot)} · G {Math.round(t.gluc)} · L {Math.round(t.lip)}</div>
                     </button>
                   );

@@ -66,3 +66,32 @@ export function baseDepuisItem(it) {
   const p = (k) => ((Number(it[k]) || 0) * 100) / g;
   return { kcal: p("kcal"), prot: p("prot"), gluc: p("gluc"), lip: p("lip"), fibres: p("fibres"), sodium: p("sodium"), potassium: p("potassium"), calcium: p("calcium"), fer: p("fer"), magnesium: p("magnesium"), vitamineD: p("vitamineD") };
 }
+
+// Type de recette (colonne recettes.type_repas) : petit-déjeuner, repas ou collation.
+// null = pas de type choisi.
+export const TYPES_RECETTE = [
+  { key: "petitDej", label: "Petit-déj", emoji: "🌅", color: "#F5B833" },
+  { key: "repas", label: "Repas", emoji: "🍽️", color: "#8CBEFF" },
+  { key: "collation", label: "Collation", emoji: "🍎", color: "#3AD6A0" },
+];
+
+// Moment de la journée (petitDej, dejeuner, collation, diner) → type de recette
+export const typeRecetteDepuisRepas = (cleRepas) => (cleRepas === "petitDej" ? "petitDej" : cleRepas === "collation" ? "collation" : cleRepas ? "repas" : null);
+
+// Type d'une recette ; les anciennes recettes sans type le déduisent de leur note (« Dîner · … »)
+export function typeRecette(r) {
+  if (TYPES_RECETTE.some((t) => t.key === r?.type_repas)) return r.type_repas;
+  const d = String(r?.description || "").toLowerCase();
+  if (d.startsWith("petit")) return "petitDej";
+  if (d.startsWith("collation")) return "collation";
+  if (d.startsWith("déjeuner") || d.startsWith("dîner") || d.startsWith("diner")) return "repas";
+  return null;
+}
+
+// Calories d'une recette : somme des aliments, sinon le total écrit dans la note (« 716 kcal »)
+export function kcalTotaleRecette(r) {
+  const items = Array.isArray(r?.items) ? r.items : [];
+  if (items.length) return items.reduce((s, it) => s + (Number(it.kcal) || 0), 0);
+  const m = String(r?.description || "").match(/(\d+)\s*kcal/i);
+  return m ? Number(m[1]) : 0;
+}
