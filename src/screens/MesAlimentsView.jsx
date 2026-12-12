@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Apple, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
+import { Apple, Check, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieAliment, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
 import { ROW_STYLE, inputStyle } from "../lib/styles";
@@ -26,13 +26,18 @@ export function MesAlimentsView({ coachId, fireToast }) {
   // Aliments perso du coach (scannés ou ajoutés à la main dans Nutrition) : visibles par lui seul.
   const [perso, setPerso] = useState([]);
   const [transfert, setTransfert] = useState(false);
+  const [voirPerso, setVoirPerso] = useState(false);
+  const [choisis, setChoisis] = useState([]); // ids des aliments perso cochés
+  const basculerChoix = (id) => setChoisis((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const chargerPerso = () => supabase.from("aliments_scannes").select("*").eq("profil_id", coachId).order("nom", { ascending: true }).then((r) => setPerso(r.error ? [] : r.data || []));
   useEffect(() => { if (coachId) chargerPerso(); }, [coachId]);
   const transfererPerso = async () => {
+    const aDeplacer = perso.filter((a) => choisis.includes(a.id));
+    if (!aDeplacer.length) return;
     setTransfert(true);
     let deplaces = 0, refus = null;
     try {
-      for (const a of perso) {
+      for (const a of aDeplacer) {
         const res = await ajouterAlimentAuCoach(coachId, { ...a, vitamineD: a.vitamine_d }, categorieSuggeree(a));
         // Déjà présent chez le coach : on garde la fiche coach et on retire juste la copie perso
         if (!res.ok && !/déjà/.test(res.message)) continue;
@@ -44,6 +49,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
     }
     if (refus) fireToast(refus);
     else fireToast(`${deplaces} aliment${deplaces > 1 ? "s" : ""} déplacé${deplaces > 1 ? "s" : ""} dans tes aliments`, "green");
+    setChoisis([]);
     chargerPerso();
     load();
   };
@@ -161,11 +167,36 @@ export function MesAlimentsView({ coachId, fireToast }) {
         <Card style={{ marginBottom: 14, border: "1.5px solid rgba(245,184,51,0.55)" }}>
           <div style={{ fontSize: 14, fontWeight: 800, color: C.text }}>{perso.length} aliment{perso.length > 1 ? "s" : ""} perso</div>
           <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3, lineHeight: 1.45 }}>
-            Ajoutés depuis ta nutrition (« Mes aliments »), visibles par toi seul : {perso.slice(0, 6).map((a) => a.nom).join(", ")}{perso.length > 6 ? "…" : ""}
+            Visibles par toi seul. Coche ceux à rendre visibles par tes clients.
           </div>
-          <button onClick={transfererPerso} disabled={transfert} style={{ marginTop: 10, width: "100%", borderRadius: 12, padding: "11px", fontWeight: 800, fontSize: 13.5, background: "rgba(245,184,51,0.16)", border: "1.5px solid rgba(245,184,51,0.6)", color: C.amber, opacity: transfert ? 0.6 : 1 }}>
-            {transfert ? "Transfert..." : "Tout déplacer ici (visible par tes clients)"}
+          <button type="button" onClick={() => setVoirPerso((v) => !v)} style={{ marginTop: 10, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", borderRadius: 12, padding: "10px 12px", fontWeight: 700, fontSize: 13.5, background: "rgba(255,255,255,0.04)", border: `1px solid ${C.cardBorder}`, color: C.text }}>
+            {voirPerso ? "Masquer" : "Voir tout"}
+            <ChevronDown size={17} color={C.amber} style={{ transform: voirPerso ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
           </button>
+          {voirPerso && (
+            <div style={{ marginTop: 8 }}>
+              <button type="button" onClick={() => setChoisis(choisis.length === perso.length ? [] : perso.map((a) => a.id))} style={{ background: "none", border: "none", padding: "4px 2px", color: C.amber, fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>
+                {choisis.length === perso.length ? "Tout décocher" : "Tout cocher"}
+              </button>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4, maxHeight: 320, overflowY: "auto" }}>
+                {perso.map((a) => {
+                  const coche = choisis.includes(a.id);
+                  return (
+                    <button type="button" key={a.id} onClick={() => basculerChoix(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", borderRadius: 10, padding: "9px 10px", background: coche ? "rgba(245,184,51,0.10)" : "rgba(255,255,255,0.03)", border: `1px solid ${coche ? "rgba(245,184,51,0.5)" : C.cardBorder}`, color: C.text, cursor: "pointer" }}>
+                      <span style={{ width: 20, height: 20, flexShrink: 0, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", border: `1.5px solid ${coche ? C.amber : C.textDim}`, background: coche ? C.amber : "transparent" }}>
+                        {coche && <Check size={14} color="#1A1300" strokeWidth={3} />}
+                      </span>
+                      <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nom}</span>
+                      <span style={{ fontSize: 12, color: C.textMuted, flexShrink: 0 }}>{Math.round(Number(a.kcal) || 0)} kcal</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button onClick={transfererPerso} disabled={transfert || !choisis.length} style={{ marginTop: 10, width: "100%", borderRadius: 12, padding: "11px", fontWeight: 800, fontSize: 13.5, background: "rgba(245,184,51,0.16)", border: "1.5px solid rgba(245,184,51,0.6)", color: C.amber, opacity: transfert || !choisis.length ? 0.5 : 1 }}>
+                {transfert ? "Transfert..." : choisis.length ? `Déplacer ${choisis.length} aliment${choisis.length > 1 ? "s" : ""} ici` : "Coche des aliments à déplacer"}
+              </button>
+            </div>
+          )}
         </Card>
       )}
 
