@@ -31,3 +31,38 @@ export async function chargerRecettesCoachPourMoi(profilId, coachId) {
   const { data } = await supabase.from("recettes").select("*").order("created_at", { ascending: false }).limit(100);
   return (data || []).filter((r) => r.envoyee !== false && (r.client_id === profilId || (!r.client_id && coachId && r.coach_id === coachId)));
 }
+
+// Anciennes recettes enregistrées seulement en texte (« Nom — 80g (298 kcal) ») :
+// retrouve les aliments avec leurs macros. 1) la recette perso du même nom (créée en
+// même temps depuis un repas, elle a le détail) ; 2) sinon, chaque ligne est cherchée
+// dans les aliments (coach, perso, CIQUAL). Les lignes introuvables restent en texte.
+export async function retrouverItemsRecette(recette, coachId) {
+  const nettoyer = (it) => ({ ...ingredientDepuisBase(baseDepuisItem(it), it.grams, it.nom) });
+  if (recette?.nom && coachId) {
+    const { data } = await supabase.from("recettes_personnelles").select("items").eq("profil_id", coachId).eq("nom", recette.nom).limit(1);
+    const items = data?.[0]?.items;
+    if (Array.isArray(items) && items.length) return { items: items.map(nettoyer), restant: "" };
+  }
+  const lignes = String(recette?.ingredients || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const items = [], restant = [];
+  for (const ligne of lignes) {
+    const m = ligne.match(/^(.+?)\s*[—–-]\s*([\d.,]+)\s*g\b/i);
+    if (!m) { restant.push(ligne); continue; }
+    const nom = m[1].trim(), grams = parseFloat(m[2].replace(",", "."));
+    let trouves = [];
+    try { trouves = await rechercherAlimentsRecette(nom, coachId); } catch { trouves = []; }
+    const exact = trouves.find((a) => a.nom.trim().toLowerCase() === nom.toLowerCase()) || trouves[0];
+    if (exact && grams > 0) items.push(ingredientDepuisBase(exact.base, grams, nom));
+    else restant.push(ligne);
+  }
+  return { items, restant: restant.join("\n") };
+}
+
+// Valeurs pour 100 g d'un ingrédient déjà calculé (kcal, macros pour ses grammes)
+export function baseDepuisItem(it) {
+  if (it.base) return it.base;
+  const g = Number(it.grams) || 0;
+  if (!(g > 0)) return { kcal: it.kcal || 0, prot: it.prot || 0, gluc: it.gluc || 0, lip: it.lip || 0 };
+  const p = (k) => ((Number(it[k]) || 0) * 100) / g;
+  return { kcal: p("kcal"), prot: p("prot"), gluc: p("gluc"), lip: p("lip"), fibres: p("fibres"), sodium: p("sodium"), potassium: p("potassium"), calcium: p("calcium"), fer: p("fer"), magnesium: p("magnesium"), vitamineD: p("vitamineD") };
+}

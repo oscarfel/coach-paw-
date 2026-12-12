@@ -4,7 +4,7 @@ import { FeuilleBas, OptionFeuille } from "../components/feuilles";
 import { Card, Field, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
-import { ingredientDepuisBase, rechercherAlimentsRecette, totauxRecette } from "../lib/recettes";
+import { baseDepuisItem, ingredientDepuisBase, rechercherAlimentsRecette, retrouverItemsRecette, totauxRecette } from "../lib/recettes";
 import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -13,8 +13,7 @@ import { demanderConfirmation } from "../lib/confirmation";
 export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fireToast }) {
   const r0 = recette || {};
   const itemsInit = (Array.isArray(r0.items) ? r0.items : []).map((it) => ({
-    ...it, uid: nouvelIdBloc(),
-    base: it.base || (Number(it.grams) > 0 ? { kcal: (it.kcal * 100) / it.grams, prot: (it.prot * 100) / it.grams, gluc: (it.gluc * 100) / it.grams, lip: (it.lip * 100) / it.grams, fibres: ((it.fibres || 0) * 100) / it.grams } : { kcal: it.kcal, prot: it.prot, gluc: it.gluc, lip: it.lip }),
+    ...it, uid: nouvelIdBloc(), base: baseDepuisItem(it),
   }));
   const [nom, setNom] = useState(r0.nom || "");
   const [description, setDescription] = useState(r0.description || "");
@@ -29,6 +28,23 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   const [envoiOuvert, setEnvoiOuvert] = useState(false);
   const [saving, setSaving] = useState(false);
   const minuteur = useRef(null);
+  const [conversion, setConversion] = useState(false);
+
+  // Ancienne recette en texte seulement : on retrouve les aliments pour calculer les macros
+  useEffect(() => {
+    if (itemsInit.length || !r0.ingredients) return;
+    let annule = false;
+    setConversion(true);
+    retrouverItemsRecette(r0, coachId).then(({ items: trouves, restant }) => {
+      if (annule) return;
+      if (trouves.length) {
+        setItems(trouves.map((it) => ({ ...it, uid: nouvelIdBloc() })));
+        setTexteLibre(restant);
+        if (restant) fireToast("Certains aliments n'ont pas été retrouvés : ajoute-les à la main");
+      }
+    }).catch(() => {}).finally(() => { if (!annule) setConversion(false); });
+    return () => { annule = true; };
+  }, []);
 
   useEffect(() => {
     if (q.trim().length < 2 || choisi) { setResultats([]); return; }
@@ -53,7 +69,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   const enregistrer = async (cible) => { // cible : undefined = garder l'état ; "brouillon" ; "tous" | clientId = envoyer
     if (!nom.trim()) { fireToast("Donne un nom à la recette"); return; }
     const itemsPropres = items.map(({ uid, ...it }) => it);
-    const texte = itemsPropres.length ? itemsPropres.map((it) => `${it.nom} — ${it.grams} g`).join("\n") : texteLibre;
+    const texte = itemsPropres.length ? [...itemsPropres.map((it) => `${it.nom} — ${it.grams} g`), texteLibre].filter(Boolean).join("\n") : texteLibre;
     const row = {
       coach_id: coachId, nom: nom.trim(), description: description || (itemsPropres.length ? `${Math.round(tot.kcal)} kcal · P ${Math.round(tot.prot)} g · G ${Math.round(tot.gluc)} g · L ${Math.round(tot.lip)} g` : ""),
       ingredients: texte, instructions, items: itemsPropres.length ? itemsPropres : null, type_repas: null, // la recette peut aller dans n'importe quel repas
@@ -142,9 +158,10 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
                 )}
               </div>
             )}
-            {!items.length && texteLibre && (
+            {conversion && <div style={{ fontSize: 12, color: C.textDim, marginTop: 6 }}>Calcul des macros des ingrédients…</div>}
+            {texteLibre && (
               <div style={{ marginTop: 8 }}>
-                <div style={{ ...etiquette, color: C.textDim }}>Anciens ingrédients (texte)</div>
+                <div style={{ ...etiquette, color: C.textDim }}>{items.length ? "Ingrédients non retrouvés" : "Anciens ingrédients (texte)"}</div>
                 <textarea value={texteLibre} onChange={(e) => setTexteLibre(e.target.value)} rows={3} style={{ ...champ, fontSize: 14, resize: "vertical" }} />
               </div>
             )}

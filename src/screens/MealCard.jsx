@@ -71,7 +71,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
       if (isCoach && ajouterAuxBrouillons) {
         const totalKcal = items.reduce((s, it) => s + it.kcal, 0);
         const ingredientsTexte = items.map((it) => `${it.nom} — ${it.grams}g (${it.kcal} kcal)`).join("\n");
-        await supabase.from("recettes").insert({
+        const brouillon = {
           coach_id: profilId,
           client_id: null,
           nom: nomRecette,
@@ -79,7 +79,14 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
           ingredients: ingredientsTexte,
           instructions: "",
           envoyee: false, // atterrit dans le dossier "Brouillons" du coach, à envoyer plus tard
-        });
+          // détail des aliments : la recette garde ses calories et macros
+          items: items.map((it) => ({ nom: it.nom, grams: it.grams, kcal: it.kcal, prot: it.prot, gluc: it.gluc, lip: it.lip, fibres: it.fibres || 0, sucres: it.sucres || 0, sodium: it.sodium || 0, potassium: it.potassium || 0, calcium: it.calcium || 0, fer: it.fer || 0, magnesium: it.magnesium || 0, vitamineD: it.vitamineD || 0 })),
+        };
+        const res = await supabase.from("recettes").insert(brouillon);
+        if (res.error && /items|column|schema cache/i.test(res.error.message || "")) {
+          const { items: _i, ...simple } = brouillon; // colonne « items » pas encore créée
+          await supabase.from("recettes").insert(simple);
+        }
       }
 
       fireToast("Recette enregistrée", "green");
