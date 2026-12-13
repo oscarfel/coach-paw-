@@ -99,6 +99,7 @@ export function PlanCourseGenerateur({ client, onClose, onCreated, fireToast, mo
               { value: "confirme", label: "Confirmé", desc: "Habitué, footing ≈ 45 min" },
             ]} />
             <ChoixDeroulant label="Séances / semaine" valeur={nb} onChange={(v) => { setNb(v); setJours((js) => js.slice(0, v)); }} options={[
+              { value: 1, label: "1 séance", desc: "Un footing qui progresse" },
               { value: 2, label: "2 séances", desc: "Footing + séance de qualité" },
               { value: 3, label: "3 séances", desc: "+ sortie longue le week-end" },
               { value: 4, label: "4 séances", desc: "+ un second footing" },
@@ -106,7 +107,7 @@ export function PlanCourseGenerateur({ client, onClose, onCreated, fireToast, mo
           </div>
           <ChoixDeroulant label={`Jours de course (${jours.length}/${nb})`} valeur={jours} onChange={setJours} multiple max={nb} couleur="#F5B833"
             options={JOURS_SEMAINE.map((j) => ({ value: j, label: j.charAt(0).toUpperCase() + j.slice(1), court: JOURS_SEMAINE_LABEL[j] }))} placeholder="Choisir les jours" />
-          <div style={{ fontSize: 12, color: C.textDim, marginTop: -4 }}>La séance de qualité tombe sur le 2e jour : évite la veille ou le lendemain des jambes.</div>
+          {nb > 1 && <div style={{ fontSize: 12, color: C.textDim, marginTop: -4 }}>La séance de qualité tombe sur le 2e jour : évite la veille ou le lendemain des jambes.</div>}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <Field label="Allure footing (optionnel)"><input style={inputStyle} value={allure} onChange={(e) => setAllure(e.target.value)} placeholder="ex : 6:30" /></Field>
             <ChoixDeroulant label="Mois du plan" valeur={mois} onChange={setMois} options={[1, 2, 3, 4, 5, 6].map((m) => ({ value: m, label: `Mois ${m}`, desc: m === 1 ? "Démarrage" : "La charge continue de monter" }))} />

@@ -177,7 +177,8 @@ export function genererPlanCourse({ objectif, niveau, seancesParSemaine, jours, 
   const plan = [];
   for (let w = 1; w <= 4; w++) {
     const q = qualite(w);
-    const modeles = seancesParSemaine <= 2 ? [footing(w), q || footing(w, 2)]
+    const modeles = seancesParSemaine <= 1 ? [footing(w)]
+      : seancesParSemaine === 2 ? [footing(w), q || footing(w, 2)]
       : seancesParSemaine === 3 ? [footing(w), q || footing(w, 2), longue(w)]
       : [footing(w), q || footing(w, 2), footing(w, 2), longue(w)];
     modeles.forEach((m, i) => {
