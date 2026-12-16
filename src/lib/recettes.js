@@ -15,15 +15,20 @@ export function ingredientDepuisBase(base, grams, nom) {
     fer: (Number(base?.fer) || 0) * f, magnesium: (Number(base?.magnesium) || 0) * f, vitamineD: (Number(base?.vitamineD) || 0) * f, base };
 }
 
+// Ligne de la base (aliments_coach, aliments_scannes, aliments_ciqual) → aliment pour 100 g
+export const alimentPour100g = (a, source) => ({ nom: a.nom, source, portion: a.portion_g ? Math.round(a.portion_g) : null,
+  base: { kcal: a.kcal || 0, prot: a.prot || 0, gluc: a.gluc || 0, lip: a.lip || 0, fibres: a.fibres || 0, sodium: a.sodium || 0, potassium: a.potassium || 0, calcium: a.calcium || 0, fer: a.fer || 0, magnesium: a.magnesium || 0, vitamineD: a.vitamine_d || 0 } });
+
+// Produit scanné ou trouvé sur Open Food Facts → même forme
+export const alimentDepuisProduit = ({ nom, source, poidsPortionSuggere, ...base }) => ({ nom, source, portion: poidsPortionSuggere || null, base });
+
 export async function rechercherAlimentsRecette(q, coachId) {
   const [coachRes, persoRes, ciqualRes] = await Promise.all([
     supabase.from("aliments_coach").select("*").eq("coach_id", coachId).ilike("nom", `%${q}%`).limit(8).then((r) => (r.error ? { data: [] } : r)),
     supabase.from("aliments_scannes").select("*").eq("profil_id", coachId).ilike("nom", `%${q}%`).limit(6).then((r) => (r.error ? { data: [] } : r)),
     supabase.from("aliments_ciqual").select("*").ilike("nom", `%${q}%`).limit(10).then((r) => (r.error ? { data: [] } : r)),
   ]);
-  const parse = (a, source) => ({ nom: a.nom, source, portion: a.portion_g ? Math.round(a.portion_g) : null,
-    base: { kcal: a.kcal || 0, prot: a.prot || 0, gluc: a.gluc || 0, lip: a.lip || 0, fibres: a.fibres || 0, sodium: a.sodium || 0, potassium: a.potassium || 0, calcium: a.calcium || 0, fer: a.fer || 0, magnesium: a.magnesium || 0, vitamineD: a.vitamine_d || 0 } });
-  return [...(coachRes.data || []).map((a) => parse(a, "Mes aliments")), ...(persoRes.data || []).map((a) => parse(a, "Base perso")), ...(ciqualRes.data || []).map((a) => parse(a, "CIQUAL"))];
+  return [...(coachRes.data || []).map((a) => alimentPour100g(a, "Mes aliments")), ...(persoRes.data || []).map((a) => alimentPour100g(a, "Base perso")), ...(ciqualRes.data || []).map((a) => alimentPour100g(a, "CIQUAL"))];
 }
 
 export async function chargerRecettesCoachPourMoi(profilId, coachId) {

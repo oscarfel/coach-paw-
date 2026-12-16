@@ -6,6 +6,7 @@ import { Card, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
 import { todayIso } from "../lib/dates";
 import { TRANCHES_KCAL, kcalRecette, nomBaseAliment } from "../lib/nutrition";
+import { nettoyerCode, produitParCodeBarres } from "../lib/produits";
 import { chargerRecettesCoachPourMoi, totauxRecette, TYPES_RECETTE, typeRecette, typeRecetteDepuisRepas } from "../lib/recettes";
 import { C, FONT_MONO } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -193,77 +194,18 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
     setShowScanner(false);
     setSearching(true);
     try {
-      const code = String(barcode).replace(/\D/g, "") || String(barcode);
-      // 1) Déjà scanné (ou saisi à la main avec ce code) par ce client : instantané, hors ligne côté OFF
-      if (profilId) {
-        const { data: perso } = await supabase.from("aliments_scannes").select("*").eq("profil_id", profilId).eq("code_barre", code).limit(1);
-        const a = perso && perso[0];
-        if (a) {
-          setSelectedFood({ nom: a.nom, source: "Mes aliments", kcal: a.kcal || 0, prot: a.prot || 0, gluc: a.gluc || 0, lip: a.lip || 0, fibres: a.fibres || 0, sucres: a.sucres || 0, sodium: a.sodium || 0, potassium: a.potassium || 0, calcium: a.calcium || 0, fer: a.fer || 0, magnesium: a.magnesium || 0, vitamineD: a.vitamine_d || 0 });
-          setSearchQuery(a.nom);
-          fireToast("Produit trouvé", "green");
-          return;
-        }
-      }
-      // 2) Open Food Facts, en essayant les variantes UPC-A (12 chiffres) / EAN-13 (13 chiffres)
-      const variantes = [code];
-      if (code.length === 12) variantes.push("0" + code);
-      if (code.length === 13 && code.startsWith("0")) variantes.push(code.slice(1));
-      if (code.length === 14 && code.startsWith("0")) variantes.push(code.slice(1));
-      let p = null;
-      for (const v of variantes) {
-        try {
-          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${v}.json?fields=product_name,product_name_fr,generic_name,brands,nutriments,serving_quantity`);
-          const data = await res.json();
-          if (data.status === 1 && data.product && (data.product.product_name || data.product.product_name_fr || data.product.nutriments)) { p = data.product; break; }
-        } catch { /* variante suivante */ }
-      }
-      if (!p) {
-        // 3) Inconnu : on ouvre la saisie manuelle ; l'aliment sera mémorisé avec ce code
-        setCodeBarreEnAttente(code);
+      const found = await produitParCodeBarres(barcode, profilId);
+      if (!found) {
+        // Inconnu : on ouvre la saisie manuelle ; l'aliment sera mémorisé avec ce code
+        setCodeBarreEnAttente(nettoyerCode(barcode));
         setManualMode(true);
         fireToast("Produit inconnu : saisis ses valeurs une fois, il sera reconnu au prochain scan");
         return;
       }
-      if (!p.product_name && p.product_name_fr) p.product_name = p.product_name_fr;
-      if (!p.product_name && p.generic_name) p.product_name = p.generic_name;
-      const n = p.nutriments || {};
-      const found = {
-        nom: p.product_name || "Produit scanné",
-        source: p.brands || "Open Food Facts",
-        kcal: n["energy-kcal_100g"] != null ? n["energy-kcal_100g"] : Math.round((n["energy_100g"] || 0) / 4.184),
-        prot: n["proteins_100g"] || 0,
-        gluc: n["carbohydrates_100g"] || 0,
-        lip: n["fat_100g"] || 0,
-        fibres: n["fiber_100g"] || 0,
-        sucres: n["sugars_100g"] || 0,
-        sodium: n["sodium_100g"] || 0,
-        potassium: n["potassium_100g"] || 0,
-        calcium: n["calcium_100g"] || 0,
-        fer: n["iron_100g"] || 0,
-        magnesium: n["magnesium_100g"] || 0,
-        vitamineD: n["vitamin-d_100g"] || 0,
-        poidsPortionSuggere: p.serving_quantity ? Math.round(p.serving_quantity) : null,
-      };
       setSelectedFood(found);
       setSearchQuery(found.nom);
       if (found.poidsPortionSuggere) setPoidsPortion(String(found.poidsPortionSuggere));
       fireToast("Produit trouvé", "green");
-
-      // Sauvegarde ce produit dans ta base personnelle pour le retrouver facilement au clavier la prochaine fois
-      if (profilId) {
-        supabase.from("aliments_scannes").upsert({
-          profil_id: profilId,
-          code_barre: code,
-          nom: found.nom,
-          kcal: found.kcal, prot: found.prot, gluc: found.gluc, lip: found.lip,
-          fibres: found.fibres, sucres: found.sucres, sodium: found.sodium,
-          potassium: found.potassium, calcium: found.calcium, fer: found.fer,
-          magnesium: found.magnesium, vitamine_d: found.vitamineD,
-        }, { onConflict: "profil_id,code_barre" }).then(({ error }) => {
-          if (error) console.error("Erreur sauvegarde aliment scanné:", error);
-        });
-      }
     } catch (err) {
       console.error("Erreur scan code-barres:", err);
       fireToast("Erreur lors de la recherche du produit");

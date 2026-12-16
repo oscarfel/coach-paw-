@@ -1,10 +1,13 @@
-import { ClipboardList, Flame, Folder, LayoutDashboard, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat } from "lucide-react";
+import { ClipboardList, Flame, Folder, LayoutDashboard, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
+import { ChoixMesAliments, SaisieAliment } from "../components/ajoutAliments";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
 import { Card, Field, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
-import { baseDepuisItem, ingredientDepuisBase, rechercherAlimentsRecette, retrouverItemsRecette, totauxRecette, TYPES_RECETTE, typeRecette, kcalTotaleRecette } from "../lib/recettes";
+import { nettoyerCode, produitParCodeBarres, rechercherProduits } from "../lib/produits";
+import { alimentDepuisProduit, baseDepuisItem, ingredientDepuisBase, rechercherAlimentsRecette, retrouverItemsRecette, totauxRecette, TYPES_RECETTE, typeRecette, kcalTotaleRecette } from "../lib/recettes";
 import { TRANCHES_KCAL } from "../lib/nutrition";
 import { inputStyle, ICONE_LIGNE } from "../lib/styles";
 import { C } from "../lib/theme";
@@ -30,6 +33,9 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   const [envoiOuvert, setEnvoiOuvert] = useState(false);
   const [saving, setSaving] = useState(false);
   const minuteur = useRef(null);
+  const [scanOuvert, setScanOuvert] = useState(false);
+  const [listeOuverte, setListeOuverte] = useState(false);
+  const [saisie, setSaisie] = useState(null); // { code } : aliment à saisir à la main
   const [conversion, setConversion] = useState(false);
 
   // Ancienne recette en texte seulement : on retrouve les aliments pour calculer les macros
@@ -49,15 +55,40 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   }, []);
 
   useEffect(() => {
-    if (q.trim().length < 2 || choisi) { setResultats([]); return; }
+    if (q.trim().length < 2 || choisi) { setResultats([]); setCherche(false); return; }
+    let annule = false;
     setCherche(true);
     clearTimeout(minuteur.current);
     minuteur.current = setTimeout(async () => {
-      try { setResultats(await rechercherAlimentsRecette(q.trim(), coachId)); } catch { setResultats([]); }
+      // Nos aliments d'abord (rapide), puis les produits du commerce (Open Food Facts, plus lent)
+      const produits = rechercherProduits(q.trim());
+      let base = [];
+      try { base = await rechercherAlimentsRecette(q.trim(), coachId); } catch { /* on garde les produits */ }
+      if (annule) return;
+      setResultats(base);
+      const commerce = (await produits).map(alimentDepuisProduit);
+      if (annule) return;
+      setResultats([...base, ...commerce]);
       setCherche(false);
     }, 300);
-    return () => clearTimeout(minuteur.current);
+    return () => { annule = true; clearTimeout(minuteur.current); };
   }, [q, choisi]);
+
+  const choisir = (a) => { setChoisi(a); setResultats([]); setCherche(false); setGrammes(a.portion ? String(a.portion) : ""); };
+  const surScan = async (codeBarre) => {
+    setScanOuvert(false);
+    setCherche(true);
+    let produit = null;
+    try { produit = await produitParCodeBarres(codeBarre, coachId); } catch (err) { console.error("Scan recette :", err); }
+    setCherche(false);
+    if (produit) choisir(alimentDepuisProduit(produit));
+    else setSaisie({ code: nettoyerCode(codeBarre) });
+  };
+  // Cochés dans « Mes aliments » : portion connue, sinon 100 g, à ajuster dans la liste
+  const ajouterPlusieurs = (liste) => {
+    setItems((prev) => [...prev, ...liste.map((a) => ({ ...ingredientDepuisBase(a.base, a.portion || 100, a.nom), uid: nouvelIdBloc() }))]);
+    setListeOuverte(false);
+  };
 
   const ajouter = () => {
     const g = parseFloat(String(grammes).replace(",", "."));
@@ -102,6 +133,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   const etiquette = { fontSize: 12, color: C.textMuted, fontWeight: 700, marginBottom: 5 };
   const couleurSource = (s) => (s === "Mes aliments" ? C.amber : s === "CIQUAL" ? C.green : "#8CBEFF");
   return (
+    <>
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 160, padding: 16 }} onClick={onClose}>
       <Card style={{ width: "100%", maxWidth: 460, maxHeight: "92vh", overflowY: "auto", textAlign: "left" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
@@ -163,19 +195,28 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
               </div>
             ) : (
               <div style={{ position: "relative" }}>
-                <Search size={16} color={C.textDim} style={{ position: "absolute", left: 13, top: 14 }} />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ajouter un aliment (ex : flocons d'avoine)" style={{ ...champ, paddingLeft: 38 }} />
+                <div style={{ display: "flex", gap: 6 }}>
+                  <div style={{ position: "relative", flex: 1 }}>
+                    <Search size={16} color={C.textDim} style={{ position: "absolute", left: 13, top: 14 }} />
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un aliment" style={{ ...champ, paddingLeft: 38 }} />
+                  </div>
+                  <button type="button" onClick={() => setScanOuvert(true)} aria-label="Scanner un code-barres" style={{ background: C.blue, border: "none", borderRadius: 14, width: 48, color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, padding: 0 }}><ScanLine size={20} /></button>
+                </div>
+                <button type="button" onClick={() => setListeOuverte(true)} style={{ width: "100%", marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "rgba(245,184,51,0.1)", border: "1px dashed rgba(245,184,51,0.6)", color: C.amber, fontSize: 14, fontWeight: 800, padding: "10px 0", borderRadius: 14 }}><Plus size={16} /> Choisir dans mes aliments</button>
                 {cherche && <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 4 }}>Recherche...</div>}
                 {resultats.length > 0 && (
                   <div style={{ marginTop: 6, maxHeight: 220, overflowY: "auto", borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }}>
                     {resultats.map((r, i) => (
-                      <button key={i} type="button" onClick={() => { setChoisi(r); setResultats([]); setGrammes(r.portion ? String(r.portion) : ""); }}
+                      <button key={i} type="button" onClick={() => choisir(r)}
                         style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", borderBottom: i < resultats.length - 1 ? `1px solid ${C.cardBorderLight}` : "none", padding: "10px 12px" }}>
                         <div style={{ fontSize: 14, color: C.text, fontWeight: 700 }}>{r.nom}</div>
                         <div style={{ fontSize: 12, color: C.textDim }}>{Math.round(r.base.kcal)} kcal / 100 g · <span style={{ color: couleurSource(r.source) }}>{r.source}</span></div>
                       </button>
                     ))}
                   </div>
+                )}
+                {q.trim().length >= 2 && !cherche && (
+                  <button type="button" onClick={() => setSaisie({ code: null })} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5, textDecoration: "underline", padding: "8px 0 0" }}>Aliment non trouvé ? Ajouter à la main</button>
                 )}
               </div>
             )}
@@ -214,6 +255,10 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
         </FeuilleBas>
       )}
     </div>
+    {listeOuverte && <ChoixMesAliments coachId={coachId} onClose={() => setListeOuverte(false)} onAjouter={ajouterPlusieurs} />}
+    {saisie && <SaisieAliment coachId={coachId} code={saisie.code} fireToast={fireToast} onClose={() => setSaisie(null)} onAjouter={(a) => { setSaisie(null); choisir(a); }} />}
+    {scanOuvert && <ScannerCodeBarres onClose={() => setScanOuvert(false)} onScan={surScan} />}
+    </>
   );
 }
 
