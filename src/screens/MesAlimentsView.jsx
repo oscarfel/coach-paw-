@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Apple, Check, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
+import { Apple, Check, ChevronDown, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
+import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieAliment, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
+import { produitParCodeBarres } from "../lib/produits";
 import { ROW_STYLE, inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
@@ -22,6 +24,8 @@ export function MesAlimentsView({ coachId, fireToast }) {
   const [saving, setSaving] = useState(false);
   const [filtre, setFiltre] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [scanOuvert, setScanOuvert] = useState(false);
+  const [rechercheProduit, setRechercheProduit] = useState(false);
 
   // Aliments perso du coach (scannés ou ajoutés à la main dans Nutrition) : visibles par lui seul.
   const [perso, setPerso] = useState([]);
@@ -79,16 +83,33 @@ export function MesAlimentsView({ coachId, fireToast }) {
   const mg = (v) => { const n = num(v); return n == null ? 0 : n / 1000; };
   const versMg = (g) => (g ? Math.round(Number(g) * 1000 * 10) / 10 : "");
   const ouvrirNouveau = () => { setForm({ ...vide, categorie: dossier !== "tous" ? dossier : "" }); setEditId(null); setPlusValeurs(false); setShowForm(true); };
+  const versForm = (a) => ({
+    nom: a.nom || "", kcal: a.kcal ?? "", prot: a.prot ?? "", gluc: a.gluc ?? "", lip: a.lip ?? "",
+    fibres: a.fibres || "", sucres: a.sucres || "", portion_g: a.portion_g ?? "", categorie: categorieAliment(a),
+    sodium: versMg(a.sodium), potassium: versMg(a.potassium), calcium: versMg(a.calcium), fer: versMg(a.fer), magnesium: versMg(a.magnesium),
+    vitamine_d: a.vitamine_d ? Math.round(Number(a.vitamine_d) * 1e6 * 10) / 10 : "",
+  });
+  const aDesMicros = (a) => !!(a.fibres || a.sodium || a.potassium || a.calcium || a.fer || a.magnesium || a.vitamine_d);
   const ouvrirEdition = (a) => {
-    setForm({
-      nom: a.nom || "", kcal: a.kcal ?? "", prot: a.prot ?? "", gluc: a.gluc ?? "", lip: a.lip ?? "",
-      fibres: a.fibres || "", sucres: a.sucres || "", portion_g: a.portion_g ?? "", categorie: categorieAliment(a),
-      sodium: versMg(a.sodium), potassium: versMg(a.potassium), calcium: versMg(a.calcium), fer: versMg(a.fer), magnesium: versMg(a.magnesium),
-      vitamine_d: a.vitamine_d ? Math.round(Number(a.vitamine_d) * 1e6 * 10) / 10 : "",
-    });
+    setForm(versForm(a));
     setEditId(a.id);
-    setPlusValeurs(!!(a.fibres || a.sodium || a.potassium || a.calcium || a.fer || a.magnesium || a.vitamine_d));
+    setPlusValeurs(aDesMicros(a));
     setShowForm(true);
+  };
+
+  // Scan dans « Nouvel aliment » : remplit le formulaire, à vérifier avant d'ajouter
+  const surScan = async (codeBarre) => {
+    setScanOuvert(false);
+    setRechercheProduit(true);
+    let p = null;
+    try { p = await produitParCodeBarres(codeBarre, coachId, { garder: false }); } catch (err) { console.error("Scan aliment :", err); }
+    setRechercheProduit(false);
+    if (!p) { fireToast("Produit inconnu : recopie les valeurs de l'étiquette"); return; }
+    const r = (v) => Math.round((Number(v) || 0) * 10) / 10;
+    const a = { ...p, kcal: Math.round(p.kcal), prot: r(p.prot), gluc: r(p.gluc), lip: r(p.lip), fibres: r(p.fibres), sucres: r(p.sucres), vitamine_d: p.vitamineD, portion_g: p.poidsPortionSuggere };
+    setForm({ ...versForm(a), categorie: "" }); // dossier proposé d'après les macros
+    setPlusValeurs(aDesMicros(a));
+    fireToast("Produit trouvé : vérifie puis ajoute", "green");
   };
 
   const enregistrer = async () => {
@@ -257,6 +278,11 @@ export function MesAlimentsView({ coachId, fireToast }) {
               <button onClick={() => setShowForm(false)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 12, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" }}><X size={16} /></button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {!editId && (
+                <button type="button" onClick={() => setScanOuvert(true)} disabled={rechercheProduit} style={{ ...btnPrimaire, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: rechercheProduit ? 0.6 : 1 }}>
+                  <ScanLine size={18} /> {rechercheProduit ? "Recherche du produit..." : "Scanner un produit"}
+                </button>
+              )}
               <Field label="Nom"><input style={inputStyle} value={form.nom} onChange={set("nom")} placeholder="ex : Galette de riz complet" /></Field>
               <div>
                 <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 700, marginBottom: 6 }}>Dossier</div>
@@ -304,6 +330,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
           </Card>
         </div>
       )}
+      {scanOuvert && <ScannerCodeBarres onClose={() => setScanOuvert(false)} onScan={surScan} />}
     </div>
   );
 }

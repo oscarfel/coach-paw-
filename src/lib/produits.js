@@ -22,8 +22,9 @@ function depuisOpenFoodFacts(p) {
 export const nettoyerCode = (codeBarre) => String(codeBarre).replace(/\D/g, "") || String(codeBarre);
 
 // Produit correspondant à un code-barres, ou null s'il est inconnu.
-// 1) déjà scanné par cette personne ; 2) Open Food Facts (et on le garde dans sa base perso).
-export async function produitParCodeBarres(codeBarre, profilId) {
+// 1) déjà scanné par cette personne ; 2) Open Food Facts (et on le garde dans sa base perso,
+// sauf garder: false).
+export async function produitParCodeBarres(codeBarre, profilId, { garder = true } = {}) {
   const code = nettoyerCode(codeBarre);
   if (profilId) {
     const { data } = await supabase.from("aliments_scannes").select("*").eq("profil_id", profilId).eq("code_barre", code).limit(1);
@@ -46,7 +47,7 @@ export async function produitParCodeBarres(codeBarre, profilId) {
   }
   if (!p) return null;
   const trouve = depuisOpenFoodFacts(p);
-  if (profilId) {
+  if (profilId && garder) {
     supabase.from("aliments_scannes").upsert({
       profil_id: profilId, code_barre: code, nom: trouve.nom,
       kcal: trouve.kcal, prot: trouve.prot, gluc: trouve.gluc, lip: trouve.lip,
