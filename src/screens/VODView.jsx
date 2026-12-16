@@ -1,4 +1,4 @@
-import { ChevronRight, Dumbbell, Trash2, Video as VideoIcon, X, Pencil, Video } from "lucide-react";
+import { ChevronRight, Dumbbell, VideoOff, Trash2, Video as VideoIcon, X, Pencil, Video } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Card, IconBadge, SectionHead, SectionLabel, SqueletteListe, EtatVide } from "../components/ui";
 import { VideoPlayer, VideoThumb } from "../components/video";
@@ -7,6 +7,10 @@ import { C, FONT_DISPLAY } from "../lib/theme";
 import { getYouTubeEmbedId } from "../lib/videos";
 import { supabase } from "../supabaseClient";
 import { demanderConfirmation } from "../lib/confirmation";
+
+// Dossier à part : exercices sans vidéo (ils restent aussi dans leur groupe musculaire)
+const EN_ATTENTE = "En attente de vidéo";
+const BLEU_CLAIR = "#8CBEFF";
 
 export function VODView({ coachId, fireToast }) {
   const [exercices, setExercices] = useState([]);
@@ -129,6 +133,10 @@ export function VODView({ coachId, fireToast }) {
     return GROUPES_MUSCULAIRES.filter((g) => map[g]).map((g) => [g, map[g]]);
   }, [exercices]);
 
+  const sansVideo = useMemo(() => exercices.filter((ex) => !(ex.video_demo_url || "").trim()), [exercices]);
+  const enAttente = selectedGroupeVOD === EN_ATTENTE;
+  const exercicesAffiches = enAttente ? sansVideo : (groupes.find(([g]) => g === selectedGroupeVOD)?.[1] || []);
+
   const renderExerciceRow = (ex) => (
     <Card key={ex.id} style={{ padding: 12 }}>
       {editingId === ex.id ? (
@@ -158,7 +166,10 @@ export function VODView({ coachId, fireToast }) {
               <Dumbbell size={16} color={C.textDim} />
             )}
           </div>
-          <div style={{ flex: 1, fontSize: 14.5, color: C.text, fontWeight: 600 }}>{ex.nom}</div>
+          <div style={{ flex: 1, fontSize: 14.5, color: C.text, fontWeight: 600 }}>
+            {ex.nom}
+            {enAttente && <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 500, marginTop: 2 }}>{ex.groupe_musculaire || "Autre"}</div>}
+          </div>
           <button onClick={() => { setEditingVideoId(ex.id); setEditingVideoUrl(ex.video_demo_url || ""); }} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5 }}>
             {ex.video_demo_url ? "Changer vidéo" : "+ Vidéo"}
           </button>
@@ -213,13 +224,26 @@ export function VODView({ coachId, fireToast }) {
           >
             <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} /> Retour aux groupes
           </button>
-          <SectionLabel icon={Dumbbell} onBg>{selectedGroupeVOD}</SectionLabel>
+          <SectionLabel icon={enAttente ? VideoOff : Dumbbell} onBg>{selectedGroupeVOD}</SectionLabel>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {(groupes.find(([g]) => g === selectedGroupeVOD)?.[1] || []).map(renderExerciceRow)}
+            {exercicesAffiches.map(renderExerciceRow)}
+            {enAttente && sansVideo.length === 0 && <Card><EtatVide icone={Video} texte={"Tous tes exercices ont une vidéo"} /></Card>}
           </div>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {sansVideo.length > 0 && (
+            <Card onClick={() => setSelectedGroupeVOD(EN_ATTENTE)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(140,190,255,0.12)", border: `2px dashed ${BLEU_CLAIR}`, boxShadow: "none" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left" }}>
+                <IconBadge icon={VideoOff} color={BLEU_CLAIR} size={46} iconSize={22} />
+                <div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: BLEU_CLAIR }}>{EN_ATTENTE}</div>
+                  <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 2 }}>{sansVideo.length} exercice{sansVideo.length > 1 ? "s" : ""} sans vidéo</div>
+                </div>
+              </div>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(140,190,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color={BLEU_CLAIR} /></div>
+            </Card>
+          )}
           {groupes.map(([groupe, exs]) => (
             <Card key={groupe} onClick={() => setSelectedGroupeVOD(groupe)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left" }}>
