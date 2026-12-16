@@ -6,7 +6,7 @@ export const FontImports = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     html, body {
-      touch-action: pan-x pan-y;
+      touch-action: pan-y;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
@@ -108,6 +108,16 @@ export const FontImports = () => (
        Ne s'applique pas à celles qui ont déjà leur propre animation (style en ligne prioritaire). */
     div[style*="position: fixed"][style*="inset: 0px"][style*="rgba(0, 0, 0"] { animation: fondIn .2s ease backwards; }
     div[style*="position: fixed"][style*="inset: 0px"][style*="rgba(0, 0, 0"] > div { animation: modalPop .32s cubic-bezier(.2,.9,.3,1.06) backwards; }
+    /* Fenêtres et listes qui défilent : seulement de haut en bas, jamais sur le côté, et sans
+       effet élastique (iPhone). Les rangées qui défilent exprès sur le côté (overflow-x) ne
+       sont pas concernées. */
+    [style*="overflow-y: auto"], [style*="overflow: hidden auto"] {
+      overflow-x: hidden !important; overscroll-behavior: none !important; touch-action: pan-y !important;
+    }
+    [style*="position: fixed"][style*="inset: 0px"] { overscroll-behavior: none; touch-action: pan-y; }
+    /* Le liseré dépasse de 1px : dans une carte qui défile, il créait un défilement sur le côté
+       (et restait collé au contenu). Ces cartes gardent leur bordure normale. */
+    [data-carte][style*="overflow-y: auto"]::before, [data-carte][style*="overflow: hidden auto"]::before { content: none; }
     /* Barres de progression : se remplissent à l'affichage */
     .cw-barre { animation: barreIn .9s cubic-bezier(.2,.8,.2,1) backwards; }
     /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */
