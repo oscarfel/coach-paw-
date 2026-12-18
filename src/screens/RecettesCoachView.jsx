@@ -1,4 +1,4 @@
-import { ClipboardList, Folder, MoreVertical, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
+import { ChevronRight, ClipboardList, Folder, MoreVertical, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { ChoixMesAliments, SaisieAliment } from "../components/ajoutAliments";
@@ -10,7 +10,7 @@ import { nettoyerCode, produitParCodeBarres, rechercherProduits } from "../lib/p
 import { alimentDepuisProduit, baseDepuisItem, ingredientDepuisBase, rechercherAlimentsRecette, retrouverItemsRecette, totauxRecette, TYPES_RECETTE, typeRecette, kcalTotaleRecette } from "../lib/recettes";
 import { TRANCHES_KCAL } from "../lib/nutrition";
 import { inputStyle, ICONE_LIGNE } from "../lib/styles";
-import { C } from "../lib/theme";
+import { C, FONT_DISPLAY } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { demanderConfirmation } from "../lib/confirmation";
 
@@ -278,7 +278,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const [envoiDirect, setEnvoiDirect] = useState(false);
   const [actions, setActions] = useState(null); // recette dont le menu ⋮ est ouvert
   const [recherche, setRecherche] = useState("");
-  const [typeFiltre, setTypeFiltre] = useState("tous");
+  const [dossier, setDossier] = useState(null); // dossier ouvert (null = la liste des dossiers)
   const [statut, setStatut] = useState("toutes");
   const [tranche, setTranche] = useState("tous");
   const load = async () => {
@@ -312,8 +312,11 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const kcalCherchees = Number(texte.match(/^(\d{2,4})\s*(kcal|cal|calories)?$/)?.[1]) || null;
   const trouvees = recettes.filter((r) => r.nom.toLowerCase().includes(texte) || (kcalCherchees && Math.abs(kcalTotaleRecette(r) - kcalCherchees) <= 50));
   const filtrees = trouvees.filter((r) => testStatut(r) && testTranche(r));
-  const groupes = DOSSIERS.filter((d) => typeFiltre === "tous" || d.key === typeFiltre)
+  const groupes = DOSSIERS.filter((d) => !dossier || d.key === dossier)
     .map((d) => ({ ...d, recettes: filtrees.filter((r) => dossierDe(r).key === d.key) })).filter((d) => d.recettes.length);
+  // Accueil : les dossiers. Dès qu'on cherche (nom ou calories), on montre directement les recettes.
+  const voirDossiers = !dossier && !texte && tranche === "tous";
+  const dansDossier = (d) => recettes.filter((r) => testStatut(r) && dossierDe(r).key === d.key).length;
   const titreFiltre = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, margin: "0 0 8px" };
 
   const ligne = (r) => {
@@ -359,18 +362,6 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
       </div>
       {kcalCherchees && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#8CBEFF", margin: "-3px 2px 10px" }}>Recettes entre {Math.max(0, kcalCherchees - 50)} et {kcalCherchees + 50} kcal</div>}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 6 }}>
-        {[{ key: "tous", label: "Toutes", emoji: null, color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
-          const actif = typeFiltre === t.key;
-          return (
-            <button key={t.key} type="button" onClick={() => setTypeFiltre(t.key)} style={{ borderRadius: 12, padding: "9px 2px", fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap",
-              background: actif ? `${t.color}22` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? t.color : "rgba(255,255,255,0.1)"}`, color: actif ? t.color : C.text }}>
-              {t.emoji && <span style={{ marginRight: 3 }}>{t.emoji}</span>}{t.label}
-            </button>
-          );
-        })}
-      </div>
-
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.25fr 1.4fr 1fr", gap: 5, marginBottom: 16 }}>
         {TRANCHES_KCAL.map((t) => {
           const actif = tranche === t.key;
@@ -383,8 +374,30 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         })}
       </div>
 
+      {dossier && (
+        <button type="button" onClick={() => setDossier(null)} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 14 }}>
+          <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} /> Retour aux dossiers
+        </button>
+      )}
+
       {loading ? (
         <SqueletteListe />
+      ) : recettes.length > 0 && voirDossiers ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {DOSSIERS.filter((d) => d !== SANS_TYPE || dansDossier(d) > 0).map((d) => {
+            const n = dansDossier(d);
+            return (
+              <Card key={d.key} onClick={() => setDossier(d.key)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
+                <span style={{ width: 46, height: 46, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: `${d.color}14`, border: `1px solid ${d.color}33` }}>{d.emoji}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: C.text }}>{d.label}</div>
+                  <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 2 }}>{n} recette{n > 1 ? "s" : ""}</div>
+                </div>
+                <span style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></span>
+              </Card>
+            );
+          })}
+        </div>
       ) : groupes.length === 0 ? (
         <Card><EtatVide icone={ChefHat} texte={recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"} /></Card>
       ) : (
