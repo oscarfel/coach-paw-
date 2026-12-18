@@ -1,4 +1,4 @@
-import { ClipboardList, Folder, MoreVertical, Plus, Search, Send, SlidersHorizontal, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
+import { ClipboardList, Folder, MoreVertical, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { ChoixMesAliments, SaisieAliment } from "../components/ajoutAliments";
@@ -277,7 +277,6 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const [edition, setEdition] = useState(null); // {} = nouvelle
   const [envoiDirect, setEnvoiDirect] = useState(false);
   const [actions, setActions] = useState(null); // recette dont le menu ⋮ est ouvert
-  const [filtresOuverts, setFiltresOuverts] = useState(false);
   const [recherche, setRecherche] = useState("");
   const [typeFiltre, setTypeFiltre] = useState("tous");
   const [statut, setStatut] = useState("toutes");
@@ -308,11 +307,13 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
 
   const testStatut = (r, k = statut) => STATUTS.find((x) => x.key === k).test(r);
   const testTranche = (r, k = tranche) => TRANCHES_KCAL.find((t) => t.key === k).test(kcalTotaleRecette(r));
-  const trouvees = recettes.filter((r) => r.nom.toLowerCase().includes(recherche.trim().toLowerCase()));
+  // Un nombre (« 350 » ou « 350 kcal ») cherche les recettes à 50 kcal près, sinon on cherche le nom
+  const texte = recherche.trim().toLowerCase();
+  const kcalCherchees = Number(texte.match(/^(\d{2,4})\s*(kcal|cal|calories)?$/)?.[1]) || null;
+  const trouvees = recettes.filter((r) => r.nom.toLowerCase().includes(texte) || (kcalCherchees && Math.abs(kcalTotaleRecette(r) - kcalCherchees) <= 50));
   const filtrees = trouvees.filter((r) => testStatut(r) && testTranche(r));
   const groupes = DOSSIERS.filter((d) => typeFiltre === "tous" || d.key === typeFiltre)
     .map((d) => ({ ...d, recettes: filtrees.filter((r) => dossierDe(r).key === d.key) })).filter((d) => d.recettes.length);
-  const filtreActif = tranche !== "tous";
   const titreFiltre = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, margin: "0 0 8px" };
 
   const ligne = (r) => {
@@ -352,18 +353,13 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         })}
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-        <div style={{ position: "relative", flex: 1 }}>
-          <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
-          <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette" style={{ ...inputStyle, paddingLeft: 40 }} />
-        </div>
-        <button type="button" onClick={() => setFiltresOuverts(true)} aria-label="Filtrer par calories" style={{ position: "relative", width: 48, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
-          background: filtreActif ? "rgba(140,190,255,0.16)" : "rgba(255,255,255,0.05)", border: `1.5px solid ${filtreActif ? "#8CBEFF" : "rgba(255,255,255,0.12)"}`, color: filtreActif ? "#8CBEFF" : C.textMuted }}>
-          <SlidersHorizontal size={19} />
-        </button>
+      <div style={{ position: "relative", marginBottom: 10 }}>
+        <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
+        <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Nom ou calories (ex : 350)" style={{ ...inputStyle, paddingLeft: 40 }} />
       </div>
+      {kcalCherchees && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#8CBEFF", margin: "-3px 2px 10px" }}>Recettes entre {Math.max(0, kcalCherchees - 50)} et {kcalCherchees + 50} kcal</div>}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: filtreActif ? 10 : 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 6 }}>
         {[{ key: "tous", label: "Toutes", emoji: null, color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
           const actif = typeFiltre === t.key;
           return (
@@ -375,12 +371,17 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         })}
       </div>
 
-      {filtreActif && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 12.5, fontWeight: 700, color: "#8CBEFF" }}>
-          <span style={{ flex: 1 }}>{TRANCHES_KCAL.find((x) => x.key === tranche).label} kcal</span>
-          <button type="button" onClick={() => setTranche("tous")} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5, fontWeight: 700, textDecoration: "underline", padding: "4px 0" }}>Retirer le filtre</button>
-        </div>
-      )}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.25fr 1.4fr 1fr", gap: 5, marginBottom: 16 }}>
+        {TRANCHES_KCAL.map((t) => {
+          const actif = tranche === t.key;
+          return (
+            <button key={t.key} type="button" onClick={() => setTranche(t.key)} style={{ borderRadius: 12, padding: "9px 1px", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap",
+              background: actif ? `${t.color}22` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? t.color : "rgba(255,255,255,0.1)"}`, color: actif ? t.color : C.textMuted }}>
+              {t.key === "tous" ? "Tout" : t.label}
+            </button>
+          );
+        })}
+      </div>
 
       {loading ? (
         <SqueletteListe />
@@ -399,20 +400,6 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
             </Card>
           ))}
         </div>
-      )}
-
-      {filtresOuverts && (
-        <FeuilleBas titre="Filtrer par calories" onClose={() => setFiltresOuverts(false)}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-            {TRANCHES_KCAL.map((t) => (
-              <TuileChoix key={t.key} actif={tranche === t.key} couleur={t.color} onClick={() => setTranche(t.key)}>
-                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.text }}>{t.label}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim }}>{recettes.filter((r) => testTranche(r, t.key)).length}</span>
-              </TuileChoix>
-            ))}
-          </div>
-          <button type="button" onClick={() => setFiltresOuverts(false)} style={{ width: "100%", marginTop: 18, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Voir les recettes</button>
-        </FeuilleBas>
       )}
 
       {actions && (
