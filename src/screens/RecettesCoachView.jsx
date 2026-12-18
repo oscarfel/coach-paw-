@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardList, Folder, MoreVertical, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
+import { ClipboardList, Folder, MoreVertical, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { ChoixMesAliments, SaisieAliment } from "../components/ajoutAliments";
@@ -10,7 +10,7 @@ import { nettoyerCode, produitParCodeBarres, rechercherProduits } from "../lib/p
 import { alimentDepuisProduit, baseDepuisItem, ingredientDepuisBase, rechercherAlimentsRecette, retrouverItemsRecette, totauxRecette, TYPES_RECETTE, typeRecette, kcalTotaleRecette } from "../lib/recettes";
 import { TRANCHES_KCAL } from "../lib/nutrition";
 import { inputStyle, ICONE_LIGNE } from "../lib/styles";
-import { C, FONT_DISPLAY } from "../lib/theme";
+import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { demanderConfirmation } from "../lib/confirmation";
 
@@ -268,8 +268,7 @@ const STATUTS = [
   { key: "envoyees", label: "Envoyées", test: (r) => r.envoyee !== false },
 ];
 const SANS_TYPE = { key: "sans", label: "À classer", emoji: "📁", color: "#B9C4E0" };
-const DOSSIERS = [...TYPES_RECETTE, SANS_TYPE];
-const dossierDe = (r) => DOSSIERS.find((d) => d.key === typeRecette(r)) || SANS_TYPE;
+const styleType = (r) => TYPES_RECETTE.find((t) => t.key === typeRecette(r)) || SANS_TYPE;
 
 export function RecettesCoachView({ coachId, clients, fireToast }) {
   const [recettes, setRecettes] = useState([]);
@@ -278,7 +277,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const [envoiDirect, setEnvoiDirect] = useState(false);
   const [actions, setActions] = useState(null); // recette dont le menu ⋮ est ouvert
   const [recherche, setRecherche] = useState("");
-  const [dossier, setDossier] = useState(null); // dossier ouvert (null = la liste des dossiers)
+  const [typeFiltre, setTypeFiltre] = useState("tous");
   const [statut, setStatut] = useState("toutes");
   const [tranche, setTranche] = useState("tous");
   const load = async () => {
@@ -311,30 +310,28 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const texte = recherche.trim().toLowerCase();
   const kcalCherchees = Number(texte.match(/^(\d{2,4})\s*(kcal|cal|calories)?$/)?.[1]) || null;
   const trouvees = recettes.filter((r) => r.nom.toLowerCase().includes(texte) || (kcalCherchees && Math.abs(kcalTotaleRecette(r) - kcalCherchees) <= 50));
-  const filtrees = trouvees.filter((r) => testStatut(r) && testTranche(r));
-  const groupes = DOSSIERS.filter((d) => !dossier || d.key === dossier)
-    .map((d) => ({ ...d, recettes: filtrees.filter((r) => dossierDe(r).key === d.key) })).filter((d) => d.recettes.length);
-  // Accueil : les dossiers. Dès qu'on cherche (nom ou calories), on montre directement les recettes.
-  const voirDossiers = !dossier && !texte && tranche === "tous";
-  const dansDossier = (d) => recettes.filter((r) => testStatut(r) && dossierDe(r).key === d.key).length;
+  const liste = trouvees.filter((r) => testStatut(r) && testTranche(r) && (typeFiltre === "tous" || typeRecette(r) === typeFiltre));
   const titreFiltre = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, margin: "0 0 8px" };
 
-  const ligne = (r) => {
+  const tuile = (r) => {
     const t = totauxRecette(Array.isArray(r.items) ? r.items : []);
     const detaillee = Array.isArray(r.items) && r.items.length > 0;
     const kcal = Math.round(kcalTotaleRecette(r));
+    const type = styleType(r);
+    const brouillon = r.envoyee === false;
     return (
-      <div key={r.id} onClick={() => ouvrir(r)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 4px 11px 14px", cursor: "pointer", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.nom}</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 9px", marginTop: 3, fontSize: 12.5, fontWeight: 700 }}>
-            {kcal > 0 && <span style={{ color: C.text }}>{kcal} kcal</span>}
-            {detaillee && <><span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></>}
-          </div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: r.envoyee === false ? C.amber : "#8CBEFF", marginTop: 3 }}>{r.envoyee === false ? <><Folder size={12} style={ICONE_LIGNE} />Brouillon</> : <><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
+      <Card key={r.id} onClick={() => ouvrir(r)} style={{ padding: 12, cursor: "pointer", display: "flex", flexDirection: "column", minHeight: 158 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+          <span style={{ width: 36, height: 36, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, background: `${type.color}1A`, border: `1px solid ${type.color}40` }}>{type.emoji}</span>
+          <button type="button" onClick={(e) => { e.stopPropagation(); setActions(r); }} aria-label="Actions" style={{ width: 40, height: 40, margin: "-4px -8px -4px 0", background: "transparent", border: "none", color: C.textMuted, padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><MoreVertical size={18} /></button>
         </div>
-        <button type="button" onClick={(e) => { e.stopPropagation(); setActions(r); }} aria-label="Actions" style={{ width: 42, height: 42, flexShrink: 0, background: "transparent", border: "none", color: C.textMuted, padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><MoreVertical size={19} /></button>
-      </div>
+        <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, lineHeight: 1.25, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{r.nom}</div>
+        <div style={{ marginTop: "auto", paddingTop: 8 }}>
+          {kcal > 0 && <div style={{ fontSize: 17, fontWeight: 900, color: C.text }}>{kcal}<span style={{ fontSize: 12, fontWeight: 700, color: C.textMuted }}> kcal</span></div>}
+          {detaillee && <div style={{ display: "flex", gap: 8, fontSize: 12, fontWeight: 700, marginTop: 1 }}><span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></div>}
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: brouillon ? C.amber : "#8CBEFF", marginTop: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{brouillon ? <><Folder size={12} style={ICONE_LIGNE} />Brouillon</> : <><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
+        </div>
+      </Card>
     );
   };
 
@@ -362,6 +359,17 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
       </div>
       {kcalCherchees && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#8CBEFF", margin: "-3px 2px 10px" }}>Recettes entre {Math.max(0, kcalCherchees - 50)} et {kcalCherchees + 50} kcal</div>}
 
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 5, marginBottom: 6 }}>
+        {[{ key: "tous", label: "Tous", color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
+          const actif = typeFiltre === t.key;
+          return (
+            <button key={t.key} type="button" onClick={() => setTypeFiltre(t.key)} style={{ borderRadius: 12, padding: "9px 1px", fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap",
+              background: actif ? `${t.color}22` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? t.color : "rgba(255,255,255,0.1)"}`, color: actif ? t.color : C.text }}>
+              {t.emoji && <span style={{ marginRight: 3 }}>{t.emoji}</span>}{t.label}
+            </button>
+          );
+        })}
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.25fr 1.4fr 1fr", gap: 5, marginBottom: 16 }}>
         {TRANCHES_KCAL.map((t) => {
           const actif = tranche === t.key;
@@ -374,45 +382,12 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         })}
       </div>
 
-      {dossier && (
-        <button type="button" onClick={() => setDossier(null)} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 14 }}>
-          <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} /> Retour aux dossiers
-        </button>
-      )}
-
       {loading ? (
         <SqueletteListe />
-      ) : recettes.length > 0 && voirDossiers ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {DOSSIERS.filter((d) => d !== SANS_TYPE || dansDossier(d) > 0).map((d) => {
-            const n = dansDossier(d);
-            return (
-              <Card key={d.key} onClick={() => setDossier(d.key)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
-                <span style={{ width: 46, height: 46, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: `${d.color}14`, border: `1px solid ${d.color}33` }}>{d.emoji}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: C.text }}>{d.label}</div>
-                  <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 2 }}>{n} recette{n > 1 ? "s" : ""}</div>
-                </div>
-                <span style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></span>
-              </Card>
-            );
-          })}
-        </div>
-      ) : groupes.length === 0 ? (
+      ) : liste.length === 0 ? (
         <Card><EtatVide icone={ChefHat} texte={recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"} /></Card>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {groupes.map((g) => (
-            <Card key={g.key} style={{ padding: 0, overflow: "hidden" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", background: `${g.color}12` }}>
-                <span style={{ fontSize: 17 }}>{g.emoji}</span>
-                <span style={{ flex: 1, fontSize: 15, fontWeight: 900, color: g.color }}>{g.label}</span>
-                <span style={{ fontSize: 13, fontWeight: 800, color: C.textMuted }}>{g.recettes.length}</span>
-              </div>
-              {g.recettes.map(ligne)}
-            </Card>
-          ))}
-        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{liste.map(tuile)}</div>
       )}
 
       {actions && (
