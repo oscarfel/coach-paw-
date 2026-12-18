@@ -263,9 +263,9 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
 }
 
 const STATUTS = [
-  { key: "toutes", label: "Toutes", test: () => true },
-  { key: "envoyees", label: "Envoyées", test: (r) => r.envoyee !== false },
+  { key: "toutes", label: "Mes recettes", test: () => true },
   { key: "brouillons", label: "Brouillons", test: (r) => r.envoyee === false },
+  { key: "envoyees", label: "Envoyées", test: (r) => r.envoyee !== false },
 ];
 const SANS_TYPE = { key: "sans", label: "À classer", emoji: "📁", color: "#B9C4E0" };
 const DOSSIERS = [...TYPES_RECETTE, SANS_TYPE];
@@ -312,8 +312,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const filtrees = trouvees.filter((r) => testStatut(r) && testTranche(r));
   const groupes = DOSSIERS.filter((d) => typeFiltre === "tous" || d.key === typeFiltre)
     .map((d) => ({ ...d, recettes: filtrees.filter((r) => dossierDe(r).key === d.key) })).filter((d) => d.recettes.length);
-  const nbFiltres = (statut !== "toutes" ? 1 : 0) + (tranche !== "tous" ? 1 : 0);
-  const retirerFiltres = () => { setStatut("toutes"); setTranche("tous"); };
+  const filtreActif = tranche !== "tous";
   const titreFiltre = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, margin: "0 0 8px" };
 
   const ligne = (r) => {
@@ -328,7 +327,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
             {kcal > 0 && <span style={{ color: C.text }}>{kcal} kcal</span>}
             {detaillee && <><span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></>}
           </div>
-          {r.envoyee !== false && <div style={{ fontSize: 12, fontWeight: 700, color: "#8CBEFF", marginTop: 3 }}><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</div>}
+          <div style={{ fontSize: 12, fontWeight: 700, color: r.envoyee === false ? C.amber : "#8CBEFF", marginTop: 3 }}>{r.envoyee === false ? <><Folder size={12} style={ICONE_LIGNE} />Brouillon</> : <><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
         </div>
         <button type="button" onClick={(e) => { e.stopPropagation(); setActions(r); }} aria-label="Actions" style={{ width: 42, height: 42, flexShrink: 0, background: "transparent", border: "none", color: C.textMuted, padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><MoreVertical size={19} /></button>
       </div>
@@ -342,19 +341,29 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         <Plus size={18} /> Nouvelle recette
       </button>
 
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, padding: 4, borderRadius: 16, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", marginBottom: 10 }}>
+        {STATUTS.map((x) => {
+          const actif = statut === x.key;
+          return (
+            <button key={x.key} type="button" onClick={() => setStatut(x.key)} style={{ border: "none", borderRadius: 12, padding: "10px 2px", fontSize: 13, fontWeight: 800, whiteSpace: "nowrap", background: actif ? C.blue : "transparent", color: actif ? "#FFFFFF" : C.textMuted }}>
+              {x.label} <span style={{ opacity: 0.75 }}>{recettes.filter(x.test).length}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <div style={{ position: "relative", flex: 1 }}>
           <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
           <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette" style={{ ...inputStyle, paddingLeft: 40 }} />
         </div>
-        <button type="button" onClick={() => setFiltresOuverts(true)} aria-label="Filtrer" style={{ position: "relative", width: 48, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
-          background: nbFiltres ? "rgba(140,190,255,0.16)" : "rgba(255,255,255,0.05)", border: `1.5px solid ${nbFiltres ? "#8CBEFF" : "rgba(255,255,255,0.12)"}`, color: nbFiltres ? "#8CBEFF" : C.textMuted }}>
+        <button type="button" onClick={() => setFiltresOuverts(true)} aria-label="Filtrer par calories" style={{ position: "relative", width: 48, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
+          background: filtreActif ? "rgba(140,190,255,0.16)" : "rgba(255,255,255,0.05)", border: `1.5px solid ${filtreActif ? "#8CBEFF" : "rgba(255,255,255,0.12)"}`, color: filtreActif ? "#8CBEFF" : C.textMuted }}>
           <SlidersHorizontal size={19} />
-          {nbFiltres > 0 && <span style={{ position: "absolute", top: -6, right: -5, minWidth: 18, height: 18, borderRadius: 999, background: "#8CBEFF", color: "#06171F", fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{nbFiltres}</span>}
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: nbFiltres ? 10 : 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: filtreActif ? 10 : 16 }}>
         {[{ key: "tous", label: "Toutes", emoji: null, color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
           const actif = typeFiltre === t.key;
           return (
@@ -366,10 +375,10 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         })}
       </div>
 
-      {nbFiltres > 0 && (
+      {filtreActif && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 12.5, fontWeight: 700, color: "#8CBEFF" }}>
-          <span style={{ flex: 1 }}>{[statut !== "toutes" && STATUTS.find((x) => x.key === statut).label, tranche !== "tous" && `${TRANCHES_KCAL.find((x) => x.key === tranche).label} kcal`].filter(Boolean).join(" · ")}</span>
-          <button type="button" onClick={retirerFiltres} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5, fontWeight: 700, textDecoration: "underline", padding: "4px 0" }}>Retirer les filtres</button>
+          <span style={{ flex: 1 }}>{TRANCHES_KCAL.find((x) => x.key === tranche).label} kcal</span>
+          <button type="button" onClick={() => setTranche("tous")} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5, fontWeight: 700, textDecoration: "underline", padding: "4px 0" }}>Retirer le filtre</button>
         </div>
       )}
 
@@ -393,17 +402,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
       )}
 
       {filtresOuverts && (
-        <FeuilleBas titre="Filtrer" onClose={() => setFiltresOuverts(false)}>
-          <div style={titreFiltre}>Statut</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 18 }}>
-            {STATUTS.map((x) => (
-              <TuileChoix key={x.key} actif={statut === x.key} couleur="#8CBEFF" onClick={() => setStatut(x.key)}>
-                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.text }}>{x.label}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim }}>{recettes.filter(x.test).length}</span>
-              </TuileChoix>
-            ))}
-          </div>
-          <div style={titreFiltre}>Calories</div>
+        <FeuilleBas titre="Filtrer par calories" onClose={() => setFiltresOuverts(false)}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
             {TRANCHES_KCAL.map((t) => (
               <TuileChoix key={t.key} actif={tranche === t.key} couleur={t.color} onClick={() => setTranche(t.key)}>
