@@ -1,9 +1,9 @@
-import { ClipboardList, Flame, Folder, LayoutDashboard, Plus, Search, Send, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
+import { ClipboardList, Folder, MoreVertical, Plus, Search, Send, SlidersHorizontal, Trash2, X, Salad, Users, ChefHat, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { ChoixMesAliments, SaisieAliment } from "../components/ajoutAliments";
-import { FeuilleBas, OptionFeuille } from "../components/feuilles";
-import { Card, Field, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
+import { FeuilleBas, OptionFeuille, TuileChoix } from "../components/feuilles";
+import { Card, Field, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { nouvelIdBloc } from "../lib/ids";
 import { nettoyerCode, produitParCodeBarres, rechercherProduits } from "../lib/produits";
@@ -14,7 +14,7 @@ import { C } from "../lib/theme";
 import { supabase } from "../supabaseClient";
 import { demanderConfirmation } from "../lib/confirmation";
 
-export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fireToast }) {
+export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fireToast, envoiDirect = false }) {
   const r0 = recette || {};
   const itemsInit = (Array.isArray(r0.items) ? r0.items : []).map((it) => ({
     ...it, uid: nouvelIdBloc(), base: baseDepuisItem(it),
@@ -30,7 +30,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   const [cherche, setCherche] = useState(false);
   const [choisi, setChoisi] = useState(null); // aliment trouvé, en attente des grammes
   const [grammes, setGrammes] = useState("");
-  const [envoiOuvert, setEnvoiOuvert] = useState(false);
+  const [envoiOuvert, setEnvoiOuvert] = useState(envoiDirect); // envoiDirect : ouvert depuis « Envoyer à… » dans la liste
   const [saving, setSaving] = useState(false);
   const minuteur = useRef(null);
   const [scanOuvert, setScanOuvert] = useState(false);
@@ -242,7 +242,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
           </div>
         </div>
       </Card>
-      {envoiOuvert && (
+      {envoiOuvert && !conversion && (
         <FeuilleBas titre="Envoyer la recette à…" couleur="#8CBEFF" onClose={() => setEnvoiOuvert(false)}>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             <OptionFeuille actif={false} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer("tous"); }} gauche={<span style={{ width: 34, display: "flex", justifyContent: "center" }}><Users size={20} color="#8CBEFF" /></span>} titre="Tous mes clients" />
@@ -262,13 +262,25 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
   );
 }
 
+const STATUTS = [
+  { key: "toutes", label: "Toutes", test: () => true },
+  { key: "envoyees", label: "Envoyées", test: (r) => r.envoyee !== false },
+  { key: "brouillons", label: "Brouillons", test: (r) => r.envoyee === false },
+];
+const SANS_TYPE = { key: "sans", label: "À classer", emoji: "📁", color: "#B9C4E0" };
+const DOSSIERS = [...TYPES_RECETTE, SANS_TYPE];
+const dossierDe = (r) => DOSSIERS.find((d) => d.key === typeRecette(r)) || SANS_TYPE;
+
 export function RecettesCoachView({ coachId, clients, fireToast }) {
   const [recettes, setRecettes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [onglet, setOnglet] = useState("toutes");
   const [edition, setEdition] = useState(null); // {} = nouvelle
-  const [filtre, setFiltre] = useState("");
+  const [envoiDirect, setEnvoiDirect] = useState(false);
+  const [actions, setActions] = useState(null); // recette dont le menu ⋮ est ouvert
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
+  const [recherche, setRecherche] = useState("");
   const [typeFiltre, setTypeFiltre] = useState("tous");
+  const [statut, setStatut] = useState("toutes");
   const [tranche, setTranche] = useState("tous");
   const load = async () => {
     setLoading(true);
@@ -278,111 +290,150 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
     setLoading(false);
   };
   useEffect(() => { load(); }, [coachId]);
+  const ouvrir = (r, envoyer = false) => { setActions(null); setEnvoiDirect(envoyer); setEdition(r); };
   const supprimer = async (r) => {
+    setActions(null);
     if (!(await demanderConfirmation(`Supprimer la recette « ${r.nom} » ?${r.envoyee !== false ? " Le client ne la verra plus." : ""}`))) return;
     const res = await supprimerLignes("recettes", r.id);
     if (!res.ok) { fireToast(res.message); return; }
     setRecettes((p) => p.filter((x) => x.id !== r.id));
   };
-  const nomCible = (r) => (r.envoyee === false ? "Brouillon" : !r.client_id ? "Tous les clients" : (() => { const c = clients.find((x) => x.id === r.client_id); return c ? `${c.prenom} ${c.nom}` : "Client"; })());
-  const brouillons = recettes.filter((r) => r.envoyee === false).length;
-  const dansOnglet = recettes.filter((r) => (onglet === "toutes" || (onglet === "brouillons" ? r.envoyee === false : r.envoyee !== false)) && (!filtre.trim() || r.nom.toLowerCase().includes(filtre.trim().toLowerCase())));
+  const classer = async (r, type) => {
+    setActions(null);
+    const { error } = await supabase.from("recettes").update({ type_repas: type }).eq("id", r.id);
+    if (error) { console.error(error); fireToast("Erreur : recette non classée"); return; }
+    setRecettes((p) => p.map((x) => (x.id === r.id ? { ...x, type_repas: type } : x)));
+  };
+  const nomCible = (r) => { if (!r.client_id) return "Tous les clients"; const c = clients.find((x) => x.id === r.client_id); return c ? `${c.prenom || ""} ${c.nom || ""}`.trim() : "Client"; };
+
+  const testStatut = (r, k = statut) => STATUTS.find((x) => x.key === k).test(r);
   const testTranche = (r, k = tranche) => TRANCHES_KCAL.find((t) => t.key === k).test(kcalTotaleRecette(r));
-  const testType = (r, k = typeFiltre) => k === "tous" || typeRecette(r) === k;
-  const liste = dansOnglet.filter((r) => testType(r) && testTranche(r));
+  const trouvees = recettes.filter((r) => r.nom.toLowerCase().includes(recherche.trim().toLowerCase()));
+  const filtrees = trouvees.filter((r) => testStatut(r) && testTranche(r));
+  const groupes = DOSSIERS.filter((d) => typeFiltre === "tous" || d.key === typeFiltre)
+    .map((d) => ({ ...d, recettes: filtrees.filter((r) => dossierDe(r).key === d.key) })).filter((d) => d.recettes.length);
+  const nbFiltres = (statut !== "toutes" ? 1 : 0) + (tranche !== "tous" ? 1 : 0);
+  const retirerFiltres = () => { setStatut("toutes"); setTranche("tous"); };
+  const titreFiltre = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, margin: "0 0 8px" };
+
+  const ligne = (r) => {
+    const t = totauxRecette(Array.isArray(r.items) ? r.items : []);
+    const detaillee = Array.isArray(r.items) && r.items.length > 0;
+    const kcal = Math.round(kcalTotaleRecette(r));
+    return (
+      <div key={r.id} onClick={() => ouvrir(r)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 4px 11px 14px", cursor: "pointer", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.nom}</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 9px", marginTop: 3, fontSize: 12.5, fontWeight: 700 }}>
+            {kcal > 0 && <span style={{ color: C.text }}>{kcal} kcal</span>}
+            {detaillee && <><span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></>}
+          </div>
+          {r.envoyee !== false && <div style={{ fontSize: 12, fontWeight: 700, color: "#8CBEFF", marginTop: 3 }}><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</div>}
+        </div>
+        <button type="button" onClick={(e) => { e.stopPropagation(); setActions(r); }} aria-label="Actions" style={{ width: 42, height: 42, flexShrink: 0, background: "transparent", border: "none", color: C.textMuted, padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><MoreVertical size={19} /></button>
+      </div>
+    );
+  };
+
   return (
     <div style={{ textAlign: "left" }}>
-      {edition && <RecetteEditeur recette={edition.id ? edition : null} coachId={coachId} clients={clients} onClose={() => setEdition(null)} onSaved={load} fireToast={fireToast} />}
-      <button onClick={() => setEdition({})} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 16, padding: 14, fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 12 }}>
+      {edition && <RecetteEditeur recette={edition.id ? edition : null} envoiDirect={envoiDirect} coachId={coachId} clients={clients} onClose={() => setEdition(null)} onSaved={load} fireToast={fireToast} />}
+      <button onClick={() => ouvrir({})} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 16, padding: 14, fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 12 }}>
         <Plus size={18} /> Nouvelle recette
       </button>
-      <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-        {[["toutes", `Toutes (${recettes.length})`], ["envoyees", "Envoyées"], ["brouillons", `Brouillons${brouillons ? ` (${brouillons})` : ""}`]].map(([k, l]) => (
-          <PillButton key={k} active={onglet === k} onClick={() => setOnglet(k)} onBg style={{ flex: 1, justifyContent: "center", fontSize: 13 }}>{l}</PillButton>
-        ))}
-      </div>
-      <div style={{ position: "relative", marginBottom: 12 }}>
-        <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
-        <input value={filtre} onChange={(e) => setFiltre(e.target.value)} placeholder="Rechercher une recette" style={{ ...inputStyle, paddingLeft: 40 }} />
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <div style={{ position: "relative", flex: 1 }}>
+          <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
+          <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette" style={{ ...inputStyle, paddingLeft: 40 }} />
+        </div>
+        <button type="button" onClick={() => setFiltresOuverts(true)} aria-label="Filtrer" style={{ position: "relative", width: 48, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
+          background: nbFiltres ? "rgba(140,190,255,0.16)" : "rgba(255,255,255,0.05)", border: `1.5px solid ${nbFiltres ? "#8CBEFF" : "rgba(255,255,255,0.12)"}`, color: nbFiltres ? "#8CBEFF" : C.textMuted }}>
+          <SlidersHorizontal size={19} />
+          {nbFiltres > 0 && <span style={{ position: "absolute", top: -6, right: -5, minWidth: 18, height: 18, borderRadius: 999, background: "#8CBEFF", color: "#06171F", fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{nbFiltres}</span>}
+        </button>
       </div>
 
-      {/* Type de recette */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 10, overflowX: "auto", paddingBottom: 2 }}>
-        {[{ key: "tous", label: "Tous", emoji: "📁", color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: nbFiltres ? 10 : 16 }}>
+        {[{ key: "tous", label: "Toutes", emoji: null, color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
           const actif = typeFiltre === t.key;
-          const n = dansOnglet.filter((r) => testType(r, t.key) && testTranche(r)).length;
           return (
-            <button key={t.key} type="button" onClick={() => setTypeFiltre(t.key)} style={{ flex: 1, minWidth: 0, borderRadius: 12, padding: "8px 6px", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap",
+            <button key={t.key} type="button" onClick={() => setTypeFiltre(t.key)} style={{ borderRadius: 12, padding: "9px 2px", fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap",
               background: actif ? `${t.color}22` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? t.color : "rgba(255,255,255,0.1)"}`, color: actif ? t.color : C.text }}>
-              <span>{t.emoji}</span>{t.label}<span style={{ color: actif ? t.color : C.textDim, fontWeight: 700 }}>{n}</span>
+              {t.emoji && <span style={{ marginRight: 3 }}>{t.emoji}</span>}{t.label}
             </button>
           );
         })}
       </div>
 
-      {/* Tranches de calories */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 5, marginBottom: 14 }}>
-        {TRANCHES_KCAL.map((t) => {
-          const actif = tranche === t.key;
-          const n = dansOnglet.filter((r) => testType(r) && testTranche(r, t.key)).length;
-          return (
-            <button key={t.key} type="button" onClick={() => setTranche(t.key)} style={{ position: "relative", borderRadius: 12, padding: "8px 2px 7px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
-              background: actif ? `${t.color}22` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? t.color : "rgba(255,255,255,0.1)"}`, transition: "all .15s" }}>
-              <span style={{ height: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {t.flammes === 0
-                  ? <LayoutDashboard size={16} color={t.color} />
-                  : Array.from({ length: Math.min(t.flammes, 3) }).map((_, i) => <Flame key={i} size={t.flammes >= 3 ? 12 : 15} color={t.color} fill={t.flammes === 4 ? t.color : "none"} style={{ marginLeft: i ? -3 : 0 }} />)}
-              </span>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: actif ? t.color : C.text, whiteSpace: "nowrap" }}>{t.label}</span>
-              <span style={{ position: "absolute", top: -6, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center",
-                background: n ? (actif ? t.color : "#3B6FE0") : "rgba(255,255,255,0.12)", color: n ? (actif ? "#06171F" : "#FFF") : C.textDim }}>{n}</span>
-            </button>
-          );
-        })}
-      </div>
+      {nbFiltres > 0 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 12.5, fontWeight: 700, color: "#8CBEFF" }}>
+          <span style={{ flex: 1 }}>{[statut !== "toutes" && STATUTS.find((x) => x.key === statut).label, tranche !== "tous" && `${TRANCHES_KCAL.find((x) => x.key === tranche).label} kcal`].filter(Boolean).join(" · ")}</span>
+          <button type="button" onClick={retirerFiltres} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5, fontWeight: 700, textDecoration: "underline", padding: "4px 0" }}>Retirer les filtres</button>
+        </div>
+      )}
+
       {loading ? (
         <SqueletteListe />
-      ) : liste.length === 0 ? (
+      ) : groupes.length === 0 ? (
         <Card><EtatVide icone={ChefHat} texte={recettes.length ? "Aucune recette ici" : "Aucune recette pour le moment"} /></Card>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {liste.map((r) => {
-            const items = Array.isArray(r.items) ? r.items : [];
-            const t = totauxRecette(items);
-            const brouillon = r.envoyee === false;
-            const type = TYPES_RECETTE.find((x) => x.key === typeRecette(r));
-            const kcal = Math.round(kcalTotaleRecette(r));
-            return (
-              <Card key={r.id} style={{ padding: 14, cursor: "pointer", border: `1px solid ${brouillon ? "rgba(245,184,51,0.35)" : "rgba(140,190,255,0.3)"}` }} onClick={() => setEdition(r)}>
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                  <span style={{ width: 42, height: 42, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}><ChefHat size={20} color="#8CBEFF" /></span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.nom}</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 2 }}>
-                      {type && <span style={{ fontSize: 11.5, fontWeight: 800, color: type.color, background: `${type.color}1F`, borderRadius: 7, padding: "2px 7px" }}>{type.emoji} {type.label}</span>}
-                      <span style={{ fontSize: 12.5, fontWeight: 700, color: brouillon ? C.amber : "#8CBEFF" }}>{brouillon ? <><Folder size={13} style={ICONE_LIGNE} />Brouillon</> : <><Send size={13} style={ICONE_LIGNE} />{nomCible(r)}</>}</span>
-                    </div>
-                  </div>
-                  <button onClick={(e) => { e.stopPropagation(); supprimer(r); }} aria-label="Supprimer" style={{ background: "transparent", border: "none", color: C.textDim, padding: 4, display: "flex" }}><Trash2 size={16} /></button>
-                </div>
-                {items.length > 0 ? (
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                    <span style={{ fontSize: 12, fontWeight: 900, color: C.text, background: "rgba(255,255,255,0.07)", borderRadius: 8, padding: "3px 8px" }}>{Math.round(t.kcal)} kcal</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: "#7FA0FF", background: "rgba(127,160,255,0.12)", borderRadius: 8, padding: "3px 8px" }}>P {Math.round(t.prot)} g</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: "#F5C542", background: "rgba(245,197,66,0.12)", borderRadius: 8, padding: "3px 8px" }}>G {Math.round(t.gluc)} g</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: "#F28C38", background: "rgba(242,140,56,0.12)", borderRadius: 8, padding: "3px 8px" }}>L {Math.round(t.lip)} g</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim, padding: "3px 2px" }}>{items.length} ingrédient{items.length > 1 ? "s" : ""}</span>
-                  </div>
-                ) : kcal > 0 ? (
-                  <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 10 }}>
-                    <span style={{ fontSize: 12, fontWeight: 900, color: C.text, background: "rgba(255,255,255,0.07)", borderRadius: 8, padding: "3px 8px" }}>{kcal} kcal</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim }}>Ouvre-la pour calculer les macros</span>
-                  </div>
-                ) : r.description ? <div style={{ fontSize: 13, color: C.textMuted, marginTop: 8 }}>{r.description}</div> : null}
-              </Card>
-            );
-          })}
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {groupes.map((g) => (
+            <Card key={g.key} style={{ padding: 0, overflow: "hidden" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", background: `${g.color}12` }}>
+                <span style={{ fontSize: 17 }}>{g.emoji}</span>
+                <span style={{ flex: 1, fontSize: 15, fontWeight: 900, color: g.color }}>{g.label}</span>
+                <span style={{ fontSize: 13, fontWeight: 800, color: C.textMuted }}>{g.recettes.length}</span>
+              </div>
+              {g.recettes.map(ligne)}
+            </Card>
+          ))}
         </div>
+      )}
+
+      {filtresOuverts && (
+        <FeuilleBas titre="Filtrer" onClose={() => setFiltresOuverts(false)}>
+          <div style={titreFiltre}>Statut</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 18 }}>
+            {STATUTS.map((x) => (
+              <TuileChoix key={x.key} actif={statut === x.key} couleur="#8CBEFF" onClick={() => setStatut(x.key)}>
+                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.text }}>{x.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim }}>{recettes.filter(x.test).length}</span>
+              </TuileChoix>
+            ))}
+          </div>
+          <div style={titreFiltre}>Calories</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+            {TRANCHES_KCAL.map((t) => (
+              <TuileChoix key={t.key} actif={tranche === t.key} couleur={t.color} onClick={() => setTranche(t.key)}>
+                <span style={{ fontSize: 13.5, fontWeight: 800, color: C.text }}>{t.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: C.textDim }}>{recettes.filter((r) => testTranche(r, t.key)).length}</span>
+              </TuileChoix>
+            ))}
+          </div>
+          <button type="button" onClick={() => setFiltresOuverts(false)} style={{ width: "100%", marginTop: 18, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Voir les recettes</button>
+        </FeuilleBas>
+      )}
+
+      {actions && (
+        <FeuilleBas titre={actions.nom} onClose={() => setActions(null)}>
+          <button type="button" onClick={() => ouvrir(actions, true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 18 }}>
+            <Send size={16} /> {actions.envoyee !== false ? "Renvoyer à…" : "Envoyer à…"}
+          </button>
+          <div style={titreFiltre}>Ranger dans</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 18 }}>
+            {TYPES_RECETTE.map((t) => (
+              <TuileChoix key={t.key} actif={typeRecette(actions) === t.key} couleur={t.color} onClick={() => classer(actions, t.key)}>
+                <span style={{ fontSize: 20 }}>{t.emoji}</span>
+                <span style={{ fontSize: 13, fontWeight: 800, color: C.text }}>{t.label}</span>
+              </TuileChoix>
+            ))}
+          </div>
+          <button type="button" onClick={() => supprimer(actions)} style={{ width: "100%", background: "rgba(255,93,108,0.1)", border: "1px solid rgba(255,93,108,0.45)", color: C.red, borderRadius: 14, padding: 12, fontWeight: 800, fontSize: 14.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <Trash2 size={16} /> Supprimer
+          </button>
+        </FeuilleBas>
       )}
     </div>
   );
