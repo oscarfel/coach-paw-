@@ -406,7 +406,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
       .select("*, series(*)")
       .eq("profil_id", profilId)
       .order("date", { ascending: false })
-      .limit(90)
+      .limit(250)
       .then(({ data }) => setRecentSeances(dedoublonnerSeances(data || [])));
   }, [profilId, rafraichirSeances]);
   const [photosHistory, setPhotosHistory] = useState([]);
@@ -1158,32 +1158,8 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
         console.error("Remplacement séance auto :", autoErr);
       }
 
-      // Historique borné : on garde seulement les N séances les plus récentes par
-      // programme. Le minimum technique est 2 — la couleur Progrès/Stagnation/Régression
-      // compare toujours la séance du jour à celle d'avant, donc les deux doivent exister
-      // en base en même temps. Avec 1 seule séance gardée, il n'y a plus jamais de séance
-      // "d'avant" disponible pour la comparaison, et la coloration ne s'affiche plus jamais.
-      const RETENTION_SEANCES_PAR_PROGRAMME = 2;
-      try {
-        let historiqueQuery = supabase
-          .from("seances")
-          .select("id")
-          .eq("profil_id", profilId)
-          .order("date", { ascending: false });
-        historiqueQuery = programme.id
-          ? historiqueQuery.eq("programme_id", programme.id)
-          : historiqueQuery.eq("nom_programme", programme.nom);
-        const { data: historiqueSeances } = await historiqueQuery;
-        if (historiqueSeances && historiqueSeances.length > RETENTION_SEANCES_PAR_PROGRAMME) {
-          const idsAPurger = historiqueSeances.slice(RETENTION_SEANCES_PAR_PROGRAMME).map((s) => s.id);
-          await supabase.from("series").delete().in("seance_id", idsAPurger);
-          await supabase.from("seances").delete().in("id", idsAPurger);
-        }
-      } catch (purgeErr) {
-        // Un échec de purge ne doit jamais faire échouer l'envoi de la séance elle-même —
-        // au pire l'historique garde une séance de trop, ce n'est pas grave.
-        console.error("Erreur purge historique séances:", purgeErr);
-      }
+      // L'historique n'est jamais purgé : les séances passées servent au calendrier, aux
+      // records et au suivi du coach. (Une ancienne purge n'en gardait que 2 par programme.)
 
       setStats((s) => ({ ...s, seancesRealisees: s.seancesRealisees + 1 }));
       const displayDate = formatDateDisplay(todayIso());
