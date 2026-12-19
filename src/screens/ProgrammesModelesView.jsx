@@ -45,6 +45,10 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   const modelesSansSemaine = modeles.filter((m) => !m.modele_semaine_id);
   const modelesDeSemaine = (semaineId) => modeles.filter((m) => m.modele_semaine_id === semaineId);
 
+  // Séances « libres » d'une semaine type : le client les fait le jour qu'il veut (ordre de création)
+  const libresDeSemaine = (semaineId) => modelesDeSemaine(semaineId).filter((m) => !m.jour_fixe)
+    .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+
   const creerSemaine = async () => {
     if (!nomSemaine.trim()) return;
     setSavingSemaine(true);
@@ -82,11 +86,11 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   const assignerSemaineAuClient = async (clientId) => {
     setAssigningSemaine(true);
     try {
-      const seancesDeSemaine = modelesDeSemaine(selectedSemaine.id);
+      const seancesDeSemaine = [...modelesDeSemaine(selectedSemaine.id).filter((s) => s.jour_fixe), ...libresDeSemaine(selectedSemaine.id)];
       for (const s of seancesDeSemaine) {
         const { data: prog, error: progErr } = await supabase
           .from("programmes")
-          .insert({ profil_id: clientId, nom: s.nom, muscle: s.muscle, jour_fixe: s.jour_fixe || null, echauffement_general: s.echauffement_general || null })
+          .insert({ profil_id: clientId, nom: s.nom, muscle: s.muscle, jour_fixe: s.jour_fixe || null, echauffement_general: s.echauffement_general || null, ...(s.jour_fixe ? {} : { ordre: libresDeSemaine(selectedSemaine.id).indexOf(s) }) })
           .select()
           .single();
         if (progErr) throw progErr;
@@ -213,6 +217,9 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
 
   if (formMode === "detailSemaine" && selectedSemaine) {
     const seances7 = modelesDeSemaine(selectedSemaine.id);
+    const libres = libresDeSemaine(selectedSemaine.id);
+    const titreBloc = { fontSize: 14.5, fontWeight: 800, color: C.text, textAlign: "left", marginBottom: 8 };
+    const resume = (s) => `${(s.exercices || []).length} exercices · ${(s.exercices || []).reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0)} séries`;
     return (
       <div>
         <button onClick={() => { setFormMode(null); setSelectedSemaine(null); }} style={{ background: "transparent", border: "none", color: C.textOnBgMuted, fontSize: 13.5, display: "flex", alignItems: "center", gap: 4, marginBottom: 14 }}>
@@ -223,6 +230,31 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           <button onClick={() => supprimerSemaine(selectedSemaine.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={16} /></button>
         </div>
         {selectedSemaine.description && <div style={{ fontSize: 14, color: C.textOnBgMuted, marginBottom: 14 }}>{selectedSemaine.description}</div>}
+        <div style={titreBloc}>Sans jour fixe <span style={{ color: C.textMuted, fontWeight: 600, fontSize: 13 }}>· le client choisit ses jours</span></div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 22 }}>
+          {libres.map((s, i) => (
+            <Card
+              key={s.id}
+              onClick={() => { setEditingModele(s); setFormMode("modele"); }}
+              style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}
+            >
+              <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.14)", border: "1px solid rgba(140,190,255,0.35)", color: "#8CBEFF", fontWeight: 900, fontSize: 15 }}>{i + 1}</span>
+              <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15.5, color: C.text }}>{s.nom}</div>
+                <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{resume(s)}</div>
+              </div>
+              <ChevronRight size={16} color={C.textMuted} />
+            </Card>
+          ))}
+          <button
+            type="button"
+            onClick={() => { setEditingModele(null); setFormMode("modele"); }}
+            style={{ width: "100%", background: "rgba(140,190,255,0.06)", border: "1.5px dashed rgba(140,190,255,0.5)", color: "#8CBEFF", borderRadius: 18, padding: 14, fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          >
+            <Plus size={16} /> Ajouter une séance sans jour
+          </button>
+        </div>
+        <div style={titreBloc}>Avec un jour fixe</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
           {JOURS_ORDRE_MODELE.map((jour) => {
             const seance = seances7.find((s) => s.jour_fixe === jour);
@@ -237,7 +269,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
                   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: seance ? C.text : C.textDim }}>{seance ? seance.nom : "Repos — appuyer pour créer"}</div>
                   {seance && (
                     <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>
-                      {(seance.exercices || []).length} exercices · {(seance.exercices || []).reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0)} séries
+                      {resume(seance)}
                     </div>
                   )}
                 </div>
@@ -265,7 +297,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
         </button>
         <SectionHead icon={User} title={<>Assigner « {selectedSemaine.nom} » à...</>} />
         <div style={{ fontSize: 13, color: C.textOnBgMuted, marginBottom: 12 }}>
-          Toutes les séances de cette semaine type seront ajoutées au programme du client, avec leurs jours fixes.
+          Toutes les séances de cette semaine type seront ajoutées au programme du client, avec leur jour ou sans jour fixe.
         </div>
         {clients.length === 0 ? (
           <Card><EtatVide icone={Users} texte={"Aucun client pour le moment"} /></Card>
@@ -335,7 +367,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
       ) : (
         <>
           <div style={{ fontSize: 13.5, color: C.textOnBgMuted, marginBottom: 12 }}>
-            Regroupe plusieurs séances sur 7 jours (ex: "Programme épaule faible") pour les assigner d'un coup à un client.
+            Regroupe plusieurs séances, avec ou sans jour fixe, pour les assigner d'un coup à un client.
           </div>
           <button
             onClick={() => setFormMode("nouvelleSemaine")}
@@ -351,6 +383,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {semaines.map((s) => {
                 const nbSeances = modelesDeSemaine(s.id).length;
+                const nbLibres = libresDeSemaine(s.id).length;
                 return (
                   <Card key={s.id} onClick={() => { setSelectedSemaine(s); setFormMode("detailSemaine"); }} style={{ cursor: "pointer", padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
                     <IconBadge icon={Calendar} color="#F5C542" size={46} iconSize={22} />
@@ -359,7 +392,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
                       <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
                         {[0,1,2,3,4,5,6].map((i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 999, background: i < nbSeances ? "linear-gradient(90deg, #4C7DF0, #F5C542)" : "rgba(255,255,255,0.1)" }} />)}
                       </div>
-                      <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{nbSeances}/7 jours programmés</div>
+                      <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{nbSeances} séance{nbSeances > 1 ? "s" : ""}{nbLibres > 0 && ` · ${nbLibres === nbSeances ? "sans jour fixe" : `${nbLibres} sans jour fixe`}`}</div>
                     </div>
                     <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
                   </Card>

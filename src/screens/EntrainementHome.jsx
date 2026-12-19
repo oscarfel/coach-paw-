@@ -4,7 +4,6 @@ import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { PastillesCourse } from "../components/course";
 import { CalendrierSeances, EtiquetteNonValidee, MedalBadge, PopupSeanceNonValidee, TrophyIcon } from "../components/seances";
 import { Card, ProgressBar, SectionLabel, EtatVide } from "../components/ui";
-import { estimerCourse } from "../lib/course";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL, jourDuJourFr } from "../lib/jours";
 import { COURSES_POINTS_MAX, COURSES_POINTS_PAR_ARTICLE } from "../lib/listesCourses";
 import { C, FONT_BODY, FONT_DISPLAY, FONT_MONO } from "../lib/theme";
@@ -105,11 +104,11 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
     for (const s of recentSeances) {
       const dateSeanceIso = String(s.date).slice(0, 10); // compare des chaînes "AAAA-MM-JJ", évite tout souci de fuseau horaire
       if (dateSeanceIso < lundiIso) continue;
-      const p = programmesJourFixe.find((prog) => prog.id === s.programme_id) || programmesJourFixe.find((prog) => prog.nom === s.nom_programme);
-      if (p) { valides.add(p.jourFixe); valides.add(`id:${p.id}`); }
+      const p = customProgrammes.find((prog) => prog.id === s.programme_id) || customProgrammes.find((prog) => prog.nom === s.nom_programme);
+      if (p) valides.add(`id:${p.id}`);
     }
     return valides;
-  }, [recentSeances, programmesJourFixe]);
+  }, [recentSeances, customProgrammes]);
 
   // Jours validés cette semaine uniquement par une séance enregistrée automatiquement
   // (aucune séance terminée normalement ce jour-là) : affichés en vert + étiquette orange.
@@ -124,14 +123,15 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
     const normaux = new Set();
     for (const s of recentSeances) {
       if (String(s.date).slice(0, 10) < lundiIso) continue;
-      const p = programmesJourFixe.find((prog) => prog.id === s.programme_id) || programmesJourFixe.find((prog) => prog.nom === s.nom_programme);
+      const p = customProgrammes.find((prog) => prog.id === s.programme_id) || customProgrammes.find((prog) => prog.nom === s.nom_programme);
       if (!p) continue;
       (s.enregistree_auto ? auto : normaux).add(`id:${p.id}`);
     }
     for (const j of normaux) auto.delete(j);
     return auto;
-  }, [recentSeances, programmesJourFixe]);
+  }, [recentSeances, customProgrammes]);
   const [showPopupNonValidee, setShowPopupNonValidee] = useState(false);
+  const nbLibresFaites = programmesCycle.filter((p) => joursValidesCetteSemaine.has(`id:${p.id}`)).length;
 
   const poidsEvol7j = useMemo(() => {
     if (!weightHistory || weightHistory.length < 2) return null;
@@ -662,11 +662,11 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
           >
             <Flame size={15} color={C.blue} /> Voir mon calendrier de séances
           </button>
+          {showPopupNonValidee && <PopupSeanceNonValidee onClose={() => setShowPopupNonValidee(false)} />}
           <div style={{ marginTop: 4 }}>
             {programmesJourFixe.length > 0 && (
               <div style={{ marginBottom: 18 }}>
                 <SectionLabel icon={Calendar} onBg>Semaine type</SectionLabel>
-                {showPopupNonValidee && <PopupSeanceNonValidee onClose={() => setShowPopupNonValidee(false)} />}
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {JOURS_ORDRE.flatMap((jour) => {
                     // Plusieurs séances possibles le même jour (ex : muscu + course)
@@ -725,7 +725,11 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 </div>
               </div>
             )}
-            <SectionLabel icon={Dumbbell} onBg>{programmesJourFixe.length > 0 ? "Autres séances (cycle)" : "Mes séances"}</SectionLabel>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <SectionLabel icon={Dumbbell} onBg>{programmesJourFixe.length > 0 ? "Séances sans jour fixe" : "Mes séances"}</SectionLabel>
+              {programmesCycle.length > 0 && <span style={{ fontSize: 13, fontWeight: 800, color: nbLibresFaites === programmesCycle.length ? C.green : C.textMuted, marginBottom: 10, whiteSpace: "nowrap" }}>{nbLibresFaites}/{programmesCycle.length} cette semaine</span>}
+            </div>
+            {programmesCycle.length > 0 && <div style={{ fontSize: 13, color: C.textMuted, textAlign: "left", margin: "-4px 0 12px" }}>Fais-les les jours que tu veux.</div>}
             {peutCreer && (
               <button onClick={() => setShowSeanceForm(true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 10 }}>
                 <Plus size={16} /> Créer une séance
@@ -734,50 +738,63 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {programmesCycle.length === 0 ? (
                 <Card><EtatVide icone={Dumbbell} texte={programmesJourFixe.length > 0 ? "Aucune autre séance" : peutCreer ? "Crée ta première séance avec le bouton ci-dessus" : "Ton coach ne t'a pas encore assigné de séance"} /></Card>
-              ) : programmesCycle.map((p, pIdx) => (
+              ) : programmesCycle.map((p, pIdx) => {
+                const faite = joursValidesCetteSemaine.has(`id:${p.id}`);
+                const course = p.typeSeance === "course";
+                const pastille = { fontSize: 12, fontWeight: 600, color: "#B9C4E0", background: "rgba(255,255,255,0.07)", borderRadius: 999, padding: "3px 9px" };
+                return (
                 <Card
                   key={p.id}
                   ref={(el) => { progCardRefs.current[pIdx] = el; }}
                   style={{
-                    display: "flex", alignItems: "center", justifyContent: "space-between",
+                    display: "flex", alignItems: "center", gap: 12, padding: 16,
                     opacity: draggedProgIdx === pIdx ? 0.4 : 1,
-                    border: dragOverProgIdx === pIdx && draggedProgIdx !== pIdx ? `2px dashed ${C.blue}` : `1px solid ${C.cardBorder}`,
+                    border: dragOverProgIdx === pIdx && draggedProgIdx !== pIdx ? `2px dashed ${C.blue}` : faite ? `2px solid ${C.green}` : undefined,
                     userSelect: peutCreer ? "none" : "auto",
                     WebkitUserSelect: peutCreer ? "none" : "auto",
                     WebkitTouchCallout: peutCreer ? "none" : "default",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    {peutCreer && (
-                      <div
-                        onMouseDown={() => setDraggedProgIdx(pIdx)}
-                        onTouchStart={() => setDraggedProgIdx(pIdx)}
-                        style={{
-                          color: C.textDim, fontSize: 20, lineHeight: 1, padding: 6, cursor: "grab", touchAction: "none",
-                          userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
-                        }}
-                      >
-                        ⠿
-                      </div>
-                    )}
-                    <div style={{ textAlign: "left" }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: C.text }}>{p.nom}</div>
-                      <div style={{ fontSize: 12, color: C.textMuted }}>{p.muscle}</div>
-                      <div style={{ fontSize: 11, color: C.textDim, marginTop: 2 }}>
-                        {p.typeSeance === "course" ? `Course · ≈ ${estimerCourse(p.courseBlocs).minutes} min` : `${p.exercices.length} exercices · ${p.exercices.reduce((sum, ex) => sum + (ex.sets || 0), 0)} séries`}
-                      </div>
+                  {peutCreer && (
+                    <div
+                      onMouseDown={() => setDraggedProgIdx(pIdx)}
+                      onTouchStart={() => setDraggedProgIdx(pIdx)}
+                      style={{
+                        color: C.textDim, fontSize: 20, lineHeight: 1, padding: "6px 2px", cursor: "grab", touchAction: "none",
+                        userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
+                      }}
+                    >
+                      ⠿
+                    </div>
+                  )}
+                  <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                    background: faite ? "rgba(58,214,160,0.2)" : "rgba(255,255,255,0.06)", border: `1px solid ${faite ? "rgba(58,214,160,0.5)" : "rgba(255,255,255,0.08)"}` }}>
+                    {faite ? <Check size={24} color={C.green} strokeWidth={3} /> : course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#9DB8FF" />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: faite ? C.green : C.textMuted }}>
+                      {faite ? "Faite cette semaine" : `Séance ${pIdx + 1}`}
+                      {faite && joursNonValidesCetteSemaine.has(`id:${p.id}`) && <EtiquetteNonValidee onClick={() => setShowPopupNonValidee(true)} />}
+                    </div>
+                    <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</div>
+                    <div style={{ display: "flex", gap: 6, marginTop: 7, flexWrap: "wrap" }}>
+                      {course ? <PastillesCourse blocs={p.courseBlocs} /> : <>
+                        <span style={pastille}>{p.exercices.length} exercices</span>
+                        <span style={pastille}>{p.exercices.reduce((sum, ex) => sum + (ex.sets || 0), 0)} séries</span>
+                      </>}
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
-                      <Play size={13} fill="#FFFFFF" /> Démarrer
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, flexShrink: 0 }}>
+                    <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
+                      <Play size={13} fill="#FFFFFF" /> {course ? "Voir" : "Démarrer"}
                     </button>
                     {peutCreer && (
                       <button onClick={() => { setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
                     )}
                   </div>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           </div>
           {showSeanceForm && (
