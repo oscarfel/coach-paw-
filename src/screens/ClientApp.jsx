@@ -1,4 +1,5 @@
-import { Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { Plus, RotateCcw, X } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DailyCheckinModal, PhotoProfilObligatoireModal } from "../components/modalesClient";
 import { BottomNav, SideMenu } from "../components/navigation";
@@ -306,7 +307,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
     }
   };
   const supprimerRoutineMobiliteSelf = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette routine ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette routine ?"))) return;
     try {
       const { error } = await supabase.from("routines_mobilite").delete().eq("id", id);
       if (error) throw error;
@@ -1281,27 +1282,28 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {routinesMobilite.map((r) => (
-                      <div key={r.id} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 14, padding: 12 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                          <div>
-                            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
-                            <div style={{ fontSize: 11.5, color: C.textMuted }}>
-                              {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                      <GlisserSupprimer key={r.id} rayon={14} onSupprimer={() => supprimerRoutineMobiliteSelf(r.id)}>
+                        <div style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 14, padding: 12 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                            <div>
+                              <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
+                              <div style={{ fontSize: 11.5, color: C.textMuted }}>
+                                {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                              </div>
+                              <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
+                                {JOURS_SEMAINE.map((j) => (
+                                  <span key={j} style={{ fontSize: 11, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : "transparent", color: r.jours.includes(j) ? C.blue : C.textDim }}>
+                                    {JOURS_SEMAINE_LABEL[j]}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                            <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
-                              {JOURS_SEMAINE.map((j) => (
-                                <span key={j} style={{ fontSize: 11, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : "transparent", color: r.jours.includes(j) ? C.blue : C.textDim }}>
-                                  {JOURS_SEMAINE_LABEL[j]}
-                                </span>
-                              ))}
+                            <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                              <button onClick={() => { setEditingRoutineSelf(r); setShowRoutineFormSelf(true); }} style={{ background: "transparent", border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
                             </div>
-                          </div>
-                          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                            <button onClick={() => { setEditingRoutineSelf(r); setShowRoutineFormSelf(true); }} style={{ background: "transparent", border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
-                            <button onClick={() => supprimerRoutineMobiliteSelf(r.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={14} /></button>
                           </div>
                         </div>
-                      </div>
+                      </GlisserSupprimer>
                     ))}
                   </div>
                 )}

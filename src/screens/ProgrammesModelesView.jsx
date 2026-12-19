@@ -1,4 +1,5 @@
-import { Calendar, ChevronRight, Dumbbell, Plus, Trash2, User, Users } from "lucide-react";
+import { Calendar, ChevronRight, Dumbbell, Plus, User, Users } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useState } from "react";
 import { Card, IconBadge, PillButton, SectionHead, SectionLabel, SqueletteListe, EtatVide } from "../components/ui";
 import { formatDateDisplay } from "../lib/dates";
@@ -70,7 +71,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   };
 
   const supprimerSemaine = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette semaine type et toutes ses séances ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette semaine type et toutes ses séances ?"))) return;
     try {
       const { error } = await supabase.from("modeles_semaine").delete().eq("id", id);
       if (error) throw error;
@@ -119,7 +120,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!(await demanderConfirmation("Supprimer ce modèle ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer ce modèle ?"))) return;
     try {
       const { error } = await supabase.from("programmes_modeles").delete().eq("id", id);
       if (error) throw error;
@@ -227,7 +228,6 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
         </button>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
           <SectionLabel onBg icon={Calendar}>{selectedSemaine.nom}</SectionLabel>
-          <button onClick={() => supprimerSemaine(selectedSemaine.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={16} /></button>
         </div>
         {selectedSemaine.description && <div style={{ fontSize: 14, color: C.textOnBgMuted, marginBottom: 14 }}>{selectedSemaine.description}</div>}
         <div style={titreBloc}>Sans jour fixe <span style={{ color: C.textMuted, fontWeight: 600, fontSize: 13 }}>· le client choisit ses jours</span></div>
@@ -341,25 +341,26 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {modelesSansSemaine.map((m) => (
-                <Card key={m.id} style={{ padding: 16 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, textAlign: "left" }}>
-                    <IconBadge icon={Dumbbell} color="#7FA0FF" size={46} iconSize={22} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{m.nom}</div>
-                      {m.muscle && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 1 }}>{m.muscle}</div>}
+                <GlisserSupprimer key={m.id} onSupprimer={() => remove(m.id)}>
+                  <Card style={{ padding: 16 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, textAlign: "left" }}>
+                      <IconBadge icon={Dumbbell} color="#7FA0FF" size={46} iconSize={22} />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{m.nom}</div>
+                        {m.muscle && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 1 }}>{m.muscle}</div>}
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: "#B9C4E0", background: "rgba(255,255,255,0.07)", borderRadius: 999, padding: "3px 10px" }}>{(m.exercices || []).length} exercices</span>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: "#B9C4E0", background: "rgba(255,255,255,0.07)", borderRadius: 999, padding: "3px 10px" }}>{(m.exercices || []).reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0)} séries</span>
-                    {m.updated_at && <span style={{ fontSize: 12.5, fontWeight: 600, color: C.textDim, padding: "3px 4px" }}>Modifié le {formatDateDisplay(m.updated_at)}</span>}
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={() => { setEditingModele(m); setFormMode("modele"); }} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 14, padding: "11px 0", color: C.text, fontSize: 14, fontWeight: 600 }}>Modifier</button>
-                    <button onClick={() => { setEditingModele(m); setFormMode("pickClient"); }} style={{ flex: 1, background: C.blueSoft, border: "none", borderRadius: 14, padding: "11px 0", color: C.blue, fontSize: 14, fontWeight: 700 }}>Assigner</button>
-                    <button onClick={() => remove(m.id)} style={{ background: "transparent", border: "none", color: C.red, padding: "0 8px" }}><Trash2 size={16} /></button>
-                  </div>
-                </Card>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "#B9C4E0", background: "rgba(255,255,255,0.07)", borderRadius: 999, padding: "3px 10px" }}>{(m.exercices || []).length} exercices</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "#B9C4E0", background: "rgba(255,255,255,0.07)", borderRadius: 999, padding: "3px 10px" }}>{(m.exercices || []).reduce((sum, ex) => sum + (Number(ex.sets) || 0), 0)} séries</span>
+                      {m.updated_at && <span style={{ fontSize: 12.5, fontWeight: 600, color: C.textDim, padding: "3px 4px" }}>Modifié le {formatDateDisplay(m.updated_at)}</span>}
+                    </div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button onClick={() => { setEditingModele(m); setFormMode("modele"); }} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 14, padding: "11px 0", color: C.text, fontSize: 14, fontWeight: 600 }}>Modifier</button>
+                      <button onClick={() => { setEditingModele(m); setFormMode("pickClient"); }} style={{ flex: 1, background: C.blueSoft, border: "none", borderRadius: 14, padding: "11px 0", color: C.blue, fontSize: 14, fontWeight: 700 }}>Assigner</button>
+                    </div>
+                  </Card>
+                </GlisserSupprimer>
               ))}
             </div>
           )}
@@ -385,17 +386,19 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
                 const nbSeances = modelesDeSemaine(s.id).length;
                 const nbLibres = libresDeSemaine(s.id).length;
                 return (
-                  <Card key={s.id} onClick={() => { setSelectedSemaine(s); setFormMode("detailSemaine"); }} style={{ cursor: "pointer", padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
-                    <IconBadge icon={Calendar} color="#F5C542" size={46} iconSize={22} />
-                    <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{s.nom}</div>
-                      <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
-                        {[0,1,2,3,4,5,6].map((i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 999, background: i < nbSeances ? "linear-gradient(90deg, #4C7DF0, #F5C542)" : "rgba(255,255,255,0.1)" }} />)}
+                  <GlisserSupprimer key={s.id} onSupprimer={() => supprimerSemaine(s.id)}>
+                    <Card onClick={() => { setSelectedSemaine(s); setFormMode("detailSemaine"); }} style={{ cursor: "pointer", padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
+                      <IconBadge icon={Calendar} color="#F5C542" size={46} iconSize={22} />
+                      <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{s.nom}</div>
+                        <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
+                          {[0,1,2,3,4,5,6].map((i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 999, background: i < nbSeances ? "linear-gradient(90deg, #4C7DF0, #F5C542)" : "rgba(255,255,255,0.1)" }} />)}
+                        </div>
+                        <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{nbSeances} séance{nbSeances > 1 ? "s" : ""}{nbLibres > 0 && ` · ${nbLibres === nbSeances ? "sans jour fixe" : `${nbLibres} sans jour fixe`}`}</div>
                       </div>
-                      <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{nbSeances} séance{nbSeances > 1 ? "s" : ""}{nbLibres > 0 && ` · ${nbLibres === nbSeances ? "sans jour fixe" : `${nbLibres} sans jour fixe`}`}</div>
-                    </div>
-                    <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
-                  </Card>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
+                    </Card>
+                  </GlisserSupprimer>
                 );
               })}
             </div>

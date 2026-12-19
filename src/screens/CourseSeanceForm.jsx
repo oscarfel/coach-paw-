@@ -88,7 +88,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   };
 
   const supprimerSeance = async () => {
-    if (!(await demanderConfirmation(`Supprimer définitivement la séance « ${p.nom || nom} » ? Le client ne la verra plus dans son programme.`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer définitivement la séance « ${p.nom || nom} » ? Le client ne la verra plus dans son programme.`))) return;
     setSaving(true);
     const res = await supprimerLignes("programmes", p.id);
     setSaving(false);

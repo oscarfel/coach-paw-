@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Apple, Check, ChevronDown, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
+import { Apple, Check, ChevronDown, Plus, ScanLine, Search, X } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { CATEGORIES_ALIMENT, ajouterAlimentAuCoach, categorieAliment, categorieSuggeree, supprimerAlimentPerso } from "../lib/aliments";
@@ -155,7 +156,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
   };
 
   const supprimer = async (a) => {
-    if (!(await demanderConfirmation(`Supprimer « ${a.nom} » ?`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer « ${a.nom} » ?`))) return;
     const { error } = await supabase.from("aliments_coach").delete().eq("id", a.id);
     if (error) { fireToast("Erreur suppression"); return; }
     setAliments((prev) => prev.filter((x) => x.id !== a.id));
@@ -250,21 +251,22 @@ export function MesAlimentsView({ coachId, fireToast }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
             {liste.map((a) => (
-              <div key={a.id} onClick={() => ouvrirEdition(a)} style={{ ...ROW_STYLE, cursor: "pointer" }}>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 14.5, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nom}</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
-                    <span style={{ color: "#7FA0FF" }}>P {fmt(a.prot)}</span>
-                    <span style={{ color: "#F5C542" }}>G {fmt(a.gluc)}</span>
-                    <span style={{ color: "#F28C38" }}>L {fmt(a.lip)}</span>
-                    {a.portion_g ? <span style={{ color: C.textMuted }}>portion {fmt(a.portion_g)} g</span> : null}
+              <GlisserSupprimer key={a.id} rayon={16} onSupprimer={() => supprimer(a)}>
+                <div onClick={() => ouvrirEdition(a)} style={{ ...ROW_STYLE, cursor: "pointer" }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 14.5, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nom}</div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
+                      <span style={{ color: "#7FA0FF" }}>P {fmt(a.prot)}</span>
+                      <span style={{ color: "#F5C542" }}>G {fmt(a.gluc)}</span>
+                      <span style={{ color: "#F28C38" }}>L {fmt(a.lip)}</span>
+                      {a.portion_g ? <span style={{ color: C.textMuted }}>portion {fmt(a.portion_g)} g</span> : null}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                    <span style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{Math.round(a.kcal || 0)}<span style={{ fontSize: 11, color: C.textMuted, fontWeight: 600 }}> kcal</span></span>
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                  <span style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{Math.round(a.kcal || 0)}<span style={{ fontSize: 11, color: C.textMuted, fontWeight: 600 }}> kcal</span></span>
-                  <button onClick={(e) => { e.stopPropagation(); supprimer(a); }} style={{ background: "transparent", border: "none", color: C.textDim, padding: 6, display: "flex" }}><Trash2 size={15} /></button>
-                </div>
-              </div>
+              </GlisserSupprimer>
             ))}
           </div>
         )}

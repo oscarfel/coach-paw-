@@ -1,4 +1,5 @@
 import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon, Utensils } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useMemo, useState } from "react";
 import { CourbePoids } from "../components/graphiques";
 import { JourDetailModal, MiniCalendarClient, NoteAuClient, ResetPasswordCard } from "../components/coachClient";
@@ -78,7 +79,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   const [suppressionPhotoId, setSuppressionPhotoId] = useState(null);
 
   const supprimerPhotoBilan = async (photo) => {
-    if (!(await demanderConfirmation("Supprimer définitivement cette photo ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer définitivement cette photo ?"))) return;
     setSuppressionPhotoId(photo.id);
     try {
       const { error } = await supabase.from("photos_bilan").delete().eq("id", photo.id);
@@ -145,7 +146,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   };
 
   const supprimerClient = async () => {
-    if (!(await demanderConfirmation(`Supprimer définitivement le profil de ${client.prenom} ${client.nom} ? Toutes ses données (séances, nutrition, bilans, photos) seront perdues. Cette action est irréversible.`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer définitivement le profil de ${client.prenom} ${client.nom} ? Toutes ses données (séances, nutrition, bilans, photos) seront perdues. Cette action est irréversible.`))) return;
     if (!(await demanderConfirmation("Cette action ne peut pas être annulée.", { titre: "Vraiment sûr(e) ?", bouton: "Supprimer définitivement" }))) return;
     setDeleting(true);
     try {
@@ -207,7 +208,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
   };
 
   const supprimerRoutineMobilite = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette routine ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette routine ?"))) return;
     try {
       const { error } = await supabase.from("routines_mobilite").delete().eq("id", id);
       if (error) throw error;
@@ -712,28 +713,35 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
               }
               for (const j of joursNormaux) joursNonValidesCetteSemaine.delete(j);
 
+              const supprimerProgramme = async (p) => {
+                if (!(await demanderConfirmation(`Veux-tu vraiment supprimer la séance « ${p.nom} » ?`))) return;
+                const res = await supprimerLignes("programmes", p.id);
+                if (!res.ok) { fireToast(res.message); return; }
+                setCustomProgrammes((prev) => prev.filter((x) => x.id !== p.id));
+              };
               const renderProgCard = (p) => (
-                <Card key={p.id} onClick={() => setSelectedProgramme(p)} style={{ cursor: "pointer" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <div>
-                      {p.jour_fixe && (
-                        <div style={{ fontSize: 11.5, fontWeight: 600, color: C.blue, textTransform: "capitalize", letterSpacing: 0, marginBottom: 2 }}>{p.jour_fixe}</div>
-                      )}
-                      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{p.nom}</div>
+                <GlisserSupprimer key={p.id} onSupprimer={() => supprimerProgramme(p)}>
+                  <Card onClick={() => setSelectedProgramme(p)} style={{ cursor: "pointer" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                      <div>
+                        {p.jour_fixe && (
+                          <div style={{ fontSize: 11.5, fontWeight: 600, color: C.blue, textTransform: "capitalize", letterSpacing: 0, marginBottom: 2 }}>{p.jour_fixe}</div>
+                        )}
+                        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{p.nom}</div>
+                      </div>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button onClick={(e) => { e.stopPropagation(); setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
+                      </div>
                     </div>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button onClick={(e) => { e.stopPropagation(); setEditingProgramme(p); setShowSeanceForm(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
-                      <button onClick={async (e) => { e.stopPropagation(); if (!(await demanderConfirmation("Supprimer cette séance ?"))) return; const res = await supprimerLignes("programmes", p.id); if (!res.ok) { fireToast(res.message); return; } setCustomProgrammes((prev) => prev.filter((x) => x.id !== p.id)); }} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={14} /></button>
+                    <div style={{ fontSize: 13.5, color: C.textMuted, marginBottom: 6 }}>{p.muscle}</div>
+                    <div style={{ fontSize: 12.5, color: C.textDim }}>
+                      {estSeanceCourse(p) ? `Course · ≈ ${estimerCourse(p.course_blocs || []).minutes} min${p.plan_semaine ? ` · semaine ${p.plan_semaine}/4` : ""}` : `${(p.programme_exercices || []).length} exercices · ${(p.programme_exercices || []).reduce((sum, ex) => sum + (ex.sets || 0), 0)} séries`}
                     </div>
-                  </div>
-                  <div style={{ fontSize: 13.5, color: C.textMuted, marginBottom: 6 }}>{p.muscle}</div>
-                  <div style={{ fontSize: 12.5, color: C.textDim }}>
-                    {estSeanceCourse(p) ? `Course · ≈ ${estimerCourse(p.course_blocs || []).minutes} min${p.plan_semaine ? ` · semaine ${p.plan_semaine}/4` : ""}` : `${(p.programme_exercices || []).length} exercices · ${(p.programme_exercices || []).reduce((sum, ex) => sum + (ex.sets || 0), 0)} séries`}
-                  </div>
-                  {p.updated_at && (
-                    <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Modifié le {formatDateDisplay(p.updated_at)}</div>
-                  )}
-                </Card>
+                    {p.updated_at && (
+                      <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Modifié le {formatDateDisplay(p.updated_at)}</div>
+                    )}
+                  </Card>
+                </GlisserSupprimer>
               );
               return (
                 <>
@@ -819,27 +827,28 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
               <Card><EtatVide icone={RotateCcw} texte={"Aucune routine de mobilité pour ce client"} /></Card>
             ) : (
               routinesMobilite.map((r) => (
-                <Card key={r.id}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <div>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
-                      <div style={{ fontSize: 11.5, color: C.textMuted }}>
-                        {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                <GlisserSupprimer key={r.id} onSupprimer={() => supprimerRoutineMobilite(r.id)}>
+                  <Card>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                      <div>
+                        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
+                        <div style={{ fontSize: 11.5, color: C.textMuted }}>
+                          {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                        </div>
+                        <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
+                          {JOURS_SEMAINE.map((j) => (
+                            <span key={j} style={{ fontSize: 11, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : C.surface, color: r.jours.includes(j) ? C.blue : C.textDim }}>
+                              {JOURS_SEMAINE_LABEL[j]}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                      <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
-                        {JOURS_SEMAINE.map((j) => (
-                          <span key={j} style={{ fontSize: 11, fontWeight: 700, padding: "3px 6px", borderRadius: 6, background: r.jours.includes(j) ? C.blueSoft : C.surface, color: r.jours.includes(j) ? C.blue : C.textDim }}>
-                            {JOURS_SEMAINE_LABEL[j]}
-                          </span>
-                        ))}
+                      <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                        <button onClick={() => { setEditingRoutine(r); setShowRoutineModal(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
                       </div>
                     </div>
-                    <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                      <button onClick={() => { setEditingRoutine(r); setShowRoutineModal(true); }} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.blue, borderRadius: 8, padding: "6px 10px", fontSize: 11 }}>Modifier</button>
-                      <button onClick={() => supprimerRoutineMobilite(r.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={14} /></button>
-                    </div>
-                  </div>
-                </Card>
+                  </Card>
+                </GlisserSupprimer>
               ))
             )}
             {showRoutineModal && (

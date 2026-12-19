@@ -1,4 +1,5 @@
-import { FileText, Trash2, Upload, Zap } from "lucide-react";
+import { FileText, Upload, Zap } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useRef, useState } from "react";
 import { Card, IconBadge, SectionHead, SqueletteListe } from "../components/ui";
 import { SIGNED_URL_EXPIRY } from "../lib/api";
@@ -55,7 +56,7 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
   };
 
   const remove = async (id) => {
-    if (!(await demanderConfirmation("Supprimer ce document ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer ce document ?"))) return;
     try {
       const { error } = await supabase.from("documents_coach").delete().eq("id", id);
       if (error) throw error;
@@ -104,14 +105,15 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
               {documents.map((d) => {
                 const c = clients.find((cl) => cl.id === d.client_id);
                 return (
-                  <Card key={d.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 12 }}>
-                    <IconBadge icon={FileText} color="#7FA0FF" size={42} iconSize={20} />
-                    <div style={{ flex: 1, textAlign: "left" }}>
-                      <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600 }}>{d.nom}</div>
-                      <div style={{ fontSize: 12.5, color: C.textMuted }}>{c ? `${c.prenom} ${c.nom}` : "Tous les clients"}</div>
-                    </div>
-                    <button onClick={() => remove(d.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-                  </Card>
+                  <GlisserSupprimer key={d.id} onSupprimer={() => remove(d.id)}>
+                    <Card style={{ display: "flex", alignItems: "center", gap: 10, padding: 12 }}>
+                      <IconBadge icon={FileText} color="#7FA0FF" size={42} iconSize={20} />
+                      <div style={{ flex: 1, textAlign: "left" }}>
+                        <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600 }}>{d.nom}</div>
+                        <div style={{ fontSize: 12.5, color: C.textMuted }}>{c ? `${c.prenom} ${c.nom}` : "Tous les clients"}</div>
+                      </div>
+                    </Card>
+                  </GlisserSupprimer>
                 );
               })}
             </div>

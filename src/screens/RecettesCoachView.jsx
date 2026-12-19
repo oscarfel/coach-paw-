@@ -291,7 +291,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   const ouvrir = (r, envoyer = false) => { setActions(null); setEnvoiDirect(envoyer); setEdition(r); };
   const supprimer = async (r) => {
     setActions(null);
-    if (!(await demanderConfirmation(`Supprimer la recette « ${r.nom} » ?${r.envoyee !== false ? " Le client ne la verra plus." : ""}`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer la recette « ${r.nom} » ?${r.envoyee !== false ? " Le client ne la verra plus." : ""}`))) return;
     const res = await supprimerLignes("recettes", r.id);
     if (!res.ok) { fireToast(res.message); return; }
     setRecettes((p) => p.filter((x) => x.id !== r.id));

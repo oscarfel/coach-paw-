@@ -1,4 +1,5 @@
-import { Calendar, ChevronRight, Footprints, Plus, Send, Trash2, User, Users } from "lucide-react";
+import { Calendar, ChevronRight, Footprints, Plus, Send, User, Users } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useState } from "react";
 import { PastillesCourse, SchemaBlocsCourse } from "../components/course";
 import { ChoixDeroulant } from "../components/feuilles";
@@ -64,7 +65,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
   };
 
   const supprimer = async (table, item) => {
-    if (!(await demanderConfirmation(`Supprimer « ${item.nom} » de ta bibliothèque ?`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer « ${item.nom} » de ta bibliothèque ?`))) return;
     const { error } = await supabase.from(table).delete().eq("id", item.id);
     if (error) { fireToast("Erreur suppression"); return; }
     load();
@@ -115,12 +116,11 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
   const plansFiltres = plans.filter((p) => (filtreNiveau === "tous" || p.niveau === filtreNiveau) && (filtreObjectif === "tous" || p.objectif === filtreObjectif));
   const btnPrincipal = { background: "linear-gradient(135deg,#3AD6A0,#1FA97C)", border: "none", color: "#06171F", borderRadius: 18, padding: "14px 10px", fontWeight: 900, fontSize: 14.5, boxShadow: "0 6px 20px rgba(58,214,160,0.35)", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
   const btnSecond = { background: "rgba(58,214,160,0.1)", border: "1.5px solid rgba(58,214,160,0.7)", color: VERT, borderRadius: 18, padding: "14px 10px", fontWeight: 900, fontSize: 14.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
-  const actions = (onEnvoyer, libelle, onSuppr) => (
+  const actions = (onEnvoyer, libelle) => (
     <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
       <button onClick={onEnvoyer} style={{ flex: 1, background: "rgba(58,214,160,0.12)", border: "1px solid rgba(58,214,160,0.6)", color: VERT, borderRadius: 12, padding: "10px", fontWeight: 800, fontSize: 13.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
         <Send size={14} /> {libelle}
       </button>
-      <button onClick={onSuppr} style={{ width: 42, background: "rgba(255,93,108,0.08)", border: "1px solid rgba(255,93,108,0.45)", color: C.red, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }} aria-label="Supprimer"><Trash2 size={15} /></button>
     </div>
   );
 
@@ -172,35 +172,37 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
                 const maxMin = Math.max(1, ...minSemaines);
                 const colN = couleurNiveau[p.niveau] || VERT;
                 return (
-                  <Card key={p.id} style={{ padding: 14, border: `1px solid ${colN}55` }}>
-                    <div onClick={() => setEditionPlan(p)} style={{ cursor: "pointer" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <IconBadge icon={Calendar} color={colN} size={40} iconSize={19} />
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</div>
-                          <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
-                            {pastille(COURSE_NIVEAUX[p.niveau] || p.niveau, colN, `${colN}22`)}
-                            {pastille(COURSE_OBJECTIFS[p.objectif]?.label || p.objectif, "#8CBEFF", "rgba(140,190,255,0.14)")}
-                            {pastille(`${p.seances_par_semaine || "?"}×/sem`)}
-                            {pastille(`Mois ${p.mois || 1}`)}
+                  <GlisserSupprimer key={p.id} onSupprimer={() => supprimer("plans_course_modeles", p)}>
+                    <Card style={{ padding: 14, border: `1px solid ${colN}55` }}>
+                      <div onClick={() => setEditionPlan(p)} style={{ cursor: "pointer" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <IconBadge icon={Calendar} color={colN} size={40} iconSize={19} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</div>
+                            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
+                              {pastille(COURSE_NIVEAUX[p.niveau] || p.niveau, colN, `${colN}22`)}
+                              {pastille(COURSE_OBJECTIFS[p.objectif]?.label || p.objectif, "#8CBEFF", "rgba(140,190,255,0.14)")}
+                              {pastille(`${p.seances_par_semaine || "?"}×/sem`)}
+                              {pastille(`Mois ${p.mois || 1}`)}
+                            </div>
                           </div>
+                          <ChevronRight size={16} color={C.textDim} />
                         </div>
-                        <ChevronRight size={16} color={C.textDim} />
+                        {/* volume des 4 semaines */}
+                        <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 34, marginTop: 12 }}>
+                          {minSemaines.map((m, i) => (
+                            <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, height: "100%", justifyContent: "flex-end" }}>
+                              <span style={{ width: "100%", height: `${Math.max(12, (m / maxMin) * 100)}%`, borderRadius: "5px 5px 2px 2px", background: i === 3 ? "#F5B833" : colN, opacity: i === 3 ? 0.8 : 0.55 + i * 0.15, boxShadow: `0 0 6px ${colN}44` }} />
+                            </div>
+                          ))}
+                        </div>
+                        <div style={{ display: "flex", gap: 6, marginTop: 3 }}>
+                          {minSemaines.map((m, i) => <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>S{i + 1} · {m}′</span>)}
+                        </div>
                       </div>
-                      {/* volume des 4 semaines */}
-                      <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 34, marginTop: 12 }}>
-                        {minSemaines.map((m, i) => (
-                          <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, height: "100%", justifyContent: "flex-end" }}>
-                            <span style={{ width: "100%", height: `${Math.max(12, (m / maxMin) * 100)}%`, borderRadius: "5px 5px 2px 2px", background: i === 3 ? "#F5B833" : colN, opacity: i === 3 ? 0.8 : 0.55 + i * 0.15, boxShadow: `0 0 6px ${colN}44` }} />
-                          </div>
-                        ))}
-                      </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: 3 }}>
-                        {minSemaines.map((m, i) => <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>S{i + 1} · {m}′</span>)}
-                      </div>
-                    </div>
-                    {actions(() => setAssigner({ type: "plan", item: p }), "Assigner à un client", () => supprimer("plans_course_modeles", p))}
-                  </Card>
+                      {actions(() => setAssigner({ type: "plan", item: p }), "Assigner à un client")}
+                    </Card>
+                  </GlisserSupprimer>
                 );
               })}
             </div>
@@ -217,20 +219,22 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {modeles.map((m) => (
-                <Card key={m.id} style={{ padding: 14, border: "1px solid rgba(58,214,160,0.35)" }}>
-                  <div onClick={() => setEdition(m)} style={{ cursor: "pointer" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                      <IconBadge icon={Footprints} color={VERT} size={40} iconSize={19} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.nom}</div>
-                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 3 }}><PastillesCourse blocs={m.course_blocs || []} /></div>
+                <GlisserSupprimer key={m.id} onSupprimer={() => supprimer("programmes_modeles", m)}>
+                  <Card style={{ padding: 14, border: "1px solid rgba(58,214,160,0.35)" }}>
+                    <div onClick={() => setEdition(m)} style={{ cursor: "pointer" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                        <IconBadge icon={Footprints} color={VERT} size={40} iconSize={19} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.nom}</div>
+                          <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 3 }}><PastillesCourse blocs={m.course_blocs || []} /></div>
+                        </div>
+                        <ChevronRight size={16} color={C.textDim} />
                       </div>
-                      <ChevronRight size={16} color={C.textDim} />
+                      <SchemaBlocsCourse blocs={m.course_blocs || []} hauteur={26} />
                     </div>
-                    <SchemaBlocsCourse blocs={m.course_blocs || []} hauteur={26} />
-                  </div>
-                  {actions(() => setAssigner({ type: "seance", item: m }), "Envoyer à un client", () => supprimer("programmes_modeles", m))}
-                </Card>
+                    {actions(() => setAssigner({ type: "seance", item: m }), "Envoyer à un client")}
+                  </Card>
+                </GlisserSupprimer>
               ))}
             </div>
           )}

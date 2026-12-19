@@ -1,4 +1,5 @@
-import { Check, ChevronDown, ChevronRight, ClipboardList, Download, Edit3, Flame, LayoutDashboard, MoreVertical, Plus, ScanLine, Trash2, X, ChefHat } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ClipboardList, Download, Edit3, Flame, LayoutDashboard, MoreVertical, Plus, ScanLine, X, ChefHat } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useRef, useState } from "react";
 import { ScannerCodeBarres } from "../components/ScannerCodeBarres";
 import { FeuilleBas, OptionFeuille } from "../components/feuilles";
@@ -26,10 +27,12 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
     if (a.idPerso) await supprimerAlimentPerso(a.idPerso); // déplacé : plus de doublon dans « Mes aliments »
     fireToast(`« ${a.nom} » déplacé dans les aliments du coach · visible par tes clients`, "green");
   };
-  const [confirmSupprPerso, setConfirmSupprPerso] = useState(null);
+  const supprimerItem = async (it) => {
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer « ${it.nom} » de ce repas ?`))) return;
+    await onRemove(meal.key, it.id);
+  };
   const supprimerPerso = async (r) => {
-    if (confirmSupprPerso !== r.idPerso) { setConfirmSupprPerso(r.idPerso); return; }
-    setConfirmSupprPerso(null);
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer « ${r.nom} » de tes aliments ?`))) return;
     const res = await supprimerAlimentPerso(r.idPerso);
     if (!res.ok) { fireToast(res.message); return; }
     setSearchResults((liste) => liste.filter((x) => x.idPerso !== r.idPerso));
@@ -135,7 +138,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
   };
 
   const supprimerRecette = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette recette ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette recette ?"))) return;
     await supabase.from("recettes_personnelles").delete().eq("id", id);
     setMesRecettes((prev) => prev.filter((r) => r.id !== id));
   };
@@ -474,27 +477,25 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
       {(
         <div style={{ padding: "0 14px 14px", display: "flex", flexDirection: "column", gap: 9 }}>
           {items.map((it) => (
-            <div
-              key={it.id}
-              onClick={() => { setEditingItem(it); setEditGrams(String(it.grams)); }}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "11px 12px 11px 14px", cursor: "pointer" }}
-            >
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.nom}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
-                  <span style={{ color: C.textMuted, fontWeight: 600 }}>{it.grams} g</span>
-                  <span style={{ color: "#7FA0FF" }}>P {it.prot}</span>
-                  <span style={{ color: "#F5C542" }}>G {it.gluc}</span>
-                  <span style={{ color: "#F28C38" }}>L {it.lip}</span>
+            <GlisserSupprimer key={it.id} rayon={14} onSupprimer={() => supprimerItem(it)}>
+              <div
+                onClick={() => { setEditingItem(it); setEditGrams(String(it.grams)); }}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "11px 12px 11px 14px", cursor: "pointer" }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.nom}</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
+                    <span style={{ color: C.textMuted, fontWeight: 600 }}>{it.grams} g</span>
+                    <span style={{ color: "#7FA0FF" }}>P {it.prot}</span>
+                    <span style={{ color: "#F5C542" }}>G {it.gluc}</span>
+                    <span style={{ color: "#F28C38" }}>L {it.lip}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                  <span style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{it.kcal}<span style={{ fontSize: 11, color: C.textMuted, fontWeight: 600 }}> kcal</span></span>
                 </div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                <span style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{it.kcal}<span style={{ fontSize: 11, color: C.textMuted, fontWeight: 600 }}> kcal</span></span>
-                <button onClick={(e) => { e.stopPropagation(); onRemove(meal.key, it.id); }} style={{ background: "transparent", border: "none", color: C.textDim, padding: 6, display: "flex" }}>
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            </div>
+            </GlisserSupprimer>
           ))}
           {editingItem && (
             <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 170, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={() => setEditingItem(null)}>
@@ -618,7 +619,8 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                 {searchResults.length > 0 && !selectedFood && (
                   <div style={{ marginTop: 6, maxHeight: 200, overflowY: "auto", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, background: "rgba(255,255,255,0.04)" }}>
                     {searchResults.map((r, i) => (
-                      <div key={i} style={{ display: "flex", alignItems: "center", borderBottom: i < searchResults.length - 1 ? `1px solid ${C.cardBorderLight}` : "none" }}>
+                      <GlisserSupprimer key={i} rayon={12} actif={r.source === "Mes aliments" && !!r.idPerso} onSupprimer={() => supprimerPerso(r)}>
+                      <div style={{ display: "flex", alignItems: "center", borderBottom: i < searchResults.length - 1 ? `1px solid ${C.cardBorderLight}` : "none" }}>
                       <button
                         onClick={() => { setSelectedFood(r); setSearchResults([]); setSearchQuery(r.nom); if (r.poidsPortionSuggere) setPoidsPortion(String(r.poidsPortionSuggere)); }}
                         style={{ flex: 1, minWidth: 0, display: "block", textAlign: "left", background: "transparent", border: "none", padding: "11px 12px" }}
@@ -628,13 +630,6 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                           {Math.round(r.kcal)} kcal / 100g · <span style={{ color: r.source === "Mes aliments" ? C.amber : (r.source === "CIQUAL" ? C.green : C.blue) }}>{r.source}</span>
                         </div>
                       </button>
-                      {r.source === "Mes aliments" && r.idPerso && (
-                        <button type="button" onClick={(e) => { e.stopPropagation(); supprimerPerso(r); }} aria-label="Supprimer cet aliment perso"
-                          style={{ height: 34, minWidth: 34, marginRight: 6, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, padding: confirmSupprPerso === r.idPerso ? "0 10px" : 0,
-                            background: confirmSupprPerso === r.idPerso ? "rgba(255,93,108,0.22)" : "rgba(255,93,108,0.08)", border: "1.5px solid rgba(255,93,108,0.55)", color: C.red, fontSize: 12, fontWeight: 800 }}>
-                          <Trash2 size={15} />{confirmSupprPerso === r.idPerso ? "Supprimer ?" : null}
-                        </button>
-                      )}
                       {isCoach && coachIdAliments && r.source === "Mes aliments" && (
                         ajoutesCoach.includes(r.nom.toLowerCase()) ? (
                           <span style={{ width: 34, height: 34, marginRight: 8, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(58,214,160,0.15)", flexShrink: 0 }}><Check size={16} color={C.green} strokeWidth={3} /></span>
@@ -646,6 +641,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                         )
                       )}
                       </div>
+                      </GlisserSupprimer>
                     ))}
                   </div>
                 )}
@@ -868,13 +864,14 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                 })}
                 {recettesCoach.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && mesRecettes.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && <div style={{ fontSize: 12, fontWeight: 800, color: C.textMuted, marginTop: 4 }}>Mes recettes</div>}
                 {mesRecettes.filter((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))).map((r) => (
-                  <div key={r.id} style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <button onClick={() => utiliserRecette(r)} style={{ flex: 1, background: "transparent", border: "none", textAlign: "left" }}>
-                      <div style={{ fontSize: 13.5, color: C.text, fontWeight: 700 }}>{r.nom}</div>
-                      <div style={{ fontSize: 11, color: C.textDim }}>{r.items.length} aliment(s) · {Math.round(kcalRecette(r))} kcal</div>
-                    </button>
-                    <button onClick={() => supprimerRecette(r.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-                  </div>
+                  <GlisserSupprimer key={r.id} rayon={10} onSupprimer={() => supprimerRecette(r.id)}>
+                    <div style={{ background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <button onClick={() => utiliserRecette(r)} style={{ flex: 1, background: "transparent", border: "none", textAlign: "left" }}>
+                        <div style={{ fontSize: 13.5, color: C.text, fontWeight: 700 }}>{r.nom}</div>
+                        <div style={{ fontSize: 11, color: C.textDim }}>{r.items.length} aliment(s) · {Math.round(kcalRecette(r))} kcal</div>
+                      </button>
+                    </div>
+                  </GlisserSupprimer>
                 ))}
               </div>
             )}

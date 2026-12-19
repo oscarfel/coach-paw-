@@ -1,4 +1,5 @@
-import { ChevronRight, Dumbbell, VideoOff, Trash2, Video as VideoIcon, X, Pencil, Video } from "lucide-react";
+import { ChevronRight, Dumbbell, VideoOff, Video as VideoIcon, X, Pencil, Video } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useMemo, useState } from "react";
 import { Card, IconBadge, SectionHead, SectionLabel, SqueletteListe, EtatVide } from "../components/ui";
 import { VideoPlayer, VideoThumb } from "../components/video";
@@ -111,7 +112,7 @@ export function VODView({ coachId, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cet exercice de la bibliothèque ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cet exercice de la bibliothèque ?"))) return;
     try {
       const { error } = await supabase.from("exercices_bibliotheque").delete().eq("id", id);
       if (error) throw error;
@@ -138,46 +139,47 @@ export function VODView({ coachId, fireToast }) {
   const exercicesAffiches = enAttente ? sansVideo : (groupes.find(([g]) => g === selectedGroupeVOD)?.[1] || []);
 
   const renderExerciceRow = (ex) => (
-    <Card key={ex.id} style={{ padding: 12 }}>
-      {editingId === ex.id ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              type="text" autoFocus value={editingNom} onChange={(e) => setEditingNom(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") saveEdit(); }}
-              style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "8px 10px", color: C.text, fontSize: 14.5 }}
-            />
-            <button onClick={() => setEditingId(null)} style={{ background: "transparent", border: "none", color: C.textMuted }}><X size={16} /></button>
+    <GlisserSupprimer key={ex.id} actif={editingId !== ex.id} onSupprimer={() => remove(ex.id)}>
+      <Card style={{ padding: 12 }}>
+        {editingId === ex.id ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input
+                type="text" autoFocus value={editingNom} onChange={(e) => setEditingNom(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") saveEdit(); }}
+                style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "8px 10px", color: C.text, fontSize: 14.5 }}
+              />
+              <button onClick={() => setEditingId(null)} style={{ background: "transparent", border: "none", color: C.textMuted }}><X size={16} /></button>
+            </div>
+            <select value={editingGroupe} onChange={(e) => setEditingGroupe(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "8px 10px", color: C.text, fontSize: 14.5 }}>
+              {GROUPES_MUSCULAIRES.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+            <button onClick={saveEdit} style={{ background: C.blue, border: "none", borderRadius: 8, padding: "8px", color: "#FFFFFF", fontSize: 13.5, fontWeight: 700 }}>Enregistrer</button>
           </div>
-          <select value={editingGroupe} onChange={(e) => setEditingGroupe(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 8, padding: "8px 10px", color: C.text, fontSize: 14.5 }}>
-            {GROUPES_MUSCULAIRES.map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
-          <button onClick={saveEdit} style={{ background: C.blue, border: "none", borderRadius: 8, padding: "8px", color: "#FFFFFF", fontSize: 13.5, fontWeight: 700 }}>Enregistrer</button>
-        </div>
-      ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            onClick={() => ex.video_demo_url && setPreviewVideoUrl(ex.video_demo_url)}
-            style={{ width: 36, height: 36, borderRadius: 8, background: C.card, border: `1px solid ${C.cardBorderLight}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", cursor: ex.video_demo_url ? "pointer" : "default" }}
-          >
-            {ex.video_demo_url ? (
-              <VideoThumb url={ex.video_demo_url} />
-            ) : (
-              <Dumbbell size={16} color={C.textDim} />
-            )}
+        ) : (
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div
+              onClick={() => ex.video_demo_url && setPreviewVideoUrl(ex.video_demo_url)}
+              style={{ width: 36, height: 36, borderRadius: 8, background: C.card, border: `1px solid ${C.cardBorderLight}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", cursor: ex.video_demo_url ? "pointer" : "default" }}
+            >
+              {ex.video_demo_url ? (
+                <VideoThumb url={ex.video_demo_url} />
+              ) : (
+                <Dumbbell size={16} color={C.textDim} />
+              )}
+            </div>
+            <div style={{ flex: 1, fontSize: 14.5, color: C.text, fontWeight: 600 }}>
+              {ex.nom}
+              {enAttente && <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 500, marginTop: 2 }}>{ex.groupe_musculaire || "Autre"}</div>}
+            </div>
+            <button onClick={() => { setEditingVideoId(ex.id); setEditingVideoUrl(ex.video_demo_url || ""); }} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5 }}>
+              {ex.video_demo_url ? "Changer vidéo" : "+ Vidéo"}
+            </button>
+            <button onClick={() => startEdit(ex)} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 15 }}><Pencil size={15} /></button>
           </div>
-          <div style={{ flex: 1, fontSize: 14.5, color: C.text, fontWeight: 600 }}>
-            {ex.nom}
-            {enAttente && <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 500, marginTop: 2 }}>{ex.groupe_musculaire || "Autre"}</div>}
-          </div>
-          <button onClick={() => { setEditingVideoId(ex.id); setEditingVideoUrl(ex.video_demo_url || ""); }} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 12.5 }}>
-            {ex.video_demo_url ? "Changer vidéo" : "+ Vidéo"}
-          </button>
-          <button onClick={() => startEdit(ex)} style={{ background: "transparent", border: "none", color: C.textMuted, fontSize: 15 }}><Pencil size={15} /></button>
-          <button onClick={() => remove(ex.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-        </div>
-      )}
-    </Card>
+        )}
+      </Card>
+    </GlisserSupprimer>
   );
 
   return (

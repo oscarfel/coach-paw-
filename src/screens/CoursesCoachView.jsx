@@ -1,4 +1,5 @@
-import { Edit3, Folder, Plus, Send, ShoppingCart, Trash2, X } from "lucide-react";
+import { Edit3, Folder, Plus, Send, ShoppingCart, X } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useState } from "react";
 import { Card, Field, SectionHead, SqueletteListe } from "../components/ui";
 import { appelApi } from "../lib/api";
@@ -121,7 +122,7 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const supprimer = async (l) => {
-    if (!(await demanderConfirmation(`Supprimer « ${l.nom || "cette liste"} » ?`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer « ${l.nom || "cette liste"} » ?`))) return;
     const { error } = await supabase.from("listes_courses").delete().eq("id", l.id);
     if (error) { fireToast("Erreur suppression"); return; }
     setListes((prev) => prev.filter((x) => x.id !== l.id));
@@ -214,21 +215,22 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {modeles.map((m) => (
-              <div key={m.id} style={{ borderRadius: 16, padding: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(245,184,51,0.35)" }}>
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{m.nom || "Liste sans nom"}</div>
-                    <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 2 }}>{(m.items || []).length} article{(m.items || []).length > 1 ? "s" : ""}</div>
+              <GlisserSupprimer key={m.id} rayon={16} onSupprimer={() => supprimer(m)}>
+                <div style={{ borderRadius: 16, padding: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(245,184,51,0.35)" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{m.nom || "Liste sans nom"}</div>
+                      <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 2 }}>{(m.items || []).length} article{(m.items || []).length > 1 ? "s" : ""}</div>
+                    </div>
+                    <button onClick={() => modifier(m)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 10, padding: 7, display: "flex" }}><Edit3 size={15} /></button>
                   </div>
-                  <button onClick={() => modifier(m)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 10, padding: 7, display: "flex" }}><Edit3 size={15} /></button>
-                  <button onClick={() => supprimer(m)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 10, padding: 7, display: "flex" }}><Trash2 size={15} /></button>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>{resumeCategories(m.items)}</div>
+                  <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                    <select style={{ ...selectStyle, flex: 1, padding: "9px 10px", fontSize: 14 }} value={cibleParModele[m.id] || "tous"} onChange={(e) => setCibleParModele((p) => ({ ...p, [m.id]: e.target.value }))}>{optionsCible}</select>
+                    <button onClick={() => envoyerModele(m)} style={{ ...btnPrimaire, padding: "9px 14px", fontSize: 14, display: "flex", alignItems: "center", gap: 6 }}><Send size={14} /> Envoyer</button>
+                  </div>
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>{resumeCategories(m.items)}</div>
-                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                  <select style={{ ...selectStyle, flex: 1, padding: "9px 10px", fontSize: 14 }} value={cibleParModele[m.id] || "tous"} onChange={(e) => setCibleParModele((p) => ({ ...p, [m.id]: e.target.value }))}>{optionsCible}</select>
-                  <button onClick={() => envoyerModele(m)} style={{ ...btnPrimaire, padding: "9px 14px", fontSize: 14, display: "flex", alignItems: "center", gap: 6 }}><Send size={14} /> Envoyer</button>
-                </div>
-              </div>
+              </GlisserSupprimer>
             ))}
           </div>
         )}
@@ -241,14 +243,15 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
             {envoyees.map((l) => (
-              <div key={l.id} style={{ ...ROW_STYLE, alignItems: "flex-start" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text }}>{l.nom || "Liste de courses"}</div>
-                  <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 2 }}>→ {nomCible(l.client_id)} · {(l.items || []).length} articles{l.updated_at ? ` · ${formatDateDisplay(String(l.updated_at).slice(0, 10))}` : ""}</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>{resumeCategories(l.items)}</div>
+              <GlisserSupprimer key={l.id} rayon={16} onSupprimer={() => supprimer(l)}>
+                <div style={{ ...ROW_STYLE, alignItems: "flex-start" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text }}>{l.nom || "Liste de courses"}</div>
+                    <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 2 }}>→ {nomCible(l.client_id)} · {(l.items || []).length} articles{l.updated_at ? ` · ${formatDateDisplay(String(l.updated_at).slice(0, 10))}` : ""}</div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>{resumeCategories(l.items)}</div>
+                  </div>
                 </div>
-                <button onClick={() => supprimer(l)} style={{ background: "transparent", border: "none", color: C.textDim, padding: 6, display: "flex" }}><Trash2 size={15} /></button>
-              </div>
+              </GlisserSupprimer>
             ))}
           </div>
         )}

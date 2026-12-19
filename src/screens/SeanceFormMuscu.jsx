@@ -185,7 +185,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
 
   const removeExercice = async (idx) => {
     const nomEx = exercices[idx]?.nom || "cet exercice";
-    if (!(await demanderConfirmation(`Supprimer "${nomEx}" de la séance ?`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer "${nomEx}" de la séance ?`))) return;
     const uid = exercices[idx]?.uid;
     setSelectedForSuperset((prev) => prev.filter((x) => x !== uid));
     setExpandedIdx(null);
@@ -264,7 +264,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
   const listeOrdonnee = () => exercices.map((ex, i) => ({ ...ex, ordre: i }));
   const supprimerSeance = async () => {
     if (!editingProgramme?.id) return;
-    if (!(await demanderConfirmation(`Supprimer définitivement la séance « ${editingProgramme.nom || nom} » ?${estModele ? "" : " Le client ne la verra plus dans son programme."}`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer définitivement la séance « ${editingProgramme.nom || nom} » ?${estModele ? "" : " Le client ne la verra plus dans son programme."}`))) return;
     setSaving(true);
     const res = await supprimerLignes(estModele ? "programmes_modeles" : "programmes", editingProgramme.id);
     setSaving(false);

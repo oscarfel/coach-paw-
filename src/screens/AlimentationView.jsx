@@ -1,4 +1,5 @@
-import { ClipboardList, Folder, Pill, Plus, Send, ShoppingCart, Trash2, X, ChefHat } from "lucide-react";
+import { ClipboardList, Folder, Pill, Plus, Send, ShoppingCart, X, ChefHat } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useState } from "react";
 import { Card, IconBadge, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
 import { C } from "../lib/theme";
@@ -98,7 +99,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerRecette = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette recette ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette recette ?"))) return;
     await supabase.from("recettes").delete().eq("id", id);
     setRecettes((prev) => prev.filter((r) => r.id !== id));
   };
@@ -130,7 +131,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerListeCourses = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette liste ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette liste ?"))) return;
     await supabase.from("listes_courses").delete().eq("id", id);
     setListesCourses((prev) => prev.filter((l) => l.id !== id));
   };
@@ -152,7 +153,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
   };
 
   const supprimerSupplement = async (id) => {
-    if (!(await demanderConfirmation("Supprimer ce supplément ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer ce supplément ?"))) return;
     await supabase.from("listes_supplements").delete().eq("id", id);
     setSupplements((prev) => prev.filter((s) => s.id !== id));
   };
@@ -223,32 +224,33 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
                 {recettesBrouillons.map((r) => (
-                  <Card key={r.id} style={{ padding: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{r.nom}</div>
-                      <button onClick={() => supprimerRecette(r.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-                    </div>
-                    {r.description && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 6, marginBottom: 8 }}>{r.description}</div>}
-                    <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-                      <select
-                        value={cibleEnvoiParRecette[r.id] || "tous"}
-                        onChange={(e) => setCibleEnvoiParRecette((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                        style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "8px 10px", color: C.text, fontSize: 14 }}
-                      >
-                        <option value="tous">Tous mes clients</option>
-                        {clients.map((c) => (
-                          <option key={c.id} value={c.id}>{c.prenom} {c.nom}</option>
-                        ))}
-                      </select>
-                      <button
-                        onClick={() => envoyerRecette(r)}
-                        disabled={envoyingRecetteId === r.id}
-                        style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 14, opacity: envoyingRecetteId === r.id ? 0.6 : 1 }}
-                      >
-                        {envoyingRecetteId === r.id ? "Envoi..." : "Envoyer"}
-                      </button>
-                    </div>
-                  </Card>
+                  <GlisserSupprimer key={r.id} onSupprimer={() => supprimerRecette(r.id)}>
+                    <Card style={{ padding: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{r.nom}</div>
+                      </div>
+                      {r.description && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 6, marginBottom: 8 }}>{r.description}</div>}
+                      <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                        <select
+                          value={cibleEnvoiParRecette[r.id] || "tous"}
+                          onChange={(e) => setCibleEnvoiParRecette((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                          style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "8px 10px", color: C.text, fontSize: 14 }}
+                        >
+                          <option value="tous">Tous mes clients</option>
+                          {clients.map((c) => (
+                            <option key={c.id} value={c.id}>{c.prenom} {c.nom}</option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() => envoyerRecette(r)}
+                          disabled={envoyingRecetteId === r.id}
+                          style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 14, opacity: envoyingRecetteId === r.id ? 0.6 : 1 }}
+                        >
+                          {envoyingRecetteId === r.id ? "Envoi..." : "Envoyer"}
+                        </button>
+                      </div>
+                    </Card>
+                  </GlisserSupprimer>
                 ))}
               </div>
             )}
@@ -259,16 +261,17 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {recettesEnvoyees.map((r) => (
-                  <Card key={r.id} style={{ padding: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{r.nom}</div>
-                        <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{nomClient(r.client_id)}</div>
+                  <GlisserSupprimer key={r.id} onSupprimer={() => supprimerRecette(r.id)}>
+                    <Card style={{ padding: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{r.nom}</div>
+                          <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{nomClient(r.client_id)}</div>
+                        </div>
                       </div>
-                      <button onClick={() => supprimerRecette(r.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-                    </div>
-                    {r.description && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 6 }}>{r.description}</div>}
-                  </Card>
+                      {r.description && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 6 }}>{r.description}</div>}
+                    </Card>
+                  </GlisserSupprimer>
                 ))}
               </div>
             )}
@@ -316,13 +319,14 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {listesCourses.map((l) => (
-              <Card key={l.id} style={{ padding: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
-                  <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{nomClient(l.client_id)}</div>
-                  <button onClick={() => supprimerListeCourses(l.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-                </div>
-                <div style={{ fontSize: 13.5, color: C.textMuted }}>{(l.items || []).join(" · ")}</div>
-              </Card>
+              <GlisserSupprimer key={l.id} onSupprimer={() => supprimerListeCourses(l.id)}>
+                <Card style={{ padding: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{nomClient(l.client_id)}</div>
+                  </div>
+                  <div style={{ fontSize: 13.5, color: C.textMuted }}>{(l.items || []).join(" · ")}</div>
+                </Card>
+              </GlisserSupprimer>
             ))}
           </div>
         )}
@@ -352,14 +356,15 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {supplements.map((s) => (
-            <Card key={s.id} style={{ padding: 12, display: "flex", alignItems: "center", gap: 10 }}>
-              <IconBadge icon={Pill} color="#3AD6A0" size={42} iconSize={20} />
-              <div style={{ flex: 1, textAlign: "left" }}>
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{s.nom}</div>
-                <div style={{ fontSize: 12.5, color: C.textDim }}>{nomClient(s.client_id)}{s.note ? ` · ${s.note}` : ""}</div>
-              </div>
-              <button onClick={() => supprimerSupplement(s.id)} style={{ background: "transparent", border: "none", color: C.red }}><Trash2 size={15} /></button>
-            </Card>
+            <GlisserSupprimer key={s.id} onSupprimer={() => supprimerSupplement(s.id)}>
+              <Card style={{ padding: 12, display: "flex", alignItems: "center", gap: 10 }}>
+                <IconBadge icon={Pill} color="#3AD6A0" size={42} iconSize={20} />
+                <div style={{ flex: 1, textAlign: "left" }}>
+                  <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{s.nom}</div>
+                  <div style={{ fontSize: 12.5, color: C.textDim }}>{nomClient(s.client_id)}{s.note ? ` · ${s.note}` : ""}</div>
+                </div>
+              </Card>
+            </GlisserSupprimer>
           ))}
         </div>
       )}

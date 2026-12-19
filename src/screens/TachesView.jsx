@@ -1,4 +1,5 @@
-import { Check, ClipboardList, Plus, Trash2 } from "lucide-react";
+import { Check, ClipboardList, Plus } from "lucide-react";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useState } from "react";
 import { MiniDatePicker } from "../components/MiniDatePicker";
 import { Card, PillButton, SectionHead, SqueletteListe, EtatVide } from "../components/ui";
@@ -66,7 +67,7 @@ export function TachesView({ coachId, fireToast }) {
   };
 
   const remove = async (id) => {
-    if (!(await demanderConfirmation("Supprimer cette tâche ?"))) return;
+    if (!(await demanderConfirmation("Veux-tu vraiment supprimer cette tâche ?"))) return;
     try {
       const { error } = await supabase.from("taches").delete().eq("id", id);
       if (error) throw error;
@@ -107,21 +108,20 @@ export function TachesView({ coachId, fireToast }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {filtered.map((t) => (
-            <Card key={t.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: 16, ...(t.statut === "termine" ? { border: "1.5px solid rgba(58,214,160,0.6)", boxShadow: "0 0 18px rgba(58,214,160,0.3), 0 10px 28px rgba(0,0,0,0.4)" } : {}) }}>
-              <button
-                onClick={() => toggleStatut(t)}
-                style={{ width: 24, height: 24, borderRadius: "50%", border: `2px solid ${t.statut === "termine" ? C.green : C.cardBorderLight}`, background: t.statut === "termine" ? C.green : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-              >
-                {t.statut === "termine" && <Check size={13} color="#FFFFFF" />}
-              </button>
-              <div style={{ flex: 1, cursor: "pointer" }} onClick={() => openEdit(t)}>
-                <div style={{ fontSize: 16, color: t.statut === "termine" ? C.textMuted : C.text, fontWeight: 700, textAlign: "left", textDecoration: t.statut === "termine" ? "line-through" : "none" }}>{t.titre}</div>
-                {t.date_echeance && <span style={{ display: "inline-block", fontSize: 12.5, color: "#F5C542", fontWeight: 700, background: "rgba(245,197,66,0.14)", borderRadius: 999, padding: "3px 10px", marginTop: 6 }}>{formatDateDisplay(t.date_echeance)}</span>}
-              </div>
-              <button onClick={() => remove(t.id)} style={{ background: "transparent", border: "none", color: C.red }}>
-                <Trash2 size={15} />
-              </button>
-            </Card>
+            <GlisserSupprimer key={t.id} onSupprimer={() => remove(t.id)}>
+              <Card style={{ display: "flex", alignItems: "center", gap: 14, padding: 16, ...(t.statut === "termine" ? { border: "1.5px solid rgba(58,214,160,0.6)", boxShadow: "0 0 18px rgba(58,214,160,0.3), 0 10px 28px rgba(0,0,0,0.4)" } : {}) }}>
+                <button
+                  onClick={() => toggleStatut(t)}
+                  style={{ width: 24, height: 24, borderRadius: "50%", border: `2px solid ${t.statut === "termine" ? C.green : C.cardBorderLight}`, background: t.statut === "termine" ? C.green : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+                >
+                  {t.statut === "termine" && <Check size={13} color="#FFFFFF" />}
+                </button>
+                <div style={{ flex: 1, cursor: "pointer" }} onClick={() => openEdit(t)}>
+                  <div style={{ fontSize: 16, color: t.statut === "termine" ? C.textMuted : C.text, fontWeight: 700, textAlign: "left", textDecoration: t.statut === "termine" ? "line-through" : "none" }}>{t.titre}</div>
+                  {t.date_echeance && <span style={{ display: "inline-block", fontSize: 12.5, color: "#F5C542", fontWeight: 700, background: "rgba(245,197,66,0.14)", borderRadius: 999, padding: "3px 10px", marginTop: 6 }}>{formatDateDisplay(t.date_echeance)}</span>}
+                </div>
+              </Card>
+            </GlisserSupprimer>
           ))}
         </div>
       )}

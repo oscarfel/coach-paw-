@@ -15,7 +15,7 @@ export function PlanCourseCoachView({ client, programmesPlan, seances, onBack, o
   const [edition, setEdition] = useState(null);
   const [suppression, setSuppression] = useState(false);
   const supprimerPlan = async () => {
-    if (!(await demanderConfirmation(`Supprimer tout le plan course du mois de ${client.prenom || "ce client"} (${programmesPlan.length} séances) ? Les résultats déjà saisis par le client restent dans son historique.`))) return;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer tout le plan course du mois de ${client.prenom || "ce client"} (${programmesPlan.length} séances) ? Les résultats déjà saisis par le client restent dans son historique.`))) return;
     setSuppression(true);
     const ids = programmesPlan.map((p) => p.id);
     const res = await supprimerLignes("programmes", ids);
