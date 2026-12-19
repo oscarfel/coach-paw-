@@ -118,6 +118,9 @@ export const FontImports = () => (
     /* Le liseré dépasse de 1px : dans une carte qui défile, il créait un défilement sur le côté
        (et restait collé au contenu). Ces cartes gardent leur bordure normale. */
     [data-carte][style*="overflow-y: auto"]::before, [data-carte][style*="overflow: hidden auto"]::before { content: none; }
+    /* Glisser pour supprimer : la poubelle frétille quand on peut relâcher */
+    @keyframes poubelleIn { 0% { transform: rotate(0) scale(.8); } 30% { transform: rotate(-16deg) scale(1.2); } 60% { transform: rotate(12deg) scale(1.1); } 80% { transform: rotate(-6deg); } 100% { transform: none; } }
+    .cw-poubelle { animation: poubelleIn .42s ease-out; }
     /* Barres de progression : se remplissent à l'affichage */
     .cw-barre { animation: barreIn .9s cubic-bezier(.2,.8,.2,1) backwards; }
     /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */

@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { aDejaGlisse, demoGlisserAFaire, noterGlisse } from "../lib/glisser";
 import { C } from "../lib/theme";
 
-// Ligne ou carte que l'on supprime en la glissant vers la droite (remplace les poubelles).
+// Ligne ou carte que l'on supprime en la glissant vers la gauche (remplace les poubelles).
 // Le fond rouge « Supprimer » se découvre ; assez loin, il s'allume, et au relâchement
 // `onSupprimer` est appelé : c'est lui qui demande la confirmation (demanderConfirmation).
 // `rayon` = arrondi de la ligne. Le défilement vertical et les appuis restent normaux.
 export function GlisserSupprimer({ onSupprimer, rayon = 20, actif = true, style, children }) {
-  const [dx, setDx] = useState(0);
+  const [dx, setDx] = useState(0); // distance glissée vers la gauche (positive)
   const [enMain, setEnMain] = useState(false); // le doigt tient la ligne : pas de transition
   const zone = useRef(null);
   const geste = useRef(null);
@@ -39,9 +39,9 @@ export function GlisserSupprimer({ onSupprimer, rayon = 20, actif = true, style,
   const bouge = (e) => {
     const g = geste.current;
     if (!g || g.id !== e.pointerId) return;
-    const ex = e.clientX - g.x, ey = e.clientY - g.y;
+    const ex = g.x - e.clientX, ey = e.clientY - g.y;
     if (!g.glisse) {
-      if (Math.abs(ey) > 10 || ex < -10) { geste.current = null; return; } // défilement, ou vers la gauche
+      if (Math.abs(ey) > 10 || ex < -10) { geste.current = null; return; } // défilement, ou vers la droite
       if (ex < 10 || ex < Math.abs(ey) * 1.3) return;
       g.glisse = true;
       g.x = e.clientX;
@@ -83,14 +83,14 @@ export function GlisserSupprimer({ onSupprimer, rayon = 20, actif = true, style,
       style={{ position: "relative", borderRadius: rayon, touchAction: "pan-y", overflow: dx > 0 ? "hidden" : "visible", userSelect: enMain ? "none" : undefined, WebkitUserSelect: enMain ? "none" : undefined, ...style }}
     >
       <div aria-hidden="true" style={{
-        position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(0, dx - 6), borderRadius: rayon, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
-        background: pret ? C.red : "rgba(255,93,108,0.28)", color: pret ? "#FFFFFF" : C.red, transition: enMain ? "background .15s, color .15s" : "width .28s cubic-bezier(.2,.8,.2,1), background .15s",
+        position: "absolute", right: 0, top: 0, bottom: 0, width: Math.max(0, dx - 6), borderRadius: rayon, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
+        background: pret ? C.red : "rgba(255,93,108,0.28)", color: pret ? "#FFFFFF" : C.red, transition: enMain ? "background .15s, color .15s" : "width .38s cubic-bezier(.2,.9,.3,1.25), background .15s",
       }}>
         <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap", opacity: Math.min(1, dx / 60), transform: `scale(${pret ? 1.12 : 0.92})`, transition: "transform .18s cubic-bezier(.2,.9,.3,1.5)" }}>
-          <Trash2 size={18} />{dx > 84 && "Supprimer"}
+          <Trash2 size={18} className={pret ? "cw-poubelle" : undefined} />{dx > 84 && "Supprimer"}
         </span>
       </div>
-      <div style={{ transform: dx > 0 ? `translateX(${dx}px)` : "none", transition: enMain ? "none" : "transform .28s cubic-bezier(.2,.8,.2,1)" }}>
+      <div style={{ transform: dx > 0 ? `translateX(${-dx}px)` : "none", transition: enMain ? "none" : "transform .38s cubic-bezier(.2,.9,.3,1.25)" }}>
         {children}
       </div>
     </div>
