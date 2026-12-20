@@ -1,9 +1,11 @@
 import { Check, Dumbbell, GripVertical, Plus, Trash2, X, Zap, Footprints, Flame, Target } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CaseChoix, ChoixDeroulant, FeuilleBas, OptionFeuille } from "../components/feuilles";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { ExercicePickerInline, RPEPickerModal, RepRangePickerModal, RepoPickerModal, TempoPickerModal } from "../components/muscuChoix";
 import { Card, Field, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
+import { aDejaGlisse } from "../lib/glisser";
 import { nouvelIdBloc } from "../lib/ids";
 import { JOURS_SEMAINE } from "../lib/jours";
 import { ECHAUFFEMENT_PRESETS, couleurRpe, formatRepos, infoFourchette } from "../lib/muscu";
@@ -473,7 +475,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
         transform: dyMembre != null ? `translateY(${dyMembre}px) scale(1.03)` : "none", transition: dyMembre != null ? "none" : "transform .18s ease, box-shadow .18s, border-color .18s, background .18s",
         position: "relative", zIndex: dyMembre != null ? 6 : 1, animation: "carteIn .25s ease" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 8px 8px 4px" }}>
-          <div onPointerDown={poignee} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+          <div data-poignee="" onPointerDown={poignee} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
             style={{ display: "flex", alignItems: "center", gap: 2, padding: "6px 2px 6px 4px", cursor: glisse ? "grabbing" : "grab", touchAction: "none", flexShrink: 0 }} aria-label="Glisser pour déplacer">
             <GripVertical size={18} color={glisse ? col : C.textDim} />
             <span style={{ minWidth: 26, height: 26, padding: "0 4px", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900, color: "#06171F", background: col }}>{badge}</span>
@@ -596,7 +598,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                 const i = u.indices[0];
                 return (
                   <div key={u.cle} ref={(el) => { uniteRefs.current[u.cle] = el; }} style={styleUnite}>
-                    {carteExercice(exercices[i], i, n + 1, col, (e) => debutDrag(e, "unite", u.cle), glisse, null)}
+                    <GlisserSupprimer rayon={16} actif={!drag} onSupprimer={() => removeExercice(i)}>{carteExercice(exercices[i], i, n + 1, col, (e) => debutDrag(e, "unite", u.cle), glisse, null)}</GlisserSupprimer>
                   </div>
                 );
               }
@@ -608,7 +610,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                     boxShadow: glisse ? `0 18px 36px rgba(0,0,0,0.55), 0 0 26px ${VIOLET}88` : `0 0 16px ${VIOLET}38`,
                     animation: nouveau ? "supersetIn .7s cubic-bezier(.2,.9,.3,1.1)" : "none" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 4px 6px 0" }}>
-                    <div onPointerDown={(e) => debutDrag(e, "unite", u.cle)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+                    <div data-poignee="" onPointerDown={(e) => debutDrag(e, "unite", u.cle)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
                       style={{ display: "flex", alignItems: "center", gap: 2, padding: "4px 2px", cursor: glisse ? "grabbing" : "grab", touchAction: "none" }} aria-label="Glisser le superset">
                       <GripVertical size={18} color={glisse ? VIOLET : C.textDim} />
                       <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#170B33", background: VIOLET }}>{n + 1}</span>
@@ -627,7 +629,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                       return (
                         <div key={ex.uid} ref={(el) => { membreRefs.current[ex.uid] = el; }} style={{ position: "relative" }}>
                           <span style={{ position: "absolute", left: -13, top: "50%", width: 8, height: 8, marginTop: -4, borderRadius: "50%", background: VIOLET, boxShadow: `0 0 8px ${VIOLET}` }} />
-                          {carteExercice(ex, i, `${n + 1}${String.fromCharCode(65 + m)}`, VIOLET, (e) => debutDrag(e, "membre", ex.uid), glisseM, glisseM ? drag.dy : null)}
+                          <GlisserSupprimer rayon={16} actif={!drag} onSupprimer={() => removeExercice(i)}>{carteExercice(ex, i, `${n + 1}${String.fromCharCode(65 + m)}`, VIOLET, (e) => debutDrag(e, "membre", ex.uid), glisseM, glisseM ? drag.dy : null)}</GlisserSupprimer>
                         </div>
                       );
                     })}
@@ -636,6 +638,10 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
               );
             })}
           </div>
+
+          {exercices.length > 0 && !aDejaGlisse() && (
+            <div style={{ fontSize: 12, color: C.textDim, textAlign: "center", marginTop: -4 }}>Glisse un exercice vers la gauche pour le supprimer</div>
+          )}
 
           {selectedForSuperset.length > 0 && (
             <div style={{ display: "flex", gap: 8, animation: "carteIn .2s ease" }}>
@@ -704,7 +710,6 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                 </div>
                 <div><div style={etiquette}>Note</div><textarea value={ex.note || ""} onChange={(e) => updateExercice(i, "note", e.target.value)} rows={2} placeholder="ex : coudes serrés" style={{ ...champ, fontSize: 14, resize: "none" }} /></div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button type="button" onClick={() => removeExercice(i)} style={{ ...iconBtn, width: 50, height: 50, borderRadius: 14, color: C.red, border: "1px solid rgba(255,93,108,0.45)" }} aria-label="Supprimer l'exercice"><Trash2 size={18} /></button>
                   <button onClick={() => setExpandedIdx(null)} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Terminé</button>
                 </div>
               </div>

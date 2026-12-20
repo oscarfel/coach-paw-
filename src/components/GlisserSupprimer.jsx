@@ -6,7 +6,7 @@ import { C } from "../lib/theme";
 // Ligne ou carte que l'on supprime en la glissant vers la gauche (remplace les poubelles).
 // Le fond rouge « Supprimer » se découvre ; assez loin, il s'allume, et au relâchement
 // `onSupprimer` est appelé : c'est lui qui demande la confirmation (demanderConfirmation).
-// `rayon` = arrondi de la ligne. Le défilement vertical et les appuis restent normaux.
+// `rayon` = arrondi de la ligne. Une poignée de déplacement porte `data-poignee` (ignorée ici). Le défilement vertical et les appuis restent normaux.
 export function GlisserSupprimer({ onSupprimer, rayon = 20, actif = true, style, children }) {
   const [dx, setDx] = useState(0); // distance glissée vers la gauche (positive)
   const [enMain, setEnMain] = useState(false); // le doigt tient la ligne : pas de transition
@@ -32,7 +32,7 @@ export function GlisserSupprimer({ onSupprimer, rayon = 20, actif = true, style,
 
   const debut = (e) => {
     if (!actif || (e.pointerType === "mouse" && e.button !== 0)) return;
-    if (e.target.closest("input, select, textarea")) return;
+    if (e.target.closest("input, select, textarea, [data-poignee]")) return;
     bloquerClic.current = false;
     geste.current = { id: e.pointerId, x: e.clientX, y: e.clientY, glisse: false, dx: 0, pret: false };
   };

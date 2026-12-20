@@ -2,9 +2,11 @@ import { ChevronDown, Footprints, GripVertical, Plus, Trash2, X } from "lucide-r
 import { useRef, useState } from "react";
 import { SchemaBlocsCourse } from "../components/course";
 import { ChoixDeroulant } from "../components/feuilles";
+import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { Card, Field, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { COURSE_BLOCS_REPETES, COURSE_DESC_BLOC, COURSE_TYPES_BLOC, COURSE_ZONES, ZONE_PAR_DEFAUT, estimerCourse, resumeBloc } from "../lib/course";
+import { aDejaGlisse } from "../lib/glisser";
 import { nouvelIdBloc } from "../lib/ids";
 import { JOURS_SEMAINE } from "../lib/jours";
 import { inputStyle } from "../lib/styles";
@@ -58,6 +60,11 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   const finDrag = () => setDrag(null);
 
   const majBloc = (id, champ, val) => setBlocs((bs) => bs.map((b) => (b.id === id ? { ...b, [champ]: val, ...(champ === "type" ? { zone: ZONE_PAR_DEFAUT[val] || b.zone } : {}) } : b)));
+  const supprimerBloc = async (b) => {
+    const label = (COURSE_TYPES_BLOC[b.type] || COURSE_TYPES_BLOC.footing).label;
+    if (!(await demanderConfirmation(`Veux-tu vraiment supprimer le bloc « ${label} · ${resumeBloc(b)} » ?`))) return;
+    setBlocs((bs) => bs.filter((x) => x.id !== b.id));
+  };
   const ajouter = (type) => {
     const id = nouvelIdBloc();
     const repete = COURSE_BLOCS_REPETES.includes(type);
@@ -145,69 +152,71 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
             const ouvert = ouvertId === b.id;
             const glisse = drag?.id === b.id;
             return (
-              <div key={b.id} ref={(el) => { itemRefs.current[b.id] = el; }} style={{ borderRadius: 18, background: glisse ? C.card2 || "#1D2650" : "rgba(255,255,255,0.04)", border: `1.5px solid ${ouvert || glisse ? t.color : t.color + "55"}`,
-                boxShadow: glisse ? `0 16px 34px rgba(0,0,0,0.55), 0 0 20px ${t.color}55` : ouvert ? `0 0 16px ${t.color}33` : "none", overflow: "hidden",
-                transform: glisse ? `translateY(${drag.dy}px) scale(1.03)` : "none", transition: glisse ? "none" : "transform .18s ease, box-shadow .18s", position: "relative", zIndex: glisse ? 5 : 1, touchAction: drag ? "none" : "auto" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px 10px 6px" }}>
-                  <div onPointerDown={(e) => debutDrag(e, b.id)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
-                    style={{ display: "flex", alignItems: "center", gap: 2, padding: "6px 2px 6px 4px", cursor: glisse ? "grabbing" : "grab", touchAction: "none", flexShrink: 0 }} aria-label="Glisser pour déplacer">
-                    <GripVertical size={18} color={glisse ? t.color : C.textDim} />
-                    <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#06171F", background: t.color }}>{i + 1}</span>
-                  </div>
-                  <button type="button" onClick={() => !drag && setOuvertId(ouvert ? null : b.id)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 800, color: t.color }}>{t.label}{b.zone && COURSE_ZONES[b.zone] ? ` · ${COURSE_ZONES[b.zone].label}` : ""}</div>
-                      <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{resumeBloc(b)}</div>
+              <GlisserSupprimer key={b.id} rayon={18} actif={!ouvert && !drag} onSupprimer={() => supprimerBloc(b)}>
+                <div ref={(el) => { itemRefs.current[b.id] = el; }} style={{ borderRadius: 18, background: glisse ? C.card2 || "#1D2650" : "rgba(255,255,255,0.04)", border: `1.5px solid ${ouvert || glisse ? t.color : t.color + "55"}`,
+                  boxShadow: glisse ? `0 16px 34px rgba(0,0,0,0.55), 0 0 20px ${t.color}55` : ouvert ? `0 0 16px ${t.color}33` : "none", overflow: "hidden",
+                  transform: glisse ? `translateY(${drag.dy}px) scale(1.03)` : "none", transition: glisse ? "none" : "transform .18s ease, box-shadow .18s", position: "relative", zIndex: glisse ? 5 : 1, touchAction: drag ? "none" : "auto" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px 10px 6px" }}>
+                    <div data-poignee="" onPointerDown={(e) => debutDrag(e, b.id)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+                      style={{ display: "flex", alignItems: "center", gap: 2, padding: "6px 2px 6px 4px", cursor: glisse ? "grabbing" : "grab", touchAction: "none", flexShrink: 0 }} aria-label="Glisser pour déplacer">
+                      <GripVertical size={18} color={glisse ? t.color : C.textDim} />
+                      <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#06171F", background: t.color }}>{i + 1}</span>
                     </div>
-                    <ChevronDown size={18} color={C.textMuted} style={{ transform: ouvert ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
-                  </button>
-                </div>
-                {ouvert && (
-                  <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <div style={{ flex: 1 }}>
+                    <button type="button" onClick={() => !drag && setOuvertId(ouvert ? null : b.id)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: t.color }}>{t.label}{b.zone && COURSE_ZONES[b.zone] ? ` · ${COURSE_ZONES[b.zone].label}` : ""}</div>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{resumeBloc(b)}</div>
+                      </div>
+                      <ChevronDown size={18} color={C.textMuted} style={{ transform: ouvert ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
+                    </button>
+                  </div>
+                  {ouvert && (
+                    <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
+                      <div>
                         <ChoixDeroulant valeur={b.type} onChange={(v) => majBloc(b.id, "type", v)} couleur={t.color} label=""
                           options={Object.entries(COURSE_TYPES_BLOC).map(([k, v]) => ({ value: k, label: v.label, desc: COURSE_DESC_BLOC[k] }))} />
                       </div>
-                      <button type="button" onClick={() => setBlocs((bs) => bs.filter((x) => x.id !== b.id))} style={{ ...iconBtn, height: 46, width: 46, color: C.red, border: "1px solid rgba(255,93,108,0.45)" }} aria-label="Supprimer le bloc"><Trash2 size={16} /></button>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: repete ? "80px 1fr" : "1fr", gap: 8 }}>
-                      {repete && <div><div style={etiquette}>Répétitions</div><input type="number" inputMode="numeric" style={{ ...champ, textAlign: "center", fontWeight: 800 }} value={b.reps} onChange={(e) => majBloc(b.id, "reps", e.target.value)} /></div>}
-                      <div><div style={etiquette}>{b.type === "course_marche" ? "Course" : "Durée ou distance"}</div><input type="number" inputMode="decimal" style={{ ...champ, fontWeight: 800 }} value={b.effort} onChange={(e) => majBloc(b.id, "effort", e.target.value)} /></div>
-                    </div>
-                    {segment([["min", "min"], ["s", "sec"], ["km", "km"], ["m", "m"]], b.effortUnite, (v) => majBloc(b.id, "effortUnite", v), t.color)}
-                    {repete && (
-                      <>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                          <div><div style={etiquette}>Récupération</div><input type="number" inputMode="decimal" style={{ ...champ, fontWeight: 800 }} value={b.recup ?? ""} onChange={(e) => majBloc(b.id, "recup", e.target.value)} /></div>
-                          <div><div style={etiquette}>Unité</div>{segment([["min", "min"], ["s", "sec"]], b.recupUnite || "min", (v) => majBloc(b.id, "recupUnite", v), "#8CBEFF")}</div>
-                        </div>
-                        <div><div style={etiquette}>Pendant la récup</div>{segment([["trot", "Trottiner"], ["marche", "Marcher"], ["repos", "Arrêt"]], b.recupType || "trot", (v) => majBloc(b.id, "recupType", v), "#8CBEFF")}</div>
-                      </>
-                    )}
-                    <div>
-                      <div style={etiquette}>Zone d'intensité</div>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 5 }}>
-                        {Object.entries(COURSE_ZONES).map(([k, z]) => {
-                          const actif = b.zone === k;
-                          return (
-                            <button key={k} type="button" onClick={() => majBloc(b.id, "zone", actif ? null : k)} style={{ padding: "8px 2px", borderRadius: 11, textAlign: "center", border: `1.5px solid ${actif ? z.color : z.color + "44"}`, background: actif ? `${z.color}26` : "transparent", boxShadow: actif ? `0 0 10px ${z.color}66` : "none" }}>
-                              <div style={{ fontSize: 13.5, fontWeight: 900, color: z.color }}>Z{k.slice(1)}</div>
-                              <div style={{ fontSize: 11, color: C.textMuted, fontWeight: 700 }}>{z.nom}</div>
-                            </button>
-                          );
-                        })}
+                      <div style={{ display: "grid", gridTemplateColumns: repete ? "80px 1fr" : "1fr", gap: 8 }}>
+                        {repete && <div><div style={etiquette}>Répétitions</div><input type="number" inputMode="numeric" style={{ ...champ, textAlign: "center", fontWeight: 800 }} value={b.reps} onChange={(e) => majBloc(b.id, "reps", e.target.value)} /></div>}
+                        <div><div style={etiquette}>{b.type === "course_marche" ? "Course" : "Durée ou distance"}</div><input type="number" inputMode="decimal" style={{ ...champ, fontWeight: 800 }} value={b.effort} onChange={(e) => majBloc(b.id, "effort", e.target.value)} /></div>
                       </div>
-                      {b.zone && COURSE_ZONES[b.zone] && <div style={{ fontSize: 12, color: C.textDim, marginTop: 5 }}>{COURSE_ZONES[b.zone].info}</div>}
+                      {segment([["min", "min"], ["s", "sec"], ["km", "km"], ["m", "m"]], b.effortUnite, (v) => majBloc(b.id, "effortUnite", v), t.color)}
+                      {repete && (
+                        <>
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                            <div><div style={etiquette}>Récupération</div><input type="number" inputMode="decimal" style={{ ...champ, fontWeight: 800 }} value={b.recup ?? ""} onChange={(e) => majBloc(b.id, "recup", e.target.value)} /></div>
+                            <div><div style={etiquette}>Unité</div>{segment([["min", "min"], ["s", "sec"]], b.recupUnite || "min", (v) => majBloc(b.id, "recupUnite", v), "#8CBEFF")}</div>
+                          </div>
+                          <div><div style={etiquette}>Pendant la récup</div>{segment([["trot", "Trottiner"], ["marche", "Marcher"], ["repos", "Arrêt"]], b.recupType || "trot", (v) => majBloc(b.id, "recupType", v), "#8CBEFF")}</div>
+                        </>
+                      )}
+                      <div>
+                        <div style={etiquette}>Zone d'intensité</div>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 5 }}>
+                          {Object.entries(COURSE_ZONES).map(([k, z]) => {
+                            const actif = b.zone === k;
+                            return (
+                              <button key={k} type="button" onClick={() => majBloc(b.id, "zone", actif ? null : k)} style={{ padding: "8px 2px", borderRadius: 11, textAlign: "center", border: `1.5px solid ${actif ? z.color : z.color + "44"}`, background: actif ? `${z.color}26` : "transparent", boxShadow: actif ? `0 0 10px ${z.color}66` : "none" }}>
+                                <div style={{ fontSize: 13.5, fontWeight: 900, color: z.color }}>Z{k.slice(1)}</div>
+                                <div style={{ fontSize: 11, color: C.textMuted, fontWeight: 700 }}>{z.nom}</div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {b.zone && COURSE_ZONES[b.zone] && <div style={{ fontSize: 12, color: C.textDim, marginTop: 5 }}>{COURSE_ZONES[b.zone].info}</div>}
+                      </div>
+                      <div><div style={etiquette}>Allure cible (optionnel)</div><input style={champ} value={b.allure || ""} onChange={(e) => majBloc(b.id, "allure", e.target.value)} placeholder="ex : 5:10/km" /></div>
+                      <div><div style={etiquette}>Consigne (optionnel)</div><input style={champ} value={b.consigne || ""} onChange={(e) => majBloc(b.id, "consigne", e.target.value)} placeholder="ex : relâche les épaules" /></div>
                     </div>
-                    <div><div style={etiquette}>Allure cible (optionnel)</div><input style={champ} value={b.allure || ""} onChange={(e) => majBloc(b.id, "allure", e.target.value)} placeholder="ex : 5:10/km" /></div>
-                    <div><div style={etiquette}>Consigne (optionnel)</div><input style={champ} value={b.consigne || ""} onChange={(e) => majBloc(b.id, "consigne", e.target.value)} placeholder="ex : relâche les épaules" /></div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </GlisserSupprimer>
             );
           })}
           </div>
+          {blocs.length > 0 && !aDejaGlisse() && (
+            <div style={{ fontSize: 12, color: C.textDim, textAlign: "center", marginTop: -4 }}>Glisse un bloc vers la gauche pour le supprimer</div>
+          )}
 
           <button type="button" onClick={() => setChoixBloc(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "13px", borderRadius: 16, fontWeight: 800, fontSize: 15, color: "#3AD6A0", background: "rgba(58,214,160,0.1)", border: "1.5px dashed rgba(58,214,160,0.7)" }}>
             <Plus size={18} /> Ajouter un bloc
