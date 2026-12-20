@@ -6,6 +6,7 @@ import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { Card, Field, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
 import { COURSE_BLOCS_REPETES, COURSE_DESC_BLOC, COURSE_TYPES_BLOC, COURSE_ZONES, ZONE_PAR_DEFAUT, estimerCourse, resumeBloc } from "../lib/course";
+import { deplacerDans, useDeplacement } from "../lib/deplacement";
 import { aDejaGlisse } from "../lib/glisser";
 import { nouvelIdBloc } from "../lib/ids";
 import { JOURS_SEMAINE } from "../lib/jours";
@@ -28,36 +29,14 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   const [saving, setSaving] = useState(false);
   const [choixBloc, setChoixBloc] = useState(false);
 
-  // Glisser-déposer des blocs (doigt ou souris) par la poignée
+  // Déplacer un bloc par sa poignée
   const itemRefs = useRef({});
-  const [drag, setDrag] = useState(null); // { id, dernierY, dy }
+  const { tenu, commencer } = useDeplacement();
   const ECART = 10;
-  const debutDrag = (e, id) => {
-    e.preventDefault();
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignoré */ }
-    setOuvertId(null);
-    if (navigator.vibrate) navigator.vibrate(10);
-    setDrag({ id, dernierY: e.clientY, dy: 0 });
-  };
-  const bougerDrag = (e) => {
-    if (!drag) return;
-    let dy = drag.dy + (e.clientY - drag.dernierY);
-    const idx = blocs.findIndex((b) => b.id === drag.id);
-    const suivant = blocs[idx + 1], precedent = blocs[idx - 1];
-    const hSuiv = suivant && itemRefs.current[suivant.id] ? itemRefs.current[suivant.id].offsetHeight + ECART : 0;
-    const hPrec = precedent && itemRefs.current[precedent.id] ? itemRefs.current[precedent.id].offsetHeight + ECART : 0;
-    if (suivant && dy > hSuiv / 2) {
-      setBlocs((bs) => { const a = [...bs]; [a[idx], a[idx + 1]] = [a[idx + 1], a[idx]]; return a; });
-      dy -= hSuiv;
-      if (navigator.vibrate) navigator.vibrate(5);
-    } else if (precedent && dy < -hPrec / 2) {
-      setBlocs((bs) => { const a = [...bs]; [a[idx], a[idx - 1]] = [a[idx - 1], a[idx]]; return a; });
-      dy += hPrec;
-      if (navigator.vibrate) navigator.vibrate(5);
-    }
-    setDrag({ ...drag, dernierY: e.clientY, dy });
-  };
-  const finDrag = () => setDrag(null);
+  const debutBloc = (e, id) => commencer(e, {
+    cle: id, cles: blocs.map((b) => b.id), element: (c) => itemRefs.current[c], ecart: ECART,
+    deposer: (de, vers) => setBlocs((bs) => deplacerDans(bs, de, vers)),
+  });
 
   const majBloc = (id, champ, val) => setBlocs((bs) => bs.map((b) => (b.id === id ? { ...b, [champ]: val, ...(champ === "type" ? { zone: ZONE_PAR_DEFAUT[val] || b.zone } : {}) } : b)));
   const supprimerBloc = async (b) => {
@@ -150,19 +129,19 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
             const t = COURSE_TYPES_BLOC[b.type] || COURSE_TYPES_BLOC.footing;
             const repete = COURSE_BLOCS_REPETES.includes(b.type) || Number(b.reps) > 1;
             const ouvert = ouvertId === b.id;
-            const glisse = drag?.id === b.id;
+            const glisse = tenu === b.id;
             return (
-              <GlisserSupprimer key={b.id} rayon={18} actif={!ouvert && !drag} onSupprimer={() => supprimerBloc(b)}>
+              <GlisserSupprimer key={b.id} rayon={18} actif={!ouvert && !tenu} onSupprimer={() => supprimerBloc(b)}>
                 <div ref={(el) => { itemRefs.current[b.id] = el; }} style={{ borderRadius: 18, background: glisse ? C.card2 || "#1D2650" : "rgba(255,255,255,0.04)", border: `1.5px solid ${ouvert || glisse ? t.color : t.color + "55"}`,
                   boxShadow: glisse ? `0 16px 34px rgba(0,0,0,0.55), 0 0 20px ${t.color}55` : ouvert ? `0 0 16px ${t.color}33` : "none", overflow: "hidden",
-                  transform: glisse ? `translateY(${drag.dy}px) scale(1.03)` : "none", transition: glisse ? "none" : "transform .18s ease, box-shadow .18s", position: "relative", zIndex: glisse ? 5 : 1, touchAction: drag ? "none" : "auto" }}>
+                  position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px 10px 6px" }}>
-                    <div data-poignee="" onPointerDown={(e) => debutDrag(e, b.id)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+                    <div data-poignee="" onPointerDown={(e) => debutBloc(e, b.id)}
                       style={{ display: "flex", alignItems: "center", gap: 2, padding: "6px 2px 6px 4px", cursor: glisse ? "grabbing" : "grab", touchAction: "none", flexShrink: 0 }} aria-label="Glisser pour déplacer">
                       <GripVertical size={18} color={glisse ? t.color : C.textDim} />
                       <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#06171F", background: t.color }}>{i + 1}</span>
                     </div>
-                    <button type="button" onClick={() => !drag && setOuvertId(ouvert ? null : b.id)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
+                    <button type="button" onClick={() => !tenu && setOuvertId(ouvert ? null : b.id)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, color: t.color }}>{t.label}{b.zone && COURSE_ZONES[b.zone] ? ` · ${COURSE_ZONES[b.zone].label}` : ""}</div>
                         <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{resumeBloc(b)}</div>

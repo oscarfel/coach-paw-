@@ -5,6 +5,7 @@ import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { ExercicePickerInline, RPEPickerModal, RepRangePickerModal, RepoPickerModal, TempoPickerModal } from "../components/muscuChoix";
 import { Card, Field, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
+import { deplacerDans, useDeplacement } from "../lib/deplacement";
 import { aDejaGlisse } from "../lib/glisser";
 import { nouvelIdBloc } from "../lib/ids";
 import { JOURS_SEMAINE } from "../lib/jours";
@@ -215,53 +216,20 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
     return u.map((x) => (x.groupe && x.indices.length < 2 ? { ...x, groupe: null, cle: exercices[x.indices[0]].uid } : x));
   }, [exercices]);
 
-  // Glisser-déposer (doigt ou souris) par la poignée — même mécanique que les blocs de course.
-  // type "unite" : un exercice seul ou un superset entier ; type "membre" : un exercice à l'intérieur d'un superset.
+  // Déplacer par la poignée : un exercice seul ou un superset entier dans la séance,
+  // ou un exercice à l'intérieur de son superset.
   const uniteRefs = useRef({});
   const membreRefs = useRef({});
-  const [drag, setDrag] = useState(null); // { type, cle, dernierY, dy }
+  const { tenu, commencer } = useDeplacement();
   const ECART = 8;
-  const debutDrag = (e, type, cle) => {
-    e.preventDefault();
-    e.stopPropagation();
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignoré */ }
-    if (navigator.vibrate) navigator.vibrate(10);
-    setDrag({ type, cle, dernierY: e.clientY, dy: 0 });
-  };
-  const bougerDrag = (e) => {
-    if (!drag) return;
-    let dy = drag.dy + (e.clientY - drag.dernierY);
-    const hauteur = (el, ecart) => (el ? el.offsetHeight + ecart : 0);
-    if (drag.type === "unite") {
-      const idx = unites.findIndex((u) => u.cle === drag.cle);
-      const suiv = unites[idx + 1], prec = unites[idx - 1];
-      const hS = suiv ? hauteur(uniteRefs.current[suiv.cle], ECART) : 0;
-      const hP = prec ? hauteur(uniteRefs.current[prec.cle], ECART) : 0;
-      const echanger = (j) => {
-        const ordre = unites.map((u) => u.indices);
-        [ordre[idx], ordre[j]] = [ordre[j], ordre[idx]];
-        setExercices((prev) => ordre.flat().map((k) => prev[k]));
-        if (navigator.vibrate) navigator.vibrate(5);
-      };
-      if (suiv && dy > hS / 2) { echanger(idx + 1); dy -= hS; }
-      else if (prec && dy < -hP / 2) { echanger(idx - 1); dy += hP; }
-    } else {
-      const i = exercices.findIndex((ex) => ex.uid === drag.cle);
-      const g = exercices[i]?.groupeSuperset;
-      const suiv = exercices[i + 1]?.groupeSuperset === g ? exercices[i + 1] : null;
-      const prec = exercices[i - 1]?.groupeSuperset === g ? exercices[i - 1] : null;
-      const hS = suiv ? hauteur(membreRefs.current[suiv.uid], 6) : 0;
-      const hP = prec ? hauteur(membreRefs.current[prec.uid], 6) : 0;
-      const echanger = (j) => {
-        setExercices((prev) => { const a = [...prev]; [a[i], a[j]] = [a[j], a[i]]; return a; });
-        if (navigator.vibrate) navigator.vibrate(5);
-      };
-      if (suiv && dy > hS / 2) { echanger(i + 1); dy -= hS; }
-      else if (prec && dy < -hP / 2) { echanger(i - 1); dy += hP; }
-    }
-    setDrag({ ...drag, dernierY: e.clientY, dy });
-  };
-  const finDrag = () => setDrag(null);
+  const debutUnite = (e, u) => commencer(e, {
+    cle: u.cle, cles: unites.map((x) => x.cle), element: (c) => uniteRefs.current[c], ecart: ECART,
+    deposer: (de, vers) => { const ordre = deplacerDans(unites.map((x) => x.indices), de, vers).flat(); setExercices((prev) => ordre.map((k) => prev[k])); },
+  });
+  const debutMembre = (e, u, uid) => commencer(e, {
+    cle: uid, cles: u.indices.map((k) => exercices[k].uid), element: (c) => membreRefs.current[c], ecart: 6,
+    deposer: (de, vers) => setExercices((prev) => deplacerDans(prev, u.indices[0] + de, u.indices[0] + vers)),
+  });
 
   const listeOrdonnee = () => exercices.map((ex, i) => ({ ...ex, ordre: i }));
   const supprimerSeance = async () => {
@@ -464,7 +432,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
   const presetsActifs = ECHAUFFEMENT_PRESETS.filter((p) => lignesEchauf.includes(p.texte));
 
   // Carte d'un exercice (seul ou dans un superset)
-  const carteExercice = (ex, i, badge, col, poignee, glisse, dyMembre) => {
+  const carteExercice = (ex, i, badge, col, poignee, glisse) => {
     const coche = selectedForSuperset.includes(ex.uid);
     const ranges = fmtRanges(ex);
     const chip = { fontSize: 11.5, fontWeight: 800, color: C.text, background: "rgba(255,255,255,0.06)", borderRadius: 7, padding: "2px 6px", whiteSpace: "nowrap", display: "inline-flex", gap: 4, alignItems: "baseline" };
@@ -472,15 +440,14 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
     return (
       <div style={{ borderRadius: 16, background: glisse ? "#1D2650" : coche ? `${VIOLET}14` : "rgba(255,255,255,0.04)", border: `1.5px solid ${glisse || coche ? (coche ? VIOLET : col) : col + "55"}`,
         boxShadow: glisse ? `0 16px 34px rgba(0,0,0,0.55), 0 0 20px ${col}55` : coche ? `0 0 16px ${VIOLET}44` : "none",
-        transform: dyMembre != null ? `translateY(${dyMembre}px) scale(1.03)` : "none", transition: dyMembre != null ? "none" : "transform .18s ease, box-shadow .18s, border-color .18s, background .18s",
-        position: "relative", zIndex: dyMembre != null ? 6 : 1, animation: "carteIn .25s ease" }}>
+        transition: "box-shadow .18s, border-color .18s, background .18s" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 8px 8px 4px" }}>
-          <div data-poignee="" onPointerDown={poignee} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+          <div data-poignee="" onPointerDown={poignee}
             style={{ display: "flex", alignItems: "center", gap: 2, padding: "6px 2px 6px 4px", cursor: glisse ? "grabbing" : "grab", touchAction: "none", flexShrink: 0 }} aria-label="Glisser pour déplacer">
             <GripVertical size={18} color={glisse ? col : C.textDim} />
             <span style={{ minWidth: 26, height: 26, padding: "0 4px", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900, color: "#06171F", background: col }}>{badge}</span>
           </div>
-          <button type="button" onClick={() => !drag && setExpandedIdx(i)} style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
+          <button type="button" onClick={() => !tenu && setExpandedIdx(i)} style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 900, color: C.text, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ex.nom}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
               {ex.type === "cardio"
@@ -588,17 +555,13 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
           <div style={{ display: "flex", flexDirection: "column", gap: ECART }}>
             {unites.map((u, n) => {
               const col = couleurUnite(u, n);
-              const glisse = drag?.type === "unite" && drag.cle === u.cle;
-              const styleUnite = {
-                transform: glisse ? `translateY(${drag.dy}px) scale(1.03)` : "none",
-                transition: glisse ? "none" : "transform .18s ease",
-                position: "relative", zIndex: glisse ? 5 : 1,
-              };
+              const glisse = tenu === u.cle;
+              const styleUnite = { position: "relative" };
               if (!u.groupe) {
                 const i = u.indices[0];
                 return (
                   <div key={u.cle} ref={(el) => { uniteRefs.current[u.cle] = el; }} style={styleUnite}>
-                    <GlisserSupprimer rayon={16} actif={!drag} onSupprimer={() => removeExercice(i)}>{carteExercice(exercices[i], i, n + 1, col, (e) => debutDrag(e, "unite", u.cle), glisse, null)}</GlisserSupprimer>
+                    <GlisserSupprimer rayon={16} actif={!tenu} onSupprimer={() => removeExercice(i)}>{carteExercice(exercices[i], i, n + 1, col, (e) => debutUnite(e, u), glisse)}</GlisserSupprimer>
                   </div>
                 );
               }
@@ -610,7 +573,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                     boxShadow: glisse ? `0 18px 36px rgba(0,0,0,0.55), 0 0 26px ${VIOLET}88` : `0 0 16px ${VIOLET}38`,
                     animation: nouveau ? "supersetIn .7s cubic-bezier(.2,.9,.3,1.1)" : "none" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 4px 6px 0" }}>
-                    <div data-poignee="" onPointerDown={(e) => debutDrag(e, "unite", u.cle)} onPointerMove={bougerDrag} onPointerUp={finDrag} onPointerCancel={finDrag}
+                    <div data-poignee="" onPointerDown={(e) => debutUnite(e, u)}
                       style={{ display: "flex", alignItems: "center", gap: 2, padding: "4px 2px", cursor: glisse ? "grabbing" : "grab", touchAction: "none" }} aria-label="Glisser le superset">
                       <GripVertical size={18} color={glisse ? VIOLET : C.textDim} />
                       <span style={{ width: 26, height: 26, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 900, color: "#170B33", background: VIOLET }}>{n + 1}</span>
@@ -625,11 +588,11 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                     <span style={{ position: "absolute", left: 3, top: 14, bottom: 14, width: 2.5, borderRadius: 2, background: `linear-gradient(${VIOLET}, ${VIOLET}33)` }} />
                     {u.indices.map((i, m) => {
                       const ex = exercices[i];
-                      const glisseM = drag?.type === "membre" && drag.cle === ex.uid;
+                      const glisseM = tenu === ex.uid;
                       return (
                         <div key={ex.uid} ref={(el) => { membreRefs.current[ex.uid] = el; }} style={{ position: "relative" }}>
                           <span style={{ position: "absolute", left: -13, top: "50%", width: 8, height: 8, marginTop: -4, borderRadius: "50%", background: VIOLET, boxShadow: `0 0 8px ${VIOLET}` }} />
-                          <GlisserSupprimer rayon={16} actif={!drag} onSupprimer={() => removeExercice(i)}>{carteExercice(ex, i, `${n + 1}${String.fromCharCode(65 + m)}`, VIOLET, (e) => debutDrag(e, "membre", ex.uid), glisseM, glisseM ? drag.dy : null)}</GlisserSupprimer>
+                          <GlisserSupprimer rayon={16} actif={!tenu} onSupprimer={() => removeExercice(i)}>{carteExercice(ex, i, `${n + 1}${String.fromCharCode(65 + m)}`, VIOLET, (e) => debutMembre(e, u, ex.uid), glisseM)}</GlisserSupprimer>
                         </div>
                       );
                     })}
