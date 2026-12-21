@@ -25,7 +25,7 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet, onAj
     return (
       <div style={{ position: "fixed", inset: 0, background: C.bg, zIndex: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, gap: 16 }}>
         <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, color: C.text }}>Repos</span>
-        <button onClick={onSkip} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "14px 28px", fontWeight: 800, fontSize: 15 }}>
+        <button onClick={onSkip} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "14px 28px", fontWeight: 800, fontSize: 15 }}>
           Continuer
         </button>
       </div>
@@ -47,7 +47,7 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet, onAj
   const ringCirc = 2 * Math.PI * ringRadius;
   const ringOffset = ringCirc - (pct / 100) * ringCirc;
 
-  const restInput = { width: "100%", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(110,150,255,0.45)", borderRadius: 16, padding: "14px", color: C.text, fontSize: 24, fontWeight: 800, textAlign: "center", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" };
+  const restInput = { width: "100%", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(0,153,255,0.45)", borderRadius: 16, padding: "14px", color: C.text, fontSize: 24, fontWeight: 800, textAlign: "center", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" };
   const restLabel = { fontSize: 12.5, color: C.textMuted, marginBottom: 6, fontWeight: 700, textAlign: "center" };
 
   return (
@@ -62,15 +62,15 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet, onAj
 
       {nextInfo ? (
         <Card style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: 14 }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(150,175,255,0.16)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(64,170,255,0.16)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" }}>
             {nextInfo.image ? (
               <img src={nextInfo.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <Dumbbell size={26} color="#9DB8FF" />
+              <Dumbbell size={26} color="#80CCFF" />
             )}
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 12.5, color: "#8CBEFF", fontWeight: 700 }}>{nextInfo.label}</div>
+            <div style={{ fontSize: 12.5, color: "#66C2FF", fontWeight: 700 }}>{nextInfo.label}</div>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17, color: C.text, marginTop: 1 }}>{nextInfo.nom}</div>
             {nextInfo.last && (
               <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3, fontWeight: 600 }}>Dernière fois : <span style={{ color: C.text, fontWeight: 800 }}>{nextInfo.last.poids}kg × {nextInfo.last.reps}</span></div>
@@ -147,8 +147,8 @@ export function RestScreen({ rest, programme, history, onSkip, onUpdateSet, onAj
         style={{
           width: "100%", border: "none", borderRadius: 16, padding: "16px", fontWeight: 800, fontSize: 16,
           background: rest.termine ? C.amber : C.blue,
-          backgroundImage: rest.termine ? "linear-gradient(135deg,#FFD25A,#F5A020)" : "linear-gradient(135deg,#5B8CFF,#2F5BD0)",
-          boxShadow: rest.termine ? "0 6px 20px rgba(255,170,50,0.35)" : "0 4px 14px rgba(59,111,224,0.3)",
+          backgroundImage: rest.termine ? "linear-gradient(135deg,#FFD25A,#F5A020)" : "linear-gradient(135deg,#33ADFF,#0077E0)",
+          boxShadow: rest.termine ? "0 6px 20px rgba(255,170,50,0.35)" : "0 4px 14px rgba(0,153,255,0.3)",
           color: rest.termine ? "#3D2600" : "#FFFFFF",
         }}
       >

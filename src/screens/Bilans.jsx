@@ -171,14 +171,14 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
             onClick={() => setShowBilanForm(true)}
             style={{
               width: "100%", textAlign: "left", cursor: "pointer", padding: 18, borderRadius: 24,
-              background: "linear-gradient(135deg, rgba(76,125,240,0.28), rgba(26,34,74,0.9) 60%)",
-              border: "1px solid rgba(76,125,240,0.45)",
-              boxShadow: "0 10px 28px rgba(0,0,0,0.4), 0 0 22px rgba(59,111,224,0.2)",
+              background: "linear-gradient(135deg, rgba(0,153,255,0.28), rgba(26,34,74,0.9) 60%)",
+              border: "1px solid rgba(0,153,255,0.45)",
+              boxShadow: "0 10px 28px rgba(0,0,0,0.4), 0 0 22px rgba(0,153,255,0.2)",
               display: "flex", alignItems: "center", gap: 14, color: C.text,
             }}
           >
-            <div style={{ width: 50, height: 50, borderRadius: 16, background: "rgba(76,125,240,0.25)", border: "1px solid rgba(76,125,240,0.5)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <ClipboardList size={24} color="#9DB8FF" />
+            <div style={{ width: 50, height: 50, borderRadius: 16, background: "rgba(0,153,255,0.25)", border: "1px solid rgba(0,153,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <ClipboardList size={24} color="#80CCFF" />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 17, fontWeight: 800, color: C.text }}>Bilan de la semaine</div>
@@ -192,7 +192,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
                 <span style={{ fontSize: 12, fontWeight: 700, color: "#F8D27A", background: "rgba(245,184,51,0.16)", borderRadius: 999, padding: "4px 10px" }}>+ 6 questions</span>
               </div>
             </div>
-            <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.blue, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 4px 14px rgba(76,125,240,0.55)" }}>
+            <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.blue, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 4px 14px rgba(0,153,255,0.55)" }}>
               <Plus size={22} color="#FFFFFF" strokeWidth={3} />
             </div>
           </button>
@@ -209,7 +209,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
             style={{
               width: "100%", maxWidth: 520, maxHeight: "92vh", overflowY: "auto",
               background: "linear-gradient(180deg, #151D42, #0B1230)", borderRadius: "28px 28px 0 0",
-              border: "1px solid rgba(76,125,240,0.35)", borderBottom: "none", padding: "20px 20px 28px",
+              border: "1px solid rgba(0,153,255,0.35)", borderBottom: "none", padding: "20px 20px 28px",
               boxShadow: "0 -12px 40px rgba(0,0,0,0.5)",
             }}
           >
@@ -314,7 +314,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <SectionLabel icon={Camera}>Bilan photo</SectionLabel>
           {photosHistory.length > 0 && (
-            <button onClick={() => setShowPhotoHistory(true)} style={{ background: C.blueSoft, border: `1px solid ${C.blueBorder}`, borderRadius: 999, padding: "6px 14px", color: "#7FA0FF", fontSize: 13, fontWeight: 700 }}>
+            <button onClick={() => setShowPhotoHistory(true)} style={{ background: C.blueSoft, border: `1px solid ${C.blueBorder}`, borderRadius: 999, padding: "6px 14px", color: "#66C2FF", fontSize: 13, fontWeight: 700 }}>
               Historique
             </button>
           )}
@@ -324,7 +324,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
           <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{nbPhotosMois} / {PHOTO_CATS.length}</span>
         </div>
         <div style={{ height: 8, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 16 }}>
-          <div style={{ height: "100%", width: `${(nbPhotosMois / PHOTO_CATS.length) * 100}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)", transition: "width .4s ease" }} />
+          <div style={{ height: "100%", width: `${(nbPhotosMois / PHOTO_CATS.length) * 100}%`, borderRadius: 999, background: "linear-gradient(90deg, #0099FF, #F5C542)", transition: "width .4s ease" }} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
           {PHOTO_CATS.map((c) => (
@@ -401,7 +401,7 @@ export function Bilans({ weightHistory, addWeightEntry, photosHistory, uploadPho
                 <div style={{ fontSize: 14.5, color: C.text, fontWeight: 700, marginBottom: 8 }}>{c.date}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {[
-                    [`Force ${c.sensationForce}/5`, "#7FA0FF"],
+                    [`Force ${c.sensationForce}/5`, "#66C2FF"],
                     [`Satisfaction ${c.satisfaction}/5`, "#F5C542"],
                     [`Sommeil ${c.heuresSommeil || "—"} h`, "#B9C4E0"],
                     [`Écarts ${c.ecartsNutrition > 0 ? (c.ecartsNutrition === 3 ? "3+" : c.ecartsNutrition) : "0"}`, "#F28C38"],

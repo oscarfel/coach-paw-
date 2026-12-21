@@ -397,7 +397,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
         ) : (
           <button
             onClick={onFinish}
-            style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "12px 24px", fontWeight: 800 }}
+            style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "12px 24px", fontWeight: 800 }}
           >
             Retour à mes séances
           </button>
@@ -450,7 +450,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
           <span style={{ fontSize: 12.5, fontWeight: 800, color: seriesPrevues && seriesFaites >= seriesPrevues ? C.green : C.text }}><span style={{ fontVariantNumeric: "tabular-nums" }}>{seriesFaites}/{seriesPrevues}</span> séries</span>
         </div>
         <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginTop: 8 }}>
-          <div style={{ height: "100%", width: `${seriesPrevues ? Math.min(100, (seriesFaites / seriesPrevues) * 100) : 0}%`, borderRadius: 99, background: seriesPrevues && seriesFaites >= seriesPrevues ? C.green : "linear-gradient(90deg, #4C7DF0, #7FA0FF)", transition: "width .5s cubic-bezier(.2,.8,.2,1)" }} />
+          <div style={{ height: "100%", width: `${seriesPrevues ? Math.min(100, (seriesFaites / seriesPrevues) * 100) : 0}%`, borderRadius: 99, background: seriesPrevues && seriesFaites >= seriesPrevues ? C.green : "linear-gradient(90deg, #0099FF, #66C2FF)", transition: "width .5s cubic-bezier(.2,.8,.2,1)" }} />
         </div>
       </div>
 
@@ -509,7 +509,7 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
           }
           return blocks.map((block, bi) =>
             block.type === "superset" ? (
-              <div key={bi} style={{ border: "1.5px solid rgba(91,140,255,0.55)", borderRadius: 18, padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+              <div key={bi} style={{ border: "1.5px solid rgba(0,153,255,0.55)", borderRadius: 18, padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <Zap size={13} color={C.blue} />
                   <span style={{ fontSize: 12, fontWeight: 600, color: C.blue, textTransform: "none", letterSpacing: 0 }}>Superset · {block.exs.length} exercices</span>
@@ -557,8 +557,10 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
         }}
         disabled={totalSets === 0}
         style={{
-          background: totalSets === 0 ? C.surface : C.blue,
-          color: totalSets === 0 ? C.textDim : "#02071A",
+          background: totalSets === 0 ? C.surface : C.rouge,
+          backgroundImage: totalSets === 0 ? "none" : C.rougeDegrade,
+          boxShadow: totalSets === 0 ? "none" : C.rougeOmbre,
+          color: totalSets === 0 ? C.textDim : "#FFFFFF",
           border: `1px solid ${C.cardBorderLight}`,
           borderRadius: 16,
           padding: "14px",

@@ -34,7 +34,8 @@ sans flatterie, avec ton niveau de confiance quand c'est incertain, et termine p
   propre (message clair) si une colonne/table manque.
 
 ## Charte graphique
-- Couleurs `C` : blue #3B6FE0, green #3AD6A0, amber #F5B833, red #FF5D6C, violet #A78BFA, fond sombre.
+- Couleurs `C` : blue #0099FF (bleu ciel, couleur principale), green #3AD6A0, amber #F5B833, red #FF5D6C (erreurs, suppressions), violet #A78BFA, fond sombre.
+- Rouge ambré `C.rouge` #F92204 (+ `rougeDegrade`, `rougeOmbre`) : seulement pour le bouton qui lance l'action (Démarrer, Lancer, Terminer et envoyer). Règle 60-30-10 : sombre + bleu ciel partout, rouge rare.
 - Composants maison à réutiliser : `Card`, `SectionHead`, `IconBadge`, `PillButton`, `Field`,
   `inputStyle`, `ROW_STYLE`, `AvatarInitiales`, `FeuilleBas` (feuille du bas, prop `info`),
   `OptionFeuille`, `CaseChoix`, `TuileChoix`, `ChoixDeroulant`.

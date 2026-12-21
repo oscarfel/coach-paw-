@@ -66,7 +66,7 @@ export function DailyCheckinModal({ onSubmit }) {
   const [submitting, setSubmitting] = useState(false);
   const questions = [
     { key: "fatigue", label: "Comment est ta fatigue ?", low: "Épuisé", high: "En forme", emojis: ["😴", "😪", "🙂", "💪", "🔥"], color: "#FF9628" },
-    { key: "sommeil", label: "Comment as-tu dormi ?", low: "Très mal", high: "Très bien", emojis: ["😵", "😕", "🙂", "😌", "😍"], color: "#8CBEFF" },
+    { key: "sommeil", label: "Comment as-tu dormi ?", low: "Très mal", high: "Très bien", emojis: ["😵", "😕", "🙂", "😌", "😍"], color: "#66C2FF" },
     { key: "energie", label: "Ton niveau d'énergie ?", low: "À plat", high: "Au top", emojis: ["🪫", "😐", "🙂", "⚡", "🚀"], color: "#3AD6A0" },
   ];
   const nbRep = questions.filter((q) => rep[q.key] != null).length;
@@ -81,8 +81,8 @@ export function DailyCheckinModal({ onSubmit }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "rgba(5,6,12,0.72)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}>
-      <Card style={{ width: "100%", maxWidth: 400, padding: 20, textAlign: "left", border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 28px rgba(120,170,255,0.55), 0 14px 36px rgba(0,0,0,0.5)" }}>
-        <SectionHead icon={ClipboardList} title="Check-in du jour" count={`${nbRep}/3`} color="#8CBEFF" />
+      <Card style={{ width: "100%", maxWidth: 400, padding: 20, textAlign: "left", border: "1.5px solid rgba(102,194,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 28px rgba(102,194,255,0.55), 0 14px 36px rgba(0,0,0,0.5)" }}>
+        <SectionHead icon={ClipboardList} title="Check-in du jour" count={`${nbRep}/3`} color="#66C2FF" />
         <div style={{ fontSize: 13, color: C.textMuted, marginTop: -6, marginBottom: 16 }}>Touche une réponse pour chaque question.</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {questions.map((q) => (
@@ -119,9 +119,9 @@ export function DailyCheckinModal({ onSubmit }) {
           onClick={submit}
           disabled={submitting || !complet}
           style={{
-            width: "100%", marginTop: 20, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)",
+            width: "100%", marginTop: 20, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)",
             border: "none", color: "#FFFFFF", borderRadius: 14, padding: "14px", fontWeight: 800, fontSize: 15,
-            boxShadow: complet ? "0 6px 22px rgba(59,111,224,0.55)" : "none",
+            boxShadow: complet ? "0 6px 22px rgba(0,153,255,0.55)" : "none",
             opacity: submitting ? 0.6 : complet ? 1 : 0.4,
           }}
         >

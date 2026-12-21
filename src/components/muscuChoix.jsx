@@ -45,18 +45,18 @@ export function TempoPickerModal({ value, onSelect, onClose }) {
   const [perso, setPerso] = useState(value && !TEMPO_VALEURS.includes(value) ? value : "");
   const persoOk = /^[0-9X]{4}$/i.test(perso);
   return (
-    <FeuilleBas titre="Tempo" couleur="#8CBEFF" onClose={onClose}
+    <FeuilleBas titre="Tempo" couleur="#66C2FF" onClose={onClose}
       info={<>Les 4 chiffres, dans l'ordre :{TEMPO_PHASES.map(([l, col], i) => ligneInfo(String(i + 1), l === "Descente" ? "Descente (phase excentrique), en secondes" : l === "Montée" ? "Montée (phase concentrique) — X = explosive" : `${l}, en secondes`, col))}<div style={{ marginTop: 4 }}>Ex : 30X0 = 3 s de descente, pas de pause, montée explosive.</div></>}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
         {TEMPO_VALEURS.map((v) => (
-          <TuileChoix key={v} actif={value === v} couleur="#8CBEFF" onClick={() => { onSelect(v); onClose(); }}>
+          <TuileChoix key={v} actif={value === v} couleur="#66C2FF" onClick={() => { onSelect(v); onClose(); }}>
             <TempoTuiles tempo={v} taille={24} />
           </TuileChoix>
         ))}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <input value={perso} onChange={(e) => setPerso(e.target.value.toUpperCase().slice(0, 4))} placeholder="Autre (ex : 4010)" style={{ ...inputStyle, flex: 1, fontFamily: FONT_MONO, fontWeight: 800 }} />
-        <button type="button" disabled={!persoOk} onClick={() => { onSelect(perso.toUpperCase()); onClose(); }} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 12, padding: "0 16px", fontWeight: 800, opacity: persoOk ? 1 : 0.4 }}>OK</button>
+        <button type="button" disabled={!persoOk} onClick={() => { onSelect(perso.toUpperCase()); onClose(); }} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 12, padding: "0 16px", fontWeight: 800, opacity: persoOk ? 1 : 0.4 }}>OK</button>
       </div>
       {value && <button type="button" onClick={() => { onSelect(""); onClose(); }} style={{ width: "100%", marginTop: 8, background: "transparent", border: "none", color: C.red, fontSize: 13, fontWeight: 700, padding: 8 }}>Retirer le tempo</button>}
     </FeuilleBas>
@@ -101,7 +101,7 @@ export function RepoPickerModal({ value, onSelect, onClose }) {
         {REPOS_VALEURS.map((r) => (
           <TuileChoix key={r.val} actif={value === r.val} couleur="#3AD6A0" onClick={() => { onSelect(r.val); onClose(); }}>
             <span style={{ fontSize: 17, fontWeight: 900, fontFamily: FONT_MONO, color: value === r.val ? "#3AD6A0" : C.text }}>{r.label}</span>
-            <span style={{ width: "70%", height: 3, borderRadius: 3, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}><span style={{ display: "block", width: `${(r.val / 300) * 100}%`, height: "100%", background: "linear-gradient(90deg,#3AD6A0,#8CBEFF)" }} /></span>
+            <span style={{ width: "70%", height: 3, borderRadius: 3, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}><span style={{ display: "block", width: `${(r.val / 300) * 100}%`, height: "100%", background: "linear-gradient(90deg,#3AD6A0,#66C2FF)" }} /></span>
           </TuileChoix>
         ))}
       </div>
@@ -115,7 +115,7 @@ export function RepRangePickerModal({ value, onSelect, onClose, titre }) {
   const mn = parseInt(min, 10), mx = parseInt(max, 10);
   const persoOk = mn > 0 && mx >= mn;
   return (
-    <FeuilleBas titre={titre || "Fourchette de reps"} sousTitre="Quand le client atteint le haut de la fourchette, l'appli lui propose d'augmenter la charge." couleur="#8CBEFF" onClose={onClose}>
+    <FeuilleBas titre={titre || "Fourchette de reps"} sousTitre="Quand le client atteint le haut de la fourchette, l'appli lui propose d'augmenter la charge." couleur="#66C2FF" onClose={onClose}>
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
         {REP_RANGES.map((r) => {
           const [lib, col] = infoFourchette(r);
@@ -131,7 +131,7 @@ export function RepRangePickerModal({ value, onSelect, onClose, titre }) {
         <input type="number" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} placeholder="min" style={{ ...inputStyle, flex: 1, textAlign: "center", fontWeight: 800 }} />
         <span style={{ color: C.textDim, fontWeight: 800 }}>à</span>
         <input type="number" inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value)} placeholder="max" style={{ ...inputStyle, flex: 1, textAlign: "center", fontWeight: 800 }} />
-        <button type="button" disabled={!persoOk} onClick={() => { onSelect({ min: mn, max: mx }); onClose(); }} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 12, padding: "12px 16px", fontWeight: 800, opacity: persoOk ? 1 : 0.4 }}>OK</button>
+        <button type="button" disabled={!persoOk} onClick={() => { onSelect({ min: mn, max: mx }); onClose(); }} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 12, padding: "12px 16px", fontWeight: 800, opacity: persoOk ? 1 : 0.4 }}>OK</button>
       </div>
       {value && <button type="button" onClick={() => { onSelect(null); onClose(); }} style={{ width: "100%", marginTop: 8, background: "transparent", border: "none", color: C.red, fontSize: 13, fontWeight: 700, padding: 8 }}>Retirer la fourchette</button>}
     </FeuilleBas>

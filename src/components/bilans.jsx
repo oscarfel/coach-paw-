@@ -14,14 +14,14 @@ export function PhotoTile({ cat, url, onChange, uploading }) {
         style={{
           width: "100%", aspectRatio: "3/4", borderRadius: 18, padding: 0,
           border: displayUrl ? `1.5px solid ${C.blueBorder}` : "1px solid rgba(255,255,255,0.1)",
-          background: displayUrl ? `url(${displayUrl}) center/cover` : "linear-gradient(160deg, rgba(76,125,240,0.22), rgba(255,255,255,0.03) 70%)",
+          background: displayUrl ? `url(${displayUrl}) center/cover` : "linear-gradient(160deg, rgba(0,153,255,0.22), rgba(255,255,255,0.03) 70%)",
           display: "flex", alignItems: "center", justifyContent: "center",
           position: "relative", overflow: "hidden",
         }}
       >
         {!displayUrl && <User size={38} color="rgba(185,196,224,0.35)" strokeWidth={1.5} />}
         {!displayUrl && (
-          <div style={{ position: "absolute", top: 8, right: 8, width: 24, height: 24, borderRadius: "50%", background: "#4C7DF0", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(76,125,240,0.5)" }}>
+          <div style={{ position: "absolute", top: 8, right: 8, width: 24, height: 24, borderRadius: "50%", background: "#0099FF", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,153,255,0.5)" }}>
             <Plus size={15} color="#FFFFFF" strokeWidth={3} />
           </div>
         )}
@@ -146,7 +146,7 @@ export function MensurationsCard({ mensurationsHistory, addMensuration }) {
           </div>
         ))}
       </div>
-      <button onClick={submit} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5 }}>
+      <button onClick={submit} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5 }}>
         Enregistrer mes mensurations
       </button>
 

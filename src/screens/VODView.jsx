@@ -11,7 +11,7 @@ import { demanderConfirmation } from "../lib/confirmation";
 
 // Dossier à part : exercices sans vidéo (ils restent aussi dans leur groupe musculaire)
 const EN_ATTENTE = "En attente de vidéo";
-const BLEU_CLAIR = "#8CBEFF";
+const BLEU_CLAIR = "#66C2FF";
 
 export function VODView({ coachId, fireToast }) {
   const [exercices, setExercices] = useState([]);
@@ -208,7 +208,7 @@ export function VODView({ coachId, fireToast }) {
         <button
           onClick={upload}
           disabled={uploading}
-          style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", opacity: uploading ? 0.6 : 1 }}
+          style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", opacity: uploading ? 0.6 : 1 }}
         >
           {uploading ? "Ajout..." : "+ Ajouter l'exercice"}
         </button>
@@ -222,7 +222,7 @@ export function VODView({ coachId, fireToast }) {
         <div>
           <button
             onClick={() => setSelectedGroupeVOD(null)}
-            style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 14 }}
+            style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(0,153,255,0.4)", borderRadius: 999, color: C.text, fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 14 }}
           >
             <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} /> Retour aux groupes
           </button>
@@ -235,7 +235,7 @@ export function VODView({ coachId, fireToast }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {sansVideo.length > 0 && (
-            <Card onClick={() => setSelectedGroupeVOD(EN_ATTENTE)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(140,190,255,0.12)", border: `2px dashed ${BLEU_CLAIR}`, boxShadow: "none" }}>
+            <Card onClick={() => setSelectedGroupeVOD(EN_ATTENTE)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(102,194,255,0.12)", border: `2px dashed ${BLEU_CLAIR}`, boxShadow: "none" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left" }}>
                 <IconBadge icon={VideoOff} color={BLEU_CLAIR} size={46} iconSize={22} />
                 <div>
@@ -243,19 +243,19 @@ export function VODView({ coachId, fireToast }) {
                   <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 2 }}>{sansVideo.length} exercice{sansVideo.length > 1 ? "s" : ""} sans vidéo</div>
                 </div>
               </div>
-              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(140,190,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color={BLEU_CLAIR} /></div>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(102,194,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color={BLEU_CLAIR} /></div>
             </Card>
           )}
           {groupes.map(([groupe, exs]) => (
             <Card key={groupe} onClick={() => setSelectedGroupeVOD(groupe)} style={{ cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left" }}>
-                <IconBadge icon={Dumbbell} color="#7FA0FF" size={46} iconSize={22} />
+                <IconBadge icon={Dumbbell} color="#66C2FF" size={46} iconSize={22} />
                 <div>
                   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 18, color: C.text }}>{groupe}</div>
                   <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 2 }}>{exs.length} exercice{exs.length > 1 ? "s" : ""}</div>
                 </div>
               </div>
-              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#80CCFF" /></div>
             </Card>
           ))}
         </div>

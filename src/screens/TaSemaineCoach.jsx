@@ -93,7 +93,7 @@ export function TaSemaineCoach({ clients, onOuvrirClient }) {
                   <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>séances faites + bilans reçus</div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                  {kpi(<Dumbbell size={17} color="#9DB8FF" />, stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
+                  {kpi(<Dumbbell size={17} color="#80CCFF" />, stats.seances.prevues ? `${stats.seances.faites}/${stats.seances.prevues}` : stats.seances.total, pctSeances != null ? `séances · ${pctSeances}%` : "séances", pctSeances == null ? C.text : pctSeances >= 80 ? C.green : pctSeances >= 50 ? C.amber : C.red)}
                   {kpi(<ClipboardList size={17} color="#F5B833" />, `${stats.bilans.recus}/${stats.bilans.total}`, "bilans", stats.bilans.recus === stats.bilans.total ? C.green : C.amber)}
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: -6 }}>

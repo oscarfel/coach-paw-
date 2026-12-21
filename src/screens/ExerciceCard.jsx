@@ -106,8 +106,8 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
         background: progressionPct >= 100 ? `linear-gradient(160deg, rgba(58,214,160,0.10), rgba(58,214,160,0) 60%), ${C.card}` : C.card,
         transition: "border-color .3s ease, box-shadow .3s ease",
         // Terminé : vert. En cours : bleu, seul exercice mis en avant. À venir : neutre.
-        border: progressionPct >= 100 ? "1.5px solid rgba(58,214,160,0.6)" : actuel ? "1.5px solid rgba(110,150,255,0.75)" : "1px solid rgba(150,175,255,0.14)",
-        boxShadow: actuel && progressionPct < 100 ? "0 0 0 4px rgba(76,125,240,0.14), 0 10px 28px rgba(0,0,0,0.35)" : "0 10px 28px rgba(0,0,0,0.3)",
+        border: progressionPct >= 100 ? "1.5px solid rgba(58,214,160,0.6)" : actuel ? "1.5px solid rgba(0,153,255,0.75)" : "1px solid rgba(64,170,255,0.14)",
+        boxShadow: actuel && progressionPct < 100 ? "0 0 0 4px rgba(0,153,255,0.14), 0 10px 28px rgba(0,0,0,0.35)" : "0 10px 28px rgba(0,0,0,0.3)",
         // Pas d'opacité ici : la fenêtre de l'exercice est rendue DANS la carte, une opacité < 1
         // la rendait transparente et la faisait passer sous les cartes suivantes.
         borderRadius: 22,
@@ -257,7 +257,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
           )}
           {ex.note && (
             <div style={{ background: C.amberSoft, border: `1px solid ${C.amber}`, borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: C.textOnBg }}>
-              <MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} /><strong>Note de ton coach :</strong> {ex.note}
+              <MessageCircle size={14} color="#66C2FF" style={ICONE_LIGNE} /><strong>Note de ton coach :</strong> {ex.note}
             </div>
           )}
           {ex.tempo && (
@@ -276,7 +276,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
             return (
             <div
               style={{
-                background: "linear-gradient(135deg, rgba(245,197,66,0.16), rgba(76,125,240,0.14))",
+                background: "linear-gradient(135deg, rgba(245,197,66,0.16), rgba(0,153,255,0.14))",
                 border: "1px solid rgba(245,197,66,0.5)",
                 borderRadius: 18,
                 padding: enEchauffement ? "9px 11px" : "12px 14px",
@@ -380,7 +380,7 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
               </div>
               <button
                 onClick={submit}
-                style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+                style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
               >
                 <Check size={15} /> Terminé
               </button>
@@ -486,14 +486,14 @@ export function ExerciceCard({ ex, history, log, onValidate, onVideo, programmeN
               onClick={submit}
               style={{
                 flex: 1,
-                background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)",
+                background: "linear-gradient(90deg, #0099FF, #0099FF)",
                 border: "none",
                 color: "#FFFFFF",
                 borderRadius: 16,
                 padding: "16px 12px",
                 fontWeight: 800,
                 fontSize: 16,
-                boxShadow: "0 6px 18px rgba(76,125,240,0.45)",
+                boxShadow: "0 6px 18px rgba(0,153,255,0.45)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

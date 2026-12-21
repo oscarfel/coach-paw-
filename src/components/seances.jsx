@@ -138,7 +138,7 @@ export function PopupSeanceNonValidee({ pourCoach = false, onClose }) {
             ? "Ton client a rempli des séries mais n'a pas appuyé sur « Terminer ». La séance a été enregistrée automatiquement avec tout ce qu'il avait rempli : il peut manquer les dernières séries."
             : "N'oublie pas de valider toute la séance en appuyant sur « Terminer » à la fin ! Cette fois, elle a été enregistrée automatiquement avec les séries que tu avais remplies, mais ton coach peut ne pas avoir tout."}
         </div>
-        <button onClick={onClose} style={{ width: "100%", marginTop: 16, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 }}>
+        <button onClick={onClose} style={{ width: "100%", marginTop: 16, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 }}>
           Compris
         </button>
       </Card>

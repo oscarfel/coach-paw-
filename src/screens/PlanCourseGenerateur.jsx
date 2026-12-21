@@ -128,7 +128,7 @@ export function PlanCourseGenerateur({ client, onClose, onCreated, fireToast, mo
             </div>
             <PlanSemaines plan={plan} onOuvrir={(idx) => setEditionIdx(idx)} />
           </div>
-          <button onClick={creer} disabled={saving} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "14px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
+          <button onClick={creer} disabled={saving} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "14px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
             {saving ? "Enregistrement..." : modeModele ? "Enregistrer le plan type" : "Créer le plan du mois"}
           </button>
         </div>

@@ -58,7 +58,7 @@ export function RoutineMobilitePlayer({ routine, onClose }) {
           <div style={{ fontSize: 44 }}>🎉</div>
           <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, color: "#FFFFFF" }}>Routine terminée</div>
           <div style={{ fontSize: 13, color: "rgba(255,255,255,0.7)" }}>{routine.nom}</div>
-          <button onClick={onClose} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "12px 28px", fontWeight: 800, marginTop: 8 }}>Fermer</button>
+          <button onClick={onClose} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "12px 28px", fontWeight: 800, marginTop: 8 }}>Fermer</button>
         </div>
       </div>
     );
@@ -66,7 +66,7 @@ export function RoutineMobilitePlayer({ routine, onClose }) {
 
   // Pendant le repos et le changement de côté, on montre déjà l'exercice qui arrive.
   const etape = phase === "travail" ? etapes[index] : etapes[index + 1];
-  const couleur = phase === "travail" ? "#6FA8FF" : phase === "cote" ? C.green : C.amber;
+  const couleur = phase === "travail" ? "#66C2FF" : phase === "cote" ? C.green : C.amber;
   const titrePhase = phase === "travail" ? "Effort" : phase === "cote" ? "Change de côté" : "Repos · ensuite";
   const numeroExercice = routine.exercices.indexOf(etape.nom) + 1;
 
@@ -143,7 +143,7 @@ export function RoutinesListeClientModal({ routines, onLaunch, onPreview, onClos
                     </div>
                     <div style={{ flexShrink: 0 }}>
                       {estAujourdhui ? (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: "#06171F", background: C.blue, padding: "6px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>Lancer</div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: "#FFFFFF", background: C.rouge, backgroundImage: C.rougeDegrade, boxShadow: C.rougeOmbre, padding: "6px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>Lancer</div>
                       ) : (
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}>
                           <Lock size={13} color={C.textDim} />
@@ -200,7 +200,7 @@ export function RoutinePreviewModal({ routine, onClose }) {
 // Formulaire : composer une routine de mobilité (coach pour un client, ou pour soi).
 // En haut l'ordre de la routine (déplacer, glisser pour retirer), en bas le catalogue
 // par zone. Un modèle tout prêt remplit tout d'un coup.
-const BLEU = "#8CBEFF";
+const BLEU = "#66C2FF";
 const TITRE = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, marginBottom: 7 };
 
 function Compteur({ label, valeur, onChange, min, max, pas = 5 }) {
@@ -209,7 +209,7 @@ function Compteur({ label, valeur, onChange, min, max, pas = 5 }) {
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={TITRE}>{label}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(110,150,255,0.25)", borderRadius: 14, padding: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(0,153,255,0.25)", borderRadius: 14, padding: 4 }}>
         <button type="button" aria-label={`Moins de ${label.toLowerCase()}`} onClick={() => onChange(Math.max(min, v - pas))} style={bouton}><Minus size={16} /></button>
         <div style={{ flex: 1, textAlign: "center", fontFamily: FONT_MONO, fontSize: 17, fontWeight: 800, color: C.text }}>{v}<span style={{ fontSize: 12, color: C.textMuted, fontFamily: "inherit" }}> s</span></div>
         <button type="button" aria-label={`Plus de ${label.toLowerCase()}`} onClick={() => onChange(Math.min(max, v + pas))} style={bouton}><Plus size={16} /></button>
@@ -282,8 +282,8 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
 
   return (
     <FeuilleBas titre={routineActuelle ? "Modifier la routine" : "Nouvelle routine"} couleur={BLEU} onClose={onClose} zIndex={200}>
-      <button type="button" onClick={() => setVoirModeles(true)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 12px", borderRadius: 16, marginBottom: 16, background: "rgba(140,190,255,0.08)", border: "1.5px dashed rgba(140,190,255,0.45)", cursor: "pointer" }}>
-        <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.16)" }}><Sparkles size={17} color={BLEU} /></span>
+      <button type="button" onClick={() => setVoirModeles(true)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 12px", borderRadius: 16, marginBottom: 16, background: "rgba(102,194,255,0.08)", border: "1.5px dashed rgba(102,194,255,0.45)", cursor: "pointer" }}>
+        <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(102,194,255,0.16)" }}><Sparkles size={17} color={BLEU} /></span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>Partir d'une routine toute prête</span>
           <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{MOBILITE_MODELES.length} routines selon l'objectif : souplesse, dos, hanches…</span>

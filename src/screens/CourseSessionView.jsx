@@ -59,7 +59,7 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
           <IconBadge icon={CheckCircle2} color="#3AD6A0" size={72} iconSize={36} />
           <div style={{ fontSize: 24, fontWeight: 800, color: C.text }}>Course envoyée à ton coach 💪</div>
           <div style={{ fontSize: 15, color: C.textMuted }}>{String(km).replace(".", ",")} km en {fmtDureeSec(dureeSec)} · {fmtAllureSec(allureSec)}</div>
-          <button onClick={onClose} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px 28px", fontWeight: 800, fontSize: 15 }}>Retour</button>
+          <button onClick={onClose} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px 28px", fontWeight: 800, fontSize: 15 }}>Retour</button>
         </div>
       </div>
     );
@@ -67,7 +67,7 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
 
   return (
     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 14, textAlign: "left" }}>
-      <button onClick={onClose} style={{ alignSelf: "flex-start", background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px" }}>
+      <button onClick={onClose} style={{ alignSelf: "flex-start", background: "rgba(255,255,255,0.07)", border: "1px solid rgba(0,153,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px" }}>
         <ChevronRight size={16} style={{ transform: "rotate(180deg)" }} /> Retour
       </button>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -82,11 +82,11 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
         <SectionHead icon={ClipboardList} title="Ta séance" color="#3AD6A0" />
         <SchemaBlocsCourse blocs={blocs} />
         <div style={{ marginTop: 12 }}><ListeBlocsCourse blocs={blocs} /></div>
-        {programme.courseConsigne && <div style={{ marginTop: 12, fontSize: 14, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.35)", borderRadius: 12, padding: "10px 12px" }}><MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} />{programme.courseConsigne}</div>}
+        {programme.courseConsigne && <div style={{ marginTop: 12, fontSize: 14, color: C.text, background: "rgba(102,194,255,0.08)", border: "1px solid rgba(102,194,255,0.35)", borderRadius: 12, padding: "10px 12px" }}><MessageCircle size={14} color="#66C2FF" style={ICONE_LIGNE} />{programme.courseConsigne}</div>}
         <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 10 }}>Fais ta séance avec ta montre, puis remplis ton résultat ci-dessous.</div>
       </Card>
 
-      <Card style={{ border: "1.5px solid rgba(140,190,255,0.85)", boxShadow: "0 0 22px rgba(120,170,255,0.4), 0 10px 28px rgba(0,0,0,0.45)" }}>
+      <Card style={{ border: "1.5px solid rgba(102,194,255,0.85)", boxShadow: "0 0 22px rgba(102,194,255,0.4), 0 10px 28px rgba(0,0,0,0.45)" }}>
         <SectionHead icon={CheckCircle2} title="Ton résultat" />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <Field label="Distance (km)"><input type="number" inputMode="decimal" style={champ} value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="5,2" /></Field>
@@ -127,7 +127,7 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
           <Field label="Commentaire (optionnel)">
             <textarea style={{ ...inputStyle, minHeight: 64, resize: "vertical" }} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} placeholder="Sensations, douleurs, météo…" />
           </Field>
-          <button onClick={valider} disabled={envoi} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 6px 22px rgba(59,111,224,0.5)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "15px", fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: envoi ? 0.6 : 1 }}>
+          <button onClick={valider} disabled={envoi} style={{ background: C.rouge, backgroundImage: C.rougeDegrade, boxShadow: C.rougeOmbre, border: "none", color: "#FFFFFF", borderRadius: 14, padding: "15px", fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: envoi ? 0.6 : 1 }}>
             <Send size={17} /> {envoi ? "Envoi..." : "Terminer et envoyer au coach"}
           </button>
         </div>

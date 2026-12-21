@@ -59,9 +59,9 @@ export function calculerMacros(kcal, cfg, poidsActuel) {
 
 // Dossiers de recettes selon les calories totales
 export const TRANCHES_KCAL = [
-  { key: "tous", label: "Toutes", test: () => true, color: "#8CBEFF", flammes: 0 },
+  { key: "tous", label: "Toutes", test: () => true, color: "#66C2FF", flammes: 0 },
   { key: "500", label: "< 500", test: (k) => k < 500, color: "#3AD6A0", flammes: 1 },
-  { key: "1000", label: "500–1000", test: (k) => k >= 500 && k < 1000, color: "#8CBEFF", flammes: 2 },
+  { key: "1000", label: "500–1000", test: (k) => k >= 500 && k < 1000, color: "#66C2FF", flammes: 2 },
   { key: "1500", label: "1000–1500", test: (k) => k >= 1000 && k < 1500, color: "#F5B833", flammes: 3 },
   { key: "plus", label: "1500 +", test: (k) => k >= 1500, color: "#FF5D6C", flammes: 4 },
 ];

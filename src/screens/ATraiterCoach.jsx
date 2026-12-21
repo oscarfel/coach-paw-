@@ -77,7 +77,7 @@ export function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes =
             const sens = Math.sign(obj - mA);
             const stable = Math.abs(mR - mA) < 0.3;
             if (Math.abs(mR - obj) > 1 && (stable || Math.sign(mR - mA) === -sens))
-              raisons.push({ texte: stable ? `Poids stable depuis 2 sem. (obj. ${obj} kg)` : `Poids s'éloigne de l'objectif (${(mR - mA > 0 ? "+" : "") + (mR - mA).toFixed(1).replace(".", ",")} kg en 2 sem.)`, couleur: "#8CBEFF", poids: 1 });
+              raisons.push({ texte: stable ? `Poids stable depuis 2 sem. (obj. ${obj} kg)` : `Poids s'éloigne de l'objectif (${(mR - mA > 0 ? "+" : "") + (mR - mA).toFixed(1).replace(".", ",")} kg en 2 sem.)`, couleur: "#66C2FF", poids: 1 });
           }
         }
 
@@ -155,7 +155,7 @@ export function ATraiterCoach({ clients, onOuvrir, onGerer = null, nbAutonomes =
             </div>
           ))}
           {visibles.length > 5 && (
-            <button type="button" onClick={() => setToutVoir(!toutVoir)} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13.5, fontWeight: 700, padding: "4px 0 0" }}>
+            <button type="button" onClick={() => setToutVoir(!toutVoir)} style={{ background: "transparent", border: "none", color: "#66C2FF", fontSize: 13.5, fontWeight: 700, padding: "4px 0 0" }}>
               {toutVoir ? "Voir moins" : `Voir les ${visibles.length - 5} autres`}
             </button>
           )}

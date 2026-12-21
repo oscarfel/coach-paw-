@@ -2,7 +2,7 @@ import { supabase } from "../supabaseClient";
 
 // Classement des aliments du coach : Protéines / Glucides / Lipides
 export const CATEGORIES_ALIMENT = [
-  { key: "proteines", label: "Protéines", emoji: "🥩", color: "#7FA0FF" },
+  { key: "proteines", label: "Protéines", emoji: "🥩", color: "#66C2FF" },
   { key: "glucides", label: "Glucides", emoji: "🍚", color: "#F5C542" },
   { key: "lipides", label: "Lipides", emoji: "🥑", color: "#F28C38" },
   { key: "legumes", label: "Légumes", emoji: "🥦", color: "#3AD6A0" },

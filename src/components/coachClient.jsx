@@ -44,7 +44,7 @@ export function AddClientForm({ coachProfilId, onClose, onCreated, fireToast, gr
   };
 
   return (
-    <Card style={{ marginBottom: 14, border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "0 0 22px rgba(120,170,255,0.5), 0 10px 28px rgba(0,0,0,0.45)" }}>
+    <Card style={{ marginBottom: 14, border: "1.5px solid rgba(102,194,255,0.9)", boxShadow: "0 0 22px rgba(102,194,255,0.5), 0 10px 28px rgba(0,0,0,0.45)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div style={{ flex: 1 }}><SectionHead icon={Plus} title={<>Nouveau client</>} /></div>
         <button onClick={onClose} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 12, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" }}><X size={16} /></button>
@@ -62,7 +62,7 @@ export function AddClientForm({ coachProfilId, onClose, onCreated, fireToast, gr
             {(groupesDisponibles || []).map((g) => <option key={g} value={g} />)}
           </datalist>
         </Field>
-        <button type="submit" disabled={submitting} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: submitting ? 0.6 : 1 }}>
+        <button type="submit" disabled={submitting} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: submitting ? 0.6 : 1 }}>
           {submitting ? "Création..." : "Créer le client"}
         </button>
       </form>
@@ -117,7 +117,7 @@ export function MiniCalendarClient({ seancesDates, poidsDates, bilansDates, nutr
             <button
               key={i}
               onClick={() => onSelectDay && onSelectDay(iso)}
-              style={{ height: 46, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 14, background: (hasS || hasP || hasB || hasN) ? "rgba(76,125,240,0.16)" : "transparent", border: iso === todayIso() ? "1.5px solid #F5C542" : ((hasS || hasP || hasB || hasN) ? "1px solid rgba(110,150,255,0.35)" : "1px solid transparent"), boxShadow: iso === todayIso() ? "0 0 12px rgba(245,197,66,0.45)" : "none" }}
+              style={{ height: 46, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 14, background: (hasS || hasP || hasB || hasN) ? "rgba(0,153,255,0.16)" : "transparent", border: iso === todayIso() ? "1.5px solid #F5C542" : ((hasS || hasP || hasB || hasN) ? "1px solid rgba(0,153,255,0.35)" : "1px solid transparent"), boxShadow: iso === todayIso() ? "0 0 12px rgba(245,197,66,0.45)" : "none" }}
             >
               <div style={{ fontSize: 14, color: C.text, fontWeight: 600 }}>{d}</div>
               <div style={{ display: "flex", gap: 3, marginTop: 3, minHeight: 6 }}>
@@ -327,7 +327,7 @@ export function GestionSuiviClients({ clients, onChange, onClose, fireToast }) {
   };
   const nbSuivis = clients.filter((c) => c.suivi !== "autonome").length;
   return (
-    <FeuilleBas titre="Clients suivis" sousTitre={`${nbSuivis} en suivi · ${clients.length - nbSuivis} en autonomie. Les clients en autonomie n'apparaissent plus dans « À traiter » ni dans les bilans en attente.`} couleur="#8CBEFF" onClose={onClose}>
+    <FeuilleBas titre="Clients suivis" sousTitre={`${nbSuivis} en suivi · ${clients.length - nbSuivis} en autonomie. Les clients en autonomie n'apparaissent plus dans « À traiter » ni dans les bilans en attente.`} couleur="#66C2FF" onClose={onClose}>
       <div style={{ position: "relative", marginBottom: 10 }}>
         <Search size={16} color={C.textDim} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)" }} />
         <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher un client" style={{ ...inputStyle, paddingLeft: 38 }} />
@@ -383,7 +383,7 @@ export function NoteAuClient({ client, fireToast }) {
     <Card>
       <SectionHead icon={MessageCircle} title={<>Note à {client.prenom}</>} />
       <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={3} placeholder="ex : Pense à boire 2 L aujourd'hui 💧" style={{ ...inputStyle, fontSize: 14.5, resize: "vertical" }} />
-      <button onClick={envoyer} disabled={envoi || !texte.trim()} style={{ marginTop: 10, width: "100%", border: "none", borderRadius: 14, padding: 12, fontWeight: 800, fontSize: 14.5, color: "#FFF", background: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, opacity: envoi || !texte.trim() ? 0.5 : 1 }}>
+      <button onClick={envoyer} disabled={envoi || !texte.trim()} style={{ marginTop: 10, width: "100%", border: "none", borderRadius: 14, padding: 12, fontWeight: 800, fontSize: 14.5, color: "#FFF", background: "linear-gradient(135deg,#33ADFF,#0077E0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, opacity: envoi || !texte.trim() ? 0.5 : 1 }}>
         <Send size={15} /> {envoi ? "Envoi..." : "Envoyer la note"}
       </button>
     </Card>

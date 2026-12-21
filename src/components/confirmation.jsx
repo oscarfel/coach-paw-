@@ -33,7 +33,7 @@ export function FenetreConfirmation() {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 500, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={() => repondre(false)}>
       <Card style={{ width: "100%", maxWidth: 360, padding: 20, textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ width: 48, height: 48, borderRadius: 14, background: danger ? "rgba(255,93,108,0.12)" : "rgba(59,111,224,0.12)", border: `1px solid ${danger ? "rgba(255,93,108,0.35)" : "rgba(59,111,224,0.35)"}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
+        <div style={{ width: 48, height: 48, borderRadius: 14, background: danger ? "rgba(255,93,108,0.12)" : "rgba(0,153,255,0.12)", border: `1px solid ${danger ? "rgba(255,93,108,0.35)" : "rgba(0,153,255,0.35)"}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
           <AlertTriangle size={22} color={danger ? C.red : C.blue} />
         </div>
         {demande.titre && (

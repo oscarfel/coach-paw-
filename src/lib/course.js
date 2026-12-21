@@ -4,7 +4,7 @@ export const COURSE_TYPES_BLOC = {
   echauffement: { label: "Échauffement", color: "#3AD6A0", niveau: 1 },
   footing: { label: "Footing", color: "#3AD6A0", niveau: 1 },
   sortie_longue: { label: "Sortie longue", color: "#3AD6A0", niveau: 1 },
-  course_marche: { label: "Course / marche", color: "#8CBEFF", niveau: 2 },
+  course_marche: { label: "Course / marche", color: "#66C2FF", niveau: 2 },
   allure_specifique: { label: "Allure objectif", color: "#F28C38", niveau: 3 },
   seuil: { label: "Seuil", color: "#F5B833", niveau: 3 },
   fractionne: { label: "Fractionné", color: "#FF5D6C", niveau: 4 },

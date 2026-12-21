@@ -48,8 +48,8 @@ export const FontImports = () => (
     }
     input[type=number] { -moz-appearance: textfield; }
     input[type=range] { -webkit-appearance: none; background: transparent; }
-    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #4C7DF0 var(--fill, 50%), rgba(255,255,255,0.12) var(--fill, 50%)); }
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -6px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 4px solid #4C7DF0; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #0099FF var(--fill, 50%), rgba(255,255,255,0.12) var(--fill, 50%)); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -6px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 4px solid #0099FF; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
     /* Champs de saisie : même look partout (fond translucide, coins arrondis, halo bleu au focus) */
     input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select {
       border-radius: 14px !important;
@@ -58,12 +58,12 @@ export const FontImports = () => (
       transition: border-color .15s ease, box-shadow .15s ease;
     }
     input:not([type=range]):focus, textarea:focus, select:focus {
-      border-color: rgba(76,125,240,0.9) !important;
-      box-shadow: 0 0 0 3px rgba(76,125,240,0.2);
+      border-color: rgba(0,153,255,0.9) !important;
+      box-shadow: 0 0 0 3px rgba(0,153,255,0.2);
     }
     input::placeholder, textarea::placeholder { color: rgba(185,196,224,0.55); }
     /* Boutons principaux bleus : texte blanc (comme le visuel) au lieu du texte sombre */
-    button[style*="background: rgb(59, 111, 224)"] { box-shadow: 0 4px 14px rgba(59,111,224,0.3) !important; font-weight: 800; }
+    button[style*="background: rgb(59, 111, 224)"] { box-shadow: 0 4px 14px rgba(0,153,255,0.3) !important; font-weight: 800; }
     button[style*="rgb(6, 23, 31)"][style*="background: rgb(59, 111, 224)"],
     button[style*="rgb(2, 7, 26)"][style*="background: rgb(59, 111, 224)"] { color: #FFFFFF !important; }
     button { font-family: ${FONT_BODY}; cursor: pointer; }
@@ -126,11 +126,12 @@ export const FontImports = () => (
     /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */
     @keyframes anneauIn { from { stroke-dashoffset: var(--circ); } }
     .cw-anneau { animation: anneauIn 1s cubic-bezier(.2,.8,.2,1) .1s backwards; }
-    /* Retour au toucher : le bouton ou la carte cliquable s'enfonce légèrement */
-    button { transition: transform .14s ease; }
-    button:not(:disabled):active { transform: scale(.96); }
-    [data-carte][data-cliquable] { transition: transform .16s ease; }
-    [data-carte][data-cliquable]:active { transform: scale(.98); }
+    /* Rebond élastique au toucher : le bouton s'enfonce vite, puis rebondit en dépassant
+       un peu sa taille au relâchement (courbe qui dépasse 1). */
+    button { transition: transform .42s cubic-bezier(.34,1.8,.5,1); }
+    button:not(:disabled):active { transform: scale(.93); transition-duration: .09s; transition-timing-function: ease-out; }
+    [data-carte][data-cliquable] { transition: transform .45s cubic-bezier(.34,1.6,.5,1); }
+    [data-carte][data-cliquable]:active { transform: scale(.975); transition-duration: .1s; transition-timing-function: ease-out; }
     /* Chargement : formes grises qui scintillent à la place du contenu */
     @keyframes scintille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .cw-squelette { background: linear-gradient(90deg, rgba(255,255,255,0.045) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.045) 75%); background-size: 200% 100%; animation: scintille 1.5s linear infinite; border-radius: 16px; }
@@ -154,7 +155,7 @@ export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
     style={{
       position: "relative",
       background: `linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 55%), ${C.card}`,
-      border: "1px solid rgba(150,175,255,0.08)",
+      border: "1px solid rgba(64,170,255,0.08)",
       borderRadius: 20,
       padding: 16,
       boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.35)",
@@ -166,13 +167,13 @@ export const Card = React.forwardRef(({ children, style, ...rest }, ref) => (
   </div>
 ));
 
-export const IconBadge = ({ icon: Icon, color = "#9DB8FF", size = 36, iconSize = 18 }) => (
+export const IconBadge = ({ icon: Icon, color = "#80CCFF", size = 36, iconSize = 18 }) => (
   <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.34), flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: `${color}14`, border: `1px solid ${color}33` }}>
     <Icon size={iconSize} color={color} />
   </div>
 );
 
-export const SectionHead = ({ icon, title, count, color = "#9DB8FF", action }) => (
+export const SectionHead = ({ icon, title, count, color = "#80CCFF", action }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
     <IconBadge icon={icon} color={color} size={34} iconSize={17} />
     <div style={{ flex: 1, fontSize: 16, fontWeight: 800, color: C.text, textAlign: "left" }}>{title}</div>
@@ -181,8 +182,8 @@ export const SectionHead = ({ icon, title, count, color = "#9DB8FF", action }) =
   </div>
 );
 
-export const AvatarInitiales = ({ prenom, nom, photo, size = 40, ring = "#4C7DF0" }) => (
-  <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: photo ? `url(${photo}) center/cover` : "linear-gradient(135deg, #4C7DF0, #2B3F8F)", border: `2px solid ${ring}`, display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", fontWeight: 800, fontSize: Math.round(size * 0.38) }}>
+export const AvatarInitiales = ({ prenom, nom, photo, size = 40, ring = "#0099FF" }) => (
+  <div style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, background: photo ? `url(${photo}) center/cover` : "linear-gradient(135deg, #0099FF, #005FA8)", border: `2px solid ${ring}`, display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", fontWeight: 800, fontSize: Math.round(size * 0.38) }}>
     {!photo && `${(prenom || "?").charAt(0)}${(nom || "").charAt(0)}`.toUpperCase()}
   </div>
 );
@@ -237,7 +238,7 @@ export const PillButton = ({ children, onClick, active, color = C.blue, style, d
       fontWeight: 700,
       opacity: disabled ? 0.4 : 1,
       transition: "all .15s ease",
-      boxShadow: active ? "0 4px 12px rgba(59,111,224,0.3)" : "none",
+      boxShadow: active ? "0 4px 12px rgba(0,153,255,0.3)" : "none",
       ...style,
     }}
   >
@@ -302,7 +303,7 @@ export const EnTeteDefilement = ({ titre }) => {
 };
 
 // Écran vide : icône dans un carré teinté + message (+ précision facultative).
-export const EtatVide = ({ icone: Icone, texte, sousTexte, couleur = "#8CBEFF" }) => (
+export const EtatVide = ({ icone: Icone, texte, sousTexte, couleur = "#66C2FF" }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "14px 8px" }}>
     {Icone && (
       <div style={{ width: 48, height: 48, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", background: `${couleur}14`, border: `1px solid ${couleur}30` }}>

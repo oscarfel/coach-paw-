@@ -96,13 +96,13 @@ export function Nutrition({ meals, onAdd, onRemove, onUpdate, objectifs, profilI
               : `${Math.round(tAff.kcal - oAff.kcal)} kcal dépassées`}
           </span>
           {estAujourdhui
-            ? <span style={{ fontSize: 13, color: "#7FA0FF", fontWeight: 600 }}>Voir détails →</span>
+            ? <span style={{ fontSize: 13, color: "#66C2FF", fontWeight: 600 }}>Voir détails →</span>
             : <span onClick={(e) => { e.stopPropagation(); setJourVu(semaine.aujourdhui); }} style={{ fontSize: 13, color: C.amber, fontWeight: 700, cursor: "pointer" }}>← Aujourd'hui</span>}
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
           {/* oAff.prot/gluc/lip sont déjà calculés correctement en amont (calculerMacros),
               quel que soit le mode choisi (% / grammes / poids de corps). */}
-          <MacroRing label="Protéines" val={tAff.prot} obj={Math.round(oAff.prot) || 0} color="#4C7DF0" />
+          <MacroRing label="Protéines" val={tAff.prot} obj={Math.round(oAff.prot) || 0} color="#0099FF" />
           <MacroRing label="Glucides" val={tAff.gluc} obj={Math.round(oAff.gluc) || 0} color="#F5C542" />
           <MacroRing label="Lipides" val={tAff.lip} obj={Math.round(oAff.lip) || 0} color="#F28C38" />
         </div>
@@ -250,7 +250,7 @@ export function Nutrition({ meals, onAdd, onRemove, onUpdate, objectifs, profilI
               const pctLip = parseInt(document.getElementById("goalLipInput").value) || objectifs.pctLip;
               saveObjectifsNutrition({ kcal, pctProt, pctGluc, pctLip });
               setShowGoalEditor(false);
-            }} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14 }}>Enregistrer</button>
+            }} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14 }}>Enregistrer</button>
           </Card>
         </div>
       ) : null}

@@ -66,14 +66,14 @@ export function LoginScreen({ fireToast }) {
   const loginLabel = { fontFamily: FONT_DISPLAY, fontSize: 12.5, color: "#08122E", marginBottom: 6, fontWeight: 800, textAlign: "left" };
 
   return (
-    <div style={{ ...appShellStyle, background: "#4F80DC", position: "relative", overflow: "hidden", minHeight: "100dvh" }}>
+    <div style={{ ...appShellStyle, background: "#0099FF", position: "relative", overflow: "hidden", minHeight: "100dvh" }}>
       <FontImports />
       <style>{`
         #login-root input::placeholder { color: rgba(8,18,46,0.5); }
       `}</style>
 
       {/* Fond plein écran : dégradé, vague + biceps, reflets */}
-      <div aria-hidden style={{ position: "fixed", inset: 0, zIndex: 0, background: "linear-gradient(180deg, #86A9EE 0%, #4F80DC 45%, #2A55B8 100%)" }} />
+      <div aria-hidden style={{ position: "fixed", inset: 0, zIndex: 0, background: "linear-gradient(180deg, #86A9EE 0%, #0099FF 45%, #2A55B8 100%)" }} />
       <LoginWaveArt />
       <LoginDrops />
       <div id="login-root" style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 420, padding: "56px 20px 40px", margin: "0 auto" }}>
@@ -86,7 +86,7 @@ export function LoginScreen({ fireToast }) {
           background: "linear-gradient(150deg, rgba(255,255,255,0.62) 0%, rgba(235,244,255,0.42) 55%, rgba(220,235,255,0.5) 100%)",
           backdropFilter: "blur(2px) saturate(1.2)", WebkitBackdropFilter: "blur(2px) saturate(1.2)",
           border: "2px solid rgba(40,110,255,0.95)",
-          boxShadow: "inset 0 2px 0 rgba(255,255,255,0.8), 0 0 8px rgba(70,130,255,0.9), 0 0 28px rgba(50,110,255,0.55), 0 18px 40px rgba(20,50,120,0.3)" }}>
+          boxShadow: "inset 0 2px 0 rgba(255,255,255,0.8), 0 0 8px rgba(0,153,255,0.9), 0 0 28px rgba(0,153,255,0.55), 0 18px 40px rgba(20,50,120,0.3)" }}>
           <div aria-hidden style={{ position: "absolute", top: -60, left: -40, width: "70%", height: 150, transform: "rotate(-18deg)", background: "linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0))", borderRadius: 999, pointerEvents: "none" }} />
           <div style={{ position: "relative" }}>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 24, color: "#08122E", marginBottom: 4 }}>Connexion</div>
@@ -109,7 +109,7 @@ export function LoginScreen({ fireToast }) {
                 type="submit"
                 disabled={submitting}
                 style={{ marginTop: 6, background: "rgba(255,255,255,0.12)", backgroundImage: "none", border: "2px solid rgba(30,100,255,1)", color: "#0A1F66", borderRadius: 16, padding: "15px", fontWeight: 800, fontSize: 16, letterSpacing: "0.01em",
-                  boxShadow: "0 0 10px rgba(70,130,255,0.9), 0 0 24px rgba(50,110,255,0.6), inset 0 0 14px rgba(70,130,255,0.25)", opacity: submitting ? 0.6 : 1 }}
+                  boxShadow: "0 0 10px rgba(0,153,255,0.9), 0 0 24px rgba(0,153,255,0.6), inset 0 0 14px rgba(0,153,255,0.25)", opacity: submitting ? 0.6 : 1 }}
               >
                 {submitting ? "Connexion..." : "Se connecter"}
               </button>

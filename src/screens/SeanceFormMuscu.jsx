@@ -368,7 +368,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
     }
   };
 
-  const PALETTE_EX = ["#5B8CFF", "#3AD6A0", "#F5B833", "#FF7AA8", "#38C6F4", "#FF9F5A"];
+  const PALETTE_EX = ["#33ADFF", "#3AD6A0", "#F5B833", "#FF7AA8", "#38C6F4", "#FF9F5A"];
   const VIOLET = "#A78BFA";
   // couleur stable par exercice (ne change pas quand on le déplace)
   const couleurUnite = (u) => {
@@ -500,7 +500,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                   );
                 })}
               </div>
-              <button onClick={() => setShowEchauffementPicker(false)} style={{ width: "100%", marginTop: 14, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Valider</button>
+              <button onClick={() => setShowEchauffementPicker(false)} style={{ width: "100%", marginTop: 14, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Valider</button>
             </FeuilleBas>
           )}
 
@@ -545,7 +545,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
           </div>
 
           {exercices.length === 0 ? (
-            <div style={{ borderRadius: 16, padding: "20px 14px", textAlign: "center", border: "1.5px dashed rgba(140,190,255,0.35)", color: C.textMuted, fontSize: 13.5 }}>
+            <div style={{ borderRadius: 16, padding: "20px 14px", textAlign: "center", border: "1.5px dashed rgba(102,194,255,0.35)", color: C.textMuted, fontSize: 13.5 }}>
               Aucun exercice pour l'instant.<br />Ajoute ton premier exercice ci-dessous.
             </div>
           ) : (
@@ -618,7 +618,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
             </div>
           )}
 
-          <button type="button" onClick={() => setShowAjoutExercice(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "13px", borderRadius: 16, fontWeight: 800, fontSize: 15, color: "#8CBEFF", background: "rgba(91,140,255,0.1)", border: "1.5px dashed rgba(140,190,255,0.7)" }}>
+          <button type="button" onClick={() => setShowAjoutExercice(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "13px", borderRadius: 16, fontWeight: 800, fontSize: 15, color: "#66C2FF", background: "rgba(0,153,255,0.1)", border: "1.5px dashed rgba(102,194,255,0.7)" }}>
             <Plus size={18} /> Ajouter un exercice
           </button>
 
@@ -627,7 +627,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
               <button onClick={supprimerSeance} disabled={saving} aria-label="Supprimer la séance" style={{ width: 52, flexShrink: 0, background: "rgba(255,93,108,0.08)", border: "1.5px solid rgba(255,93,108,0.55)", color: C.red, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center" }}><Trash2 size={18} /></button>
             )}
             <button onClick={onClose} style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, borderRadius: 14, padding: "14px", fontWeight: 700, fontSize: 15 }}>Annuler</button>
-            <button onClick={submit} disabled={saving} style={{ flex: 1.6, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "14px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
+            <button onClick={submit} disabled={saving} style={{ flex: 1.6, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "14px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
               {saving ? "Enregistrement..." : editingProgramme?.id ? "Enregistrer" : estModele ? "Créer le modèle" : "Créer la séance"}
             </button>
           </div>
@@ -649,7 +649,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
             updateExercice(i, "objectifRepsRangeParSerie", r);
           };
           return (
-            <FeuilleBas titre={ex.nom} sousTitre={ex.groupeSuperset ? "Fait partie d'un superset" : null} couleur="#5B8CFF" zIndex={200} onClose={() => setExpandedIdx(null)}>
+            <FeuilleBas titre={ex.nom} sousTitre={ex.groupeSuperset ? "Fait partie d'un superset" : null} couleur="#33ADFF" zIndex={200} onClose={() => setExpandedIdx(null)}>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {ex.type === "cardio" ? (
                   <div><div style={etiquette}>Durée (minutes)</div><input type="number" inputMode="numeric" style={{ ...champ, fontWeight: 800 }} value={ex.dureeMinutes || ""} onChange={(e) => updateExercice(i, "dureeMinutes", parseInt(e.target.value) || 0)} /></div>
@@ -668,12 +668,12 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                 )}
                 {ex.type === "cardio" && <CaseChoix label="Repos après" valeur={formatRepos(ex.rest)} onClick={() => setShowRepoPickerIdx(i)} couleur="#3AD6A0" />}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <CaseChoix label="Tempo" valeur={ex.tempo} placeholder="Aucun" onClick={() => setShowTempoPickerIdx(i)} couleur="#8CBEFF" />
+                  <CaseChoix label="Tempo" valeur={ex.tempo} placeholder="Aucun" onClick={() => setShowTempoPickerIdx(i)} couleur="#66C2FF" />
                   <CaseChoix label="RPE" valeur={ex.rpe ? `RPE ${String(ex.rpe).replace(".", ",")}` : ""} placeholder="Aucun" onClick={() => setShowRpePickerIdx(i)} couleur={ex.rpe ? couleurRpe(ex.rpe) : "#F5B833"} />
                 </div>
                 <div><div style={etiquette}>Note</div><textarea value={ex.note || ""} onChange={(e) => updateExercice(i, "note", e.target.value)} rows={2} placeholder="ex : coudes serrés" style={{ ...champ, fontSize: 14, resize: "none" }} /></div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => setExpandedIdx(null)} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Terminé</button>
+                  <button onClick={() => setExpandedIdx(null)} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15 }}>Terminé</button>
                 </div>
               </div>
             </FeuilleBas>
@@ -712,7 +712,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                   <input type="text" placeholder="Lien YouTube non répertorié (optionnel)" value={newExVideoUrl} onChange={(e) => setNewExVideoUrl(e.target.value)} style={{ ...champ, fontSize: 13.5 }} />
                   <div style={{ display: "flex", gap: 6 }}>
                     <button onClick={() => setShowNewExercice(false)} style={{ flex: 1, background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: C.textMuted, borderRadius: 12, padding: 10, fontSize: 13, fontWeight: 700 }}>Annuler</button>
-                    <button onClick={createExercice} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 12, padding: 10, fontSize: 13, fontWeight: 800 }}>Créer</button>
+                    <button onClick={createExercice} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 12, padding: 10, fontSize: 13, fontWeight: 800 }}>Créer</button>
                   </div>
                 </div>
               ) : (
@@ -720,13 +720,13 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <CaseChoix label="Exercice" valeur={selectedExId ? bibliotheque.find((b) => b.id === selectedExId)?.nom : ""} placeholder="Choisir dans ma bibliothèque…" onClick={() => setShowExercicePickerPage(!showExercicePickerPage)} couleur="#F5B833" />
                   </div>
-                  <button type="button" onClick={() => setShowNewExercice(true)} style={{ ...iconBtn, width: 46, height: 46, borderRadius: 12, color: "#8CBEFF" }} aria-label="Créer un exercice"><Plus size={18} /></button>
+                  <button type="button" onClick={() => setShowNewExercice(true)} style={{ ...iconBtn, width: 46, height: 46, borderRadius: 12, color: "#66C2FF" }} aria-label="Créer un exercice"><Plus size={18} /></button>
                 </div>
               )}
               {showExercicePickerPage && (
                 <ExercicePickerInline bibliotheque={bibliotheque} onSelect={(id) => { setSelectedExId(id); setShowExercicePickerPage(false); }} />
               )}
-              {segment([["muscu", "Musculation"], ["cardio", "Cardio"]], exType, setExType, "#8CBEFF")}
+              {segment([["muscu", "Musculation"], ["cardio", "Cardio"]], exType, setExType, "#66C2FF")}
               {exType === "cardio" ? (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <div><div style={etiquette}>Durée (minutes)</div><input type="number" inputMode="numeric" value={exDureeMinutes} onChange={(e) => setExDureeMinutes(parseInt(e.target.value) || 15)} style={{ ...champ, fontWeight: 800 }} /></div>
@@ -746,7 +746,7 @@ export function SeanceFormMuscu({ clientId, coachId, coachIdBibliotheque, editin
                 </>
               )}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <CaseChoix label="Tempo" valeur={exTempo} placeholder="Aucun" onClick={() => setShowTempoPickerNew(true)} couleur="#8CBEFF" />
+                <CaseChoix label="Tempo" valeur={exTempo} placeholder="Aucun" onClick={() => setShowTempoPickerNew(true)} couleur="#66C2FF" />
                 <CaseChoix label="RPE" valeur={exRpe ? `RPE ${String(exRpe).replace(".", ",")}` : ""} placeholder="Aucun" onClick={() => setShowRpePickerNew(true)} couleur={exRpe ? couleurRpe(exRpe) : "#F5B833"} />
               </div>
               <textarea placeholder="Note spéciale (optionnel)" value={exNote} onChange={(e) => setExNote(e.target.value)} rows={2} style={{ ...champ, fontSize: 14, resize: "none" }} />

@@ -1,6 +1,6 @@
 
 export const COURSES_CATEGORIES = [
-  { key: "proteines", label: "Protéines", emoji: "🥩", color: "#7FA0FF" },
+  { key: "proteines", label: "Protéines", emoji: "🥩", color: "#66C2FF" },
   { key: "glucides", label: "Glucides", emoji: "🍚", color: "#F5C542" },
   { key: "lipides", label: "Lipides", emoji: "🥑", color: "#F28C38" },
   { key: "fibres", label: "Fibres · fruits & légumes", emoji: "🥦", color: "#3AD6A0" },

@@ -409,12 +409,12 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
       <div style={appShellStyle}>
         <FontImports />
         <div style={{ width: "100%", maxWidth: 440, padding: "24px 16px 40px", position: "relative", textAlign: "left" }}>
-          <button onClick={() => setSelectedProgramme(null)} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 16 }}>
+          <button onClick={() => setSelectedProgramme(null)} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(0,153,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 16 }}>
             <ChevronRight size={16} style={{ transform: "rotate(180deg)" }} /> Retour
           </button>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-              <IconBadge icon={Dumbbell} color="#7FA0FF" size={48} iconSize={23} />
+              <IconBadge icon={Dumbbell} color="#66C2FF" size={48} iconSize={23} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 26, lineHeight: 1.1, color: C.textOnBg }}>{selectedProgramme.nom}</div>
                 <div style={{ fontSize: 13.5, color: C.textOnBgMuted, marginTop: 2 }}>{selectedProgramme.muscle}</div>
@@ -611,7 +611,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
         />
       )}
       <div style={{ width: "100%", maxWidth: 440, padding: "24px 16px 40px", position: "relative", textAlign: "left" }}>
-        <button onClick={onBack} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 18 }}>
+        <button onClick={onBack} style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(0,153,255,0.4)", borderRadius: 999, color: C.text, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px 8px 10px", marginBottom: 18 }}>
           <ChevronRight size={16} style={{ transform: "rotate(180deg)" }} /> Retour
         </button>
 
@@ -620,7 +620,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1.1, color: C.textOnBg }}>{client.prenom} {client.nom}</div>
             {client.objectif_principal && (
-              <span style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 700, color: "#7FA0FF", background: "rgba(76,125,240,0.18)", border: "1px solid rgba(76,125,240,0.5)", borderRadius: 999, padding: "4px 12px" }}>{client.objectif_principal}</span>
+              <span style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 700, color: "#66C2FF", background: "rgba(0,153,255,0.18)", border: "1px solid rgba(0,153,255,0.5)", borderRadius: 999, padding: "4px 12px" }}>{client.objectif_principal}</span>
             )}
           </div>
         </div>
@@ -632,7 +632,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           const ilYa30 = Date.now() - 30 * 86400000;
           const seances30 = seancesAvecSeries.filter((x) => new Date(x.date).getTime() >= ilYa30).length;
           const dernierBilan = checkins.length ? checkins[checkins.length - 1] : null;
-          const tuile = { display: "flex", flexDirection: "column", justifyContent: "center", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(150,175,255,0.16)", borderRadius: 18, padding: "12px 10px", textAlign: "center" };
+          const tuile = { display: "flex", flexDirection: "column", justifyContent: "center", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(64,170,255,0.16)", borderRadius: 18, padding: "12px 10px", textAlign: "center" };
           return (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 18 }}>
               <div onClick={() => { setTab("bilans"); setTimeout(() => { const el = document.getElementById("coach-poids-chart"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }} style={{ ...tuile, cursor: "pointer" }}>
@@ -657,7 +657,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
             const Icon = t.icon;
             const on = tab === t.key;
             return (
-              <button key={t.key} onClick={() => setTab(t.key)} style={{ flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 7, padding: "11px 16px", borderRadius: 999, fontSize: 14.5, fontWeight: 700, color: on ? "#FFFFFF" : C.textMuted, background: on ? "linear-gradient(90deg, #4C7DF0, #3B6FE0)" : "rgba(255,255,255,0.05)", border: on ? "1px solid rgba(160,190,255,0.7)" : "1px solid rgba(110,150,255,0.35)", boxShadow: on ? "0 4px 16px rgba(76,125,240,0.55)" : "none" }}>
+              <button key={t.key} onClick={() => setTab(t.key)} style={{ flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 7, padding: "11px 16px", borderRadius: 999, fontSize: 14.5, fontWeight: 700, color: on ? "#FFFFFF" : C.textMuted, background: on ? "linear-gradient(90deg, #0099FF, #0099FF)" : "rgba(255,255,255,0.05)", border: on ? "1px solid rgba(160,190,255,0.7)" : "1px solid rgba(0,153,255,0.35)", boxShadow: on ? "0 4px 16px rgba(0,153,255,0.55)" : "none" }}>
                 <Icon size={16} /> {t.label}
               </button>
             );
@@ -680,7 +680,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                 onCreated={() => { supabase.from("programmes").select("*, programme_exercices(*)").eq("profil_id", client.id).order("created_at", { ascending: false }).then(({ data }) => setCustomProgrammes((data || []).map((p) => ({ ...p, programme_exercices: [...(p.programme_exercices || [])].sort((a, b) => (a.ordre || 0) - (b.ordre || 0)) })))); }}
               />
             )}
-            <button onClick={() => setShowSeanceForm(true)} style={{ background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <button onClick={() => setShowSeanceForm(true)} style={{ background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <Plus size={16} /> Créer une séance
             </button>
             {customProgrammes.length > 0 && (() => {
@@ -766,7 +766,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                             }}
                           >
                             <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: estValide ? "rgba(58,214,160,0.2)" : "rgba(255,255,255,0.06)", border: `1px solid ${estValide ? "rgba(58,214,160,0.5)" : "rgba(255,255,255,0.08)"}` }}>
-                              {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#9DB8FF" />) : <Moon size={20} color={C.textDim} />}
+                              {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#80CCFF" />) : <Moon size={20} color={C.textDim} />}
                             </div>
                             <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                               <div style={{ fontSize: 12.5, fontWeight: 700, color: estValide ? C.green : C.textMuted, textTransform: "capitalize", letterSpacing: 0 }}>
@@ -782,7 +782,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                                 </div>
                               )}
                             </div>
-                            {p && <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>}
+                            {p && <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#80CCFF" /></div>}
                           </Card>
                         );
                         });
@@ -820,7 +820,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <button
               onClick={() => { setEditingRoutine(null); setShowRoutineModal(true); }}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13 }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13 }}
             >
               <Plus size={16} /> Ajouter une routine
             </button>
@@ -893,7 +893,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                     {[
                       { label: "Fatigue", key: "fatigue", col: "#FF8FA0" },
-                      { label: "Sommeil", key: "sommeil", col: "#7FA0FF" },
+                      { label: "Sommeil", key: "sommeil", col: "#66C2FF" },
                       { label: "Énergie", key: "energie", col: "#3AD6A0" },
                     ].map((m) => {
                       const avg = checkinsQuotidiens.reduce((a, c) => a + (c[m.key] || 0), 0) / checkinsQuotidiens.length;
@@ -912,7 +912,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
               )}
             </Card>
             <Card id="coach-poids-chart" style={{ scrollMarginTop: 12 }}>
-              <SectionHead icon={TrendingUp} title="Évolution du poids" color="#7FA0FF" />
+              <SectionHead icon={TrendingUp} title="Évolution du poids" color="#66C2FF" />
               {weightHistory.length > 0 ? (
                 <>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
@@ -943,7 +943,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                       {sur5 ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                           <div style={{ flex: 1, height: 8, borderRadius: 999, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
-                            <div style={{ width: `${(a / 5) * 100}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)" }} />
+                            <div style={{ width: `${(a / 5) * 100}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg, #0099FF, #F5C542)" }} />
                           </div>
                           <span style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>{a}<span style={{ color: C.textMuted, fontWeight: 600 }}>/5</span></span>
                         </div>
@@ -956,7 +956,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                   );
                   const chip = (txt, col) => <span key={txt} style={{ fontSize: 12.5, fontWeight: 700, color: col, background: "rgba(255,255,255,0.06)", borderRadius: 999, padding: "4px 10px" }}>{txt}</span>;
                   return (
-                    <div key={c.id ?? i} style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${ouvert ? "rgba(110,150,255,0.5)" : "rgba(255,255,255,0.08)"}`, borderRadius: 20, padding: 14 }}>
+                    <div key={c.id ?? i} style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${ouvert ? "rgba(0,153,255,0.5)" : "rgba(255,255,255,0.08)"}`, borderRadius: 20, padding: 14 }}>
                       <button onClick={() => setOpenBilans({ ...openBilans, [c.id ?? i]: !ouvert })} style={{ width: "100%", background: "transparent", border: "none", padding: 0, textAlign: "left", color: C.text }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span style={{ fontSize: 17, fontWeight: 800 }}>{formatDateDisplay(c.date)}</span>
@@ -967,7 +967,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                           </span>
                         </div>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
-                          {c.sensation_force != null && chip(`Force ${c.sensation_force}/5`, "#7FA0FF")}
+                          {c.sensation_force != null && chip(`Force ${c.sensation_force}/5`, "#66C2FF")}
                           {c.satisfaction != null && chip(`Satisfaction ${c.satisfaction}/5`, "#F5C542")}
                           {c.motivation != null && chip(`Motivation ${c.motivation}/5`, "#3AD6A0")}
                           {c.heures_sommeil != null && chip(`Sommeil ${c.heures_sommeil} h`, "#B9C4E0")}
@@ -1017,7 +1017,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                             <div key={p.id} style={{ position: "relative" }}>
                               <div
                                 onClick={() => setZoomPhoto(p.url)}
-                                style={{ width: "100%", aspectRatio: "3/4", borderRadius: 16, background: `url(${p.url}) center/cover`, border: "1px solid rgba(110,150,255,0.45)", boxShadow: "0 0 12px rgba(76,125,240,0.25)", cursor: "pointer" }}
+                                style={{ width: "100%", aspectRatio: "3/4", borderRadius: 16, background: `url(${p.url}) center/cover`, border: "1px solid rgba(0,153,255,0.45)", boxShadow: "0 0 12px rgba(0,153,255,0.25)", cursor: "pointer" }}
                               />
                               <div style={{ fontSize: 11.5, fontWeight: 600, color: C.textMuted, textAlign: "center", marginTop: 4 }}>{formatDateDisplay(p.date)}</div>
                               <button
@@ -1096,14 +1096,14 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <Card>
               <SectionHead icon={Flame} title="Plan alimentaire" color="#F5C542" action={
-                <button onClick={() => setShowPlanEditor(true)} style={{ background: C.blueSoft, border: `1px solid ${C.blueBorder}`, borderRadius: 999, padding: "6px 14px", color: "#7FA0FF", fontSize: 13.5, fontWeight: 800 }}>Modifier</button>
+                <button onClick={() => setShowPlanEditor(true)} style={{ background: C.blueSoft, border: `1px solid ${C.blueBorder}`, borderRadius: 999, padding: "6px 14px", color: "#66C2FF", fontSize: 13.5, fontWeight: 800 }}>Modifier</button>
               } />
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 14 }}>
                 <span style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1 }}>{planAlimentaire.kcal}</span>
                 <span style={{ fontSize: 16, color: C.textMuted, fontWeight: 700 }}>kcal / jour</span>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                {[["Protéines", planAlimentaire.prot, "#7FA0FF"], ["Glucides", planAlimentaire.gluc, "#3AD6A0"], ["Lipides", planAlimentaire.lip, "#F5C542"]].map(([lab, val, col]) => (
+                {[["Protéines", planAlimentaire.prot, "#66C2FF"], ["Glucides", planAlimentaire.gluc, "#3AD6A0"], ["Lipides", planAlimentaire.lip, "#F5C542"]].map(([lab, val, col]) => (
                   <div key={lab} style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${col}55`, borderRadius: 16, padding: "10px 6px", textAlign: "center" }}>
                     <div style={{ fontSize: 22, fontWeight: 800, color: col }}>{val}<span style={{ fontSize: 12, fontWeight: 700 }}> g</span></div>
                     <div style={{ fontSize: 12.5, color: C.textMuted, fontWeight: 600, marginTop: 2 }}>{lab}</div>
@@ -1314,7 +1314,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                 rows={4}
                 style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "10px 12px", color: C.text, fontSize: 13, resize: "none", marginBottom: 10 }}
               />
-              <button onClick={enregistrerNote} disabled={savingNote} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "11px", fontWeight: 800, fontSize: 13, opacity: savingNote ? 0.6 : 1 }}>
+              <button onClick={enregistrerNote} disabled={savingNote} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "11px", fontWeight: 800, fontSize: 13, opacity: savingNote ? 0.6 : 1 }}>
                 {savingNote ? "Enregistrement..." : "Enregistrer la note"}
               </button>
             </Card>

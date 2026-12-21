@@ -23,7 +23,7 @@ export function ZonePastille({ zone, taille = "normal" }) {
             <div style={{ fontSize: 12.5, fontWeight: 800, color: z.color }}>{z.label} · {z.fc}</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginTop: 2 }}>{z.nom}</div>
             <div style={{ fontSize: 14.5, color: C.text, lineHeight: 1.55, marginTop: 10 }}>{z.info}</div>
-            <button onClick={() => setOuvert(false)} style={{ width: "100%", marginTop: 16, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 12, padding: "12px", fontWeight: 800 }}>Compris</button>
+            <button onClick={() => setOuvert(false)} style={{ width: "100%", marginTop: 16, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 12, padding: "12px", fontWeight: 800 }}>Compris</button>
           </Card>
         </div>
       )}
@@ -185,7 +185,7 @@ export function ResultatCourseCoach({ seance, precedente, programme }) {
           </div>
         </div>
       )}
-      {seance.commentaire && <div style={{ marginTop: 10, fontSize: 13.5, color: C.text, background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.3)", borderRadius: 12, padding: "9px 11px" }}><MessageCircle size={14} color="#8CBEFF" style={ICONE_LIGNE} />{seance.commentaire}</div>}
+      {seance.commentaire && <div style={{ marginTop: 10, fontSize: 13.5, color: C.text, background: "rgba(102,194,255,0.08)", border: "1px solid rgba(102,194,255,0.3)", borderRadius: 12, padding: "9px 11px" }}><MessageCircle size={14} color="#66C2FF" style={ICONE_LIGNE} />{seance.commentaire}</div>}
       {seance.enregistree_auto && <div style={{ marginTop: 8, fontSize: 12.5, color: "#FFB547" }}>Non validée par le client</div>}
     </Card>
   );

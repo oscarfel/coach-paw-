@@ -76,7 +76,7 @@ export function baseDepuisItem(it) {
 // null = pas de type choisi.
 export const TYPES_RECETTE = [
   { key: "petitDej", label: "Petit-déj", emoji: "🌅", color: "#F5B833" },
-  { key: "repas", label: "Repas", emoji: "🍽️", color: "#8CBEFF" },
+  { key: "repas", label: "Repas", emoji: "🍽️", color: "#66C2FF" },
   { key: "collation", label: "Collation", emoji: "🍎", color: "#3AD6A0" },
 ];
 

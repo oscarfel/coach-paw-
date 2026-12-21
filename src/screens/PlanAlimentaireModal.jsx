@@ -96,7 +96,7 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
           const next = MACRO_MODES[(idx + 1) % MACRO_MODES.length];
           setCfg({ ...cfg, macroMode: next.key });
         }}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 14px", borderRadius: 999, border: `2px solid ${C.blue}`, background: C.blue, color: "#FFFFFF", fontSize: 12.5, fontWeight: 700, boxShadow: "0 0 12px rgba(59,111,224,0.55)", marginBottom: 8 }}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 14px", borderRadius: 999, border: `2px solid ${C.blue}`, background: C.blue, color: "#FFFFFF", fontSize: 12.5, fontWeight: 700, boxShadow: "0 0 12px rgba(0,153,255,0.55)", marginBottom: 8 }}
       >
         <span>{MACRO_MODES.find((m) => m.key === cfg.macroMode)?.label || "Pourcentage (%)"}</span>
         <ChevronDown size={14} />
@@ -261,7 +261,7 @@ export function PlanAlimentaireModal({ planActuel, onSave, onSaveParJour, onSave
         {mode !== "calculateur" && (
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
             <button onClick={onClose} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.textMuted, borderRadius: 12, padding: "12px", fontWeight: 600, fontSize: 14 }}>Annuler</button>
-            <button onClick={save} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14 }}>Enregistrer</button>
+            <button onClick={save} style={{ flex: 1, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14 }}>Enregistrer</button>
           </div>
         )}
       </Card>
