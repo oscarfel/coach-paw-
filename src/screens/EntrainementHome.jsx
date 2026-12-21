@@ -328,147 +328,16 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </button>
             </div>
           </div>
-          <Card>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <RotateCcw size={13} color={C.blue} />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: C.textMuted }}>
-                  Routine du jour
-                </span>
-              </div>
-              {toutesRoutines.length > 0 && (
-                <div style={{ display: "flex", gap: 4 }}>
-                  {JOURS_SEMAINE.map((j) => {
-                    const actif = joursAvecRoutine.has(j);
-                    const estAujourdhui = j === jourDuJourFr();
-                    return (
-                      <div key={j} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                        <div style={{ fontSize: 10.5, fontWeight: 800, color: estAujourdhui ? C.text : "rgba(255,255,255,0.45)" }}>
-                          {JOURS_SEMAINE_LABEL[j][0]}
-                        </div>
-                        <div
-                          title={JOURS_SEMAINE_LABEL[j]}
-                          style={{
-                            width: 21,
-                            height: 21,
-                            borderRadius: 6,
-                            background: actif ? "rgba(58,214,160,0.28)" : "rgba(255,255,255,0.07)",
-                            border: estAujourdhui ? `1.3px solid ${C.text}` : "1px solid transparent",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
-                          }}
-                        >
-                          {actif ? <Check size={11} color={C.green} strokeWidth={3.5} /> : <X size={9} color="rgba(255,255,255,0.3)" strokeWidth={3.5} />}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            {routinesDuJour.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {routinesDuJour.map((routine) => (
-                  <div
-                    key={routine.id}
-                    onClick={() => onLaunchRoutine?.(routine)}
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      padding: "14px",
-                      borderRadius: 18,
-                      textAlign: "left",
-                      background: "linear-gradient(135deg, rgba(76,125,240,0.22), rgba(255,255,255,0.05))",
-                      border: "1px solid rgba(110,150,255,0.55)",
-                      boxShadow: "0 4px 12px rgba(76,125,240,0.25)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ width: 44, height: 44, borderRadius: 14, background: "rgba(76,125,240,0.3)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <RotateCcw size={19} color="#BBD0FF" />
-                    </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, color: C.text, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left" }}>
-                        {routine.nom}
-                      </div>
-                      <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3, textAlign: "left" }}>
-                        {resumeRoutine(routine)}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                      {isCoach && (
-                        <button
-                          onClick={(e) => { e.stopPropagation(); onManageRoutines?.(); }}
-                          style={{ background: "rgba(255,255,255,0.18)", border: "none", color: C.text, borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}
-                        >
-                          <Wrench size={12} />
-                        </button>
-                      )}
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#FFFFFF", fontWeight: 800, background: C.blue, padding: "10px 18px", borderRadius: 999, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
-                        <Play size={12} fill="#FFFFFF" /> Lancer
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : prochaineRoutine ? (
-              <div
-                onClick={() => onVoirRoutines?.()}
-                style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px", borderRadius: 14, background: "linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04))", border: "1px solid rgba(255,255,255,0.18)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)", cursor: "pointer" }}
-              >
-                <div style={{ width: 38, height: 38, borderRadius: 12, background: "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <Lock size={15} color={C.textDim} />
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 13.5, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{prochaineRoutine.routine.nom}</div>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
-                    Prochaine · {prochaineRoutine.jour.charAt(0).toUpperCase() + prochaineRoutine.jour.slice(1)}
-                  </div>
-                </div>
-                {isCoach ? (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onManageRoutines?.(); }}
-                    style={{ background: "rgba(255,255,255,0.18)", border: "none", color: C.text, borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-                  >
-                    <Wrench size={12} />
-                  </button>
-                ) : (
-                  <ChevronRight size={16} color={C.textDim} style={{ flexShrink: 0 }} />
-                )}
-              </div>
-            ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px", borderRadius: 14, background: "rgba(255,255,255,0.06)" }}>
-                <div style={{ width: 38, height: 38, borderRadius: 12, background: "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <RotateCcw size={17} color={C.textDim} />
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 12.5, color: C.textMuted, lineHeight: 1.35 }}>
-                    {isCoach ? "Aucune routine prévue." : "Pas encore de routine pour toi. Ton coach ne t'a pas encore donné de routine."}
-                  </div>
-                </div>
-                {isCoach && (
-                  <button
-                    onClick={() => onManageRoutines?.()}
-                    style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 10, padding: "9px 14px", fontWeight: 700, fontSize: 12, flexShrink: 0 }}
-                  >
-                    Gérer
-                  </button>
-                )}
-              </div>
-            )}
-            {routinesDuJour.length > 0 && !isCoach && toutesRoutines.length > routinesDuJour.length && (
-              <button
-                onClick={() => onVoirRoutines?.()}
-                style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 10, background: "transparent", border: "none", color: C.text, opacity: 0.85, fontWeight: 700, fontSize: 12, padding: 0 }}
-              >
-                Voir toutes mes routines <ChevronRight size={13} />
-              </button>
-            )}
-          </Card>
+          <CarteRoutine
+            routinesDuJour={routinesDuJour}
+            prochaineRoutine={prochaineRoutine}
+            joursAvecRoutine={joursAvecRoutine}
+            isCoach={isCoach}
+            autresRoutines={!isCoach && toutesRoutines.length > routinesDuJour.length}
+            onLaunchRoutine={onLaunchRoutine}
+            onManageRoutines={onManageRoutines}
+            onVoirRoutines={onVoirRoutines}
+          />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Card style={{ padding: 14, cursor: "pointer", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
@@ -911,5 +780,98 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
         </div>
       )}
     </div>
+  );
+}
+
+// Carte « Routine » de l'accueil : une seule ligne compacte (icône, nom, mini semaine, action).
+function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCoach, autresRoutines, onLaunchRoutine, onManageRoutines, onVoirRoutines }) {
+  const auj = jourDuJourFr();
+  const aFaire = routinesDuJour.length > 0;
+  const VERT = C.green;
+
+  const semaine = (
+    <div style={{ display: "flex", gap: 3, marginTop: 6 }}>
+      {JOURS_SEMAINE.map((j) => {
+        const actif = joursAvecRoutine.has(j);
+        const estAuj = j === auj;
+        return (
+          <span key={j} title={JOURS_SEMAINE_LABEL[j]} style={{ width: 17, height: 17, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 800,
+            background: actif ? `${VERT}2E` : "rgba(255,255,255,0.05)", color: actif ? VERT : "rgba(255,255,255,0.32)",
+            boxShadow: estAuj ? `inset 0 0 0 1.3px ${actif ? VERT : "rgba(255,255,255,0.7)"}` : "none" }}>
+            {JOURS_SEMAINE_LABEL[j][0]}
+          </span>
+        );
+      })}
+    </div>
+  );
+
+  const cle = (onClick) => isCoach && (
+    <button type="button" aria-label="Gérer les routines" onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+      style={{ width: 30, height: 30, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, padding: 0 }}>
+      <Wrench size={13} />
+    </button>
+  );
+
+  const ligne = ({ key, onClick, actifIcone, sur, titre, droite, avecSemaine }) => (
+    <div key={key} onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 12, cursor: onClick ? "pointer" : "default", textAlign: "left" }}>
+      <div style={{ width: 42, height: 42, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+        background: actifIcone ? "linear-gradient(135deg, #5B8CFF, #2F5BD0)" : "rgba(255,255,255,0.06)",
+        boxShadow: actifIcone ? "0 6px 16px rgba(59,111,224,0.45), inset 0 1px 0 rgba(255,255,255,0.25)" : "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
+        <RotateCcw size={18} color={actifIcone ? "#FFFFFF" : C.textDim} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: actifIcone ? "#8CBEFF" : C.textDim }}>{sur}</div>
+        <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>{titre}</div>
+        {avecSemaine && semaine}
+      </div>
+      {droite}
+    </div>
+  );
+
+  let contenu;
+  if (aFaire) {
+    contenu = routinesDuJour.map((r, i) => ligne({
+      key: r.id, onClick: () => onLaunchRoutine?.(r), actifIcone: true, avecSemaine: i === 0,
+      sur: `Routine du jour · ${resumeRoutine(r).split(" · ").pop()}`, titre: r.nom,
+      droite: (
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          {i === 0 && cle(onManageRoutines)}
+          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: "#FFFFFF", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", padding: "8px 14px", borderRadius: 999, boxShadow: "0 4px 14px rgba(59,111,224,0.45)" }}>
+            <Play size={11} fill="#FFFFFF" /> Lancer
+          </span>
+        </div>
+      ),
+    }));
+  } else if (prochaineRoutine) {
+    const jour = prochaineRoutine.jour.charAt(0).toUpperCase() + prochaineRoutine.jour.slice(1);
+    contenu = ligne({
+      onClick: () => onVoirRoutines?.(), avecSemaine: true, sur: "Prochaine routine", titre: prochaineRoutine.routine.nom,
+      droite: (
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          {cle(onManageRoutines)}
+          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 800, color: C.textMuted, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", padding: "6px 10px", borderRadius: 999 }}>
+            <Lock size={11} /> {jour}
+          </span>
+        </div>
+      ),
+    });
+  } else {
+    contenu = ligne({
+      sur: "Routine", titre: isCoach ? "Aucune routine prévue" : "Pas encore de routine",
+      droite: isCoach && (
+        <button type="button" onClick={() => onManageRoutines?.()} style={{ flexShrink: 0, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "8px 14px", fontWeight: 800, fontSize: 12.5 }}>Créer</button>
+      ),
+    });
+  }
+
+  return (
+    <Card style={{ padding: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>{contenu}</div>
+      {aFaire && autresRoutines && (
+        <button type="button" onClick={() => onVoirRoutines?.()} style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 10, background: "transparent", border: "none", color: C.textMuted, fontWeight: 700, fontSize: 12, padding: 0 }}>
+          Voir toutes mes routines <ChevronRight size={13} />
+        </button>
+      )}
+    </Card>
   );
 }
