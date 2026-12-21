@@ -32,6 +32,15 @@ export const MOBILITE_CONSIGNES = {
   "Pont fessier haut (niveau 1)": "Sur le dos, monte le bassin, poitrine vers le menton. Tiens 15-20 s, souffle, recommence.",
   "Pont mains surélevées (niveau 2)": "Mains sur un canapé, doigts vers tes pieds. Pousse jusqu'à tendre les bras. 15-20 s, puis recommence.",
   "Pont complet au sol (niveau 3)": "Mains près des oreilles, pousse bras tendus, épaules au-dessus des poignets. 15-20 s, puis recommence.",
+  "Étirement mollet au mur": "Mains au mur, jambe arrière tendue, talon au sol. Avance le bassin.",
+  "Pince debout (flexion avant)": "Jambes tendues, laisse pendre le buste et les bras. Genoux un peu fléchis si ça tire trop.",
+  "Étirement ischio-jambiers allongé": "Sur le dos, jambe tendue vers le plafond, tirée avec une serviette ou une sangle.",
+  "Pigeon": "Jambe avant pliée devant toi, jambe arrière tendue. Descends le buste au-dessus de la jambe avant.",
+  "Papillon (adducteurs)": "Assis, plantes de pieds collées, genoux qui tombent. Penche le buste dos droit.",
+  "Fente latérale": "Pieds écartés, plie une jambe en gardant l'autre tendue, puis change de côté.",
+  "Posture de l'enfant": "À genoux, fesses sur les talons, bras loin devant, front au sol. Respire dans le dos.",
+  "Étirement pectoral au mur": "Avant-bras contre un mur, coude à hauteur d'épaule, tourne le buste à l'opposé.",
+  "Glissés de bras au mur": "Dos et bras collés au mur, monte et descends les bras sans les décoller.",
   "Rotation lente du cou": "Tourne la tête lentement à gauche puis à droite.",
   "Flexion latérale du cou": "Oreille vers l'épaule, sans lever l'épaule.",
   "Rétraction du menton": "Recule le menton comme pour faire un double menton, puis relâche.",
@@ -43,22 +52,58 @@ export const MOBILITE_CONSIGNES = {
 export const MOBILITE_DEUX_COTES = new Set([
   "Flexion dorsale genou au mur", "Étirement fléchisseur de hanche", "90/90 hanche", "Fentes avec rotation du buste",
   "Rotation thoracique à 4 pattes", "Ouverture de bras allongé sur le côté", "Étirement croisé de l'épaule",
-  "Torsion allongée au sol", "Rotation de cheville assise",
+  "Torsion allongée au sol", "Rotation de cheville assise", "Étirement mollet au mur",
+  "Étirement ischio-jambiers allongé", "Pigeon", "Étirement pectoral au mur",
 ]);
 
 // Temps pour changer de côté, entre gauche et droite d'un même exercice.
 export const CHANGEMENT_COTE = 5;
 
+// Routines toutes prêtes, par objectif : le coach les envoie telles quelles ou les ajuste.
 export const MOBILITE_MODELES = [
   {
-    nom: "Dos, chevilles et pont",
-    desc: "Dos, chevilles, hanches et épaules, puis le pont",
-    duree_travail: 45,
-    duree_repos: 15,
-    exercices: [
-      "Chat-vache", "Rotation thoracique à 4 pattes", "Flexion dorsale genou au mur", "Accroupi profond",
-      "Étirement fléchisseur de hanche", "Ouverture des épaules (posture du chiot)", "Pont fessier haut (niveau 1)",
-    ],
+    nom: "Dos, chevilles et pont", desc: "Dos plus souple, chevilles pour plier le genou, apprendre le pont",
+    duree_travail: 45, duree_repos: 15,
+    exercices: ["Chat-vache", "Rotation thoracique à 4 pattes", "Flexion dorsale genou au mur", "Accroupi profond",
+      "Étirement fléchisseur de hanche", "Ouverture des épaules (posture du chiot)", "Pont fessier haut (niveau 1)"],
+  },
+  {
+    nom: "Souplesse des jambes", desc: "Ischios, mollets et adducteurs : toucher ses pieds, écart",
+    duree_travail: 45, duree_repos: 10,
+    exercices: ["Balancés de jambe avant-arrière", "Pince debout (flexion avant)", "Étirement ischio-jambiers allongé",
+      "Étirement mollet au mur", "Papillon (adducteurs)", "Fente latérale", "Pigeon"],
+  },
+  {
+    nom: "Hanches libres", desc: "Pour qui reste assis toute la journée",
+    duree_travail: 40, duree_repos: 10,
+    exercices: ["Cercles de hanche", "90/90 hanche", "Étirement fléchisseur de hanche", "Pigeon", "Papillon (adducteurs)", "Accroupi profond"],
+  },
+  {
+    nom: "Dos raide", desc: "Bas du dos tendu, raideur au réveil",
+    duree_travail: 40, duree_repos: 10,
+    exercices: ["Chat-vache", "Posture de l'enfant", "Torsion allongée au sol", "Extension lombaire douce (cobra)",
+      "Rotation thoracique à 4 pattes", "Étirement fléchisseur de hanche"],
+  },
+  {
+    nom: "Épaules et posture", desc: "Épaules en avant, dos voûté, travail sur écran",
+    duree_travail: 40, duree_repos: 10,
+    exercices: ["Cercles de bras", "Étirement pectoral au mur", "Glissés de bras au mur", "Extension thoracique sur banc",
+      "Ouverture des épaules (posture du chiot)", "Rétraction du menton"],
+  },
+  {
+    nom: "Squat profond", desc: "Descendre plus bas, talons au sol",
+    duree_travail: 40, duree_repos: 10,
+    exercices: ["Flexion dorsale genou au mur", "Étirement mollet au mur", "90/90 hanche", "Papillon (adducteurs)", "Accroupi profond"],
+  },
+  {
+    nom: "Après la course", desc: "Mollets, ischios et hanches, à faire le soir",
+    duree_travail: 40, duree_repos: 10,
+    exercices: ["Étirement mollet au mur", "Étirement ischio-jambiers allongé", "Étirement fléchisseur de hanche", "Pigeon", "Posture de l'enfant"],
+  },
+  {
+    nom: "Réveil express", desc: "Tout le corps en 5 minutes, le matin",
+    duree_travail: 30, duree_repos: 5,
+    exercices: ["Chat-vache", "Rotation thoracique à 4 pattes", "Cercles de hanche", "Fentes avec rotation du buste", "Cercles de bras", "Balancés talon-pointe"],
   },
 ];
 

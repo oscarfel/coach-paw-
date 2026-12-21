@@ -1,4 +1,4 @@
-import { Check, GripVertical, Lock, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { Check, ChevronRight, GripVertical, Lock, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { demanderConfirmation } from "../lib/confirmation";
 import { deplacerDans, useDeplacement } from "../lib/deplacement";
@@ -224,6 +224,7 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
   const [dureeTravail, setDureeTravail] = useState(routineActuelle?.duree_travail || 30);
   const [dureeRepos, setDureeRepos] = useState(routineActuelle?.duree_repos ?? 15);
   const [exercices, setExercices] = useState(routineActuelle?.exercices || []);
+  const [voirModeles, setVoirModeles] = useState(false);
   const [zone, setZone] = useState(Object.keys(MOBILITE_CATALOGUE)[0]);
   const [saving, setSaving] = useState(false);
   const [erreur, setErreur] = useState(null);
@@ -243,7 +244,8 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
     setExercices(m.exercices);
     setDureeTravail(m.duree_travail);
     setDureeRepos(m.duree_repos);
-    if (!nom.trim()) setNom(m.nom);
+    if (!nom.trim() || MOBILITE_MODELES.some((x) => x.nom === nom.trim())) setNom(m.nom);
+    setVoirModeles(false);
   };
 
   const valide = nom.trim() && exercices.length > 0 && jours.length > 0;
@@ -280,16 +282,30 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
 
   return (
     <FeuilleBas titre={routineActuelle ? "Modifier la routine" : "Nouvelle routine"} couleur={BLEU} onClose={onClose} zIndex={200}>
-      {MOBILITE_MODELES.map((m) => (
-        <button key={m.nom} type="button" onClick={() => utiliserModele(m)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 12px", borderRadius: 16, marginBottom: 16, background: "rgba(140,190,255,0.08)", border: "1.5px dashed rgba(140,190,255,0.45)", cursor: "pointer" }}>
-          <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.16)" }}><Sparkles size={17} color={BLEU} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>Modèle : {m.nom}</span>
-            <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{m.exercices.length} exercices · {formatDureeRoutine(dureeRoutine(m))} · {m.desc.toLowerCase()}</span>
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: BLEU, flexShrink: 0 }}>Utiliser</span>
-        </button>
-      ))}
+      <button type="button" onClick={() => setVoirModeles(true)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 12px", borderRadius: 16, marginBottom: 16, background: "rgba(140,190,255,0.08)", border: "1.5px dashed rgba(140,190,255,0.45)", cursor: "pointer" }}>
+        <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.16)" }}><Sparkles size={17} color={BLEU} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>Partir d'une routine toute prête</span>
+          <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{MOBILITE_MODELES.length} routines selon l'objectif : souplesse, dos, hanches…</span>
+        </span>
+        <ChevronRight size={18} color={BLEU} style={{ flexShrink: 0 }} />
+      </button>
+      {voirModeles && (
+        <FeuilleBas titre="Routines toutes prêtes" sousTitre="Tu pourras encore tout modifier après." couleur={BLEU} onClose={() => setVoirModeles(false)} zIndex={260}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {MOBILITE_MODELES.map((m) => (
+              <button key={m.nom} type="button" onClick={() => utiliserModele(m)} style={{ width: "100%", textAlign: "left", padding: "12px 14px", borderRadius: 16, background: "rgba(255,255,255,0.04)", border: "1.5px solid rgba(255,255,255,0.08)", cursor: "pointer" }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800, color: C.text }}>{m.nom}</div>
+                  <div style={{ flexShrink: 0, fontSize: 12, fontWeight: 800, color: BLEU }}>{formatDureeRoutine(dureeRoutine(m))}</div>
+                </div>
+                <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3 }}>{m.desc}</div>
+                <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 6, lineHeight: 1.45 }}>{m.exercices.join(" · ")}</div>
+              </button>
+            ))}
+          </div>
+        </FeuilleBas>
+      )}
 
       <div style={TITRE}>Nom</div>
       <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex : Dos et chevilles du matin" style={{ ...inputStyle, marginBottom: 16, boxSizing: "border-box" }} />
