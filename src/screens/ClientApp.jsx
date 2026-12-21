@@ -1,4 +1,5 @@
 import { Plus, RotateCcw, X } from "lucide-react";
+import { resumeRoutine } from "../lib/routines";
 import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DailyCheckinModal, PhotoProfilObligatoireModal } from "../components/modalesClient";
@@ -1288,7 +1289,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
                             <div>
                               <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
                               <div style={{ fontSize: 11.5, color: C.textMuted }}>
-                                {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                                {resumeRoutine(r)}
                               </div>
                               <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                                 {JOURS_SEMAINE.map((j) => (

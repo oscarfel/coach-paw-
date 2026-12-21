@@ -1,56 +1,55 @@
-import { Check, Lock, RotateCcw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, GripVertical, Lock, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { demanderConfirmation } from "../lib/confirmation";
+import { deplacerDans, useDeplacement } from "../lib/deplacement";
+import { CHANGEMENT_COTE, MOBILITE_CONSIGNES, MOBILITE_DEUX_COTES, MOBILITE_MODELES, dureeRoutine, etapesRoutine, formatDureeRoutine, resumeRoutine } from "../lib/routines";
+import { inputStyle } from "../lib/styles";
 import { playBeep, unlockAudio } from "../lib/audio";
 import { JOURS_SEMAINE, JOURS_SEMAINE_LABEL, jourDuJourFr } from "../lib/jours";
 import { MOBILITE_CATALOGUE } from "../lib/muscu";
 import { C, FONT_DISPLAY, FONT_MONO } from "../lib/theme";
-import { Card, SectionHead, SectionLabel } from "./ui";
+import { FeuilleBas } from "./feuilles";
+import { GlisserSupprimer } from "./GlisserSupprimer";
+import { Card, SectionLabel } from "./ui";
 
 export function RoutineMobilitePlayer({ routine, onClose }) {
+  const etapes = etapesRoutine(routine.exercices);
+  const travail = routine.duree_travail || 30;
+  const repos = routine.duree_repos || 0;
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState("travail"); // "travail" | "repos" | "fini"
-  const [secondsLeft, setSecondsLeft] = useState(routine.duree_travail || 30);
+  const [phase, setPhase] = useState("travail"); // "travail" | "cote" | "repos" | "fini"
+  const [secondsLeft, setSecondsLeft] = useState(travail);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => { unlockAudio(); }, []);
+
+  // Après un effort : changement de côté (5 s), repos, ou fin de la routine.
+  const suivant = () => {
+    if (phase === "travail") {
+      const prochaine = etapes[index + 1];
+      if (!prochaine) { setPhase("fini"); return; }
+      if (prochaine.cote === "droit") { setPhase("cote"); setSecondsLeft(CHANGEMENT_COTE); return; }
+      if (repos > 0) { setPhase("repos"); setSecondsLeft(repos); return; }
+    }
+    setIndex((i) => i + 1);
+    setPhase("travail");
+    setSecondsLeft(travail);
+  };
 
   useEffect(() => {
     if (phase === "fini" || paused) return;
     if (secondsLeft <= 0) {
       playBeep();
       if (navigator.vibrate) navigator.vibrate(200);
-      const dernierExercice = index >= routine.exercices.length - 1;
-      if (phase === "travail") {
-        if (dernierExercice) {
-          setPhase("fini");
-        } else {
-          setPhase("repos");
-          setSecondsLeft(routine.duree_repos || 30);
-        }
-      } else if (phase === "repos") {
-        setIndex((i) => i + 1);
-        setPhase("travail");
-        setSecondsLeft(routine.duree_travail || 30);
-      }
+      suivant();
       return;
     }
     const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(id);
-  }, [secondsLeft, phase, paused, index, routine]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, phase, paused, index]);
 
-  const passer = () => {
-    playBeep();
-    const dernierExercice = index >= routine.exercices.length - 1;
-    if (phase === "travail") {
-      if (dernierExercice) { setPhase("fini"); return; }
-      setPhase("repos");
-      setSecondsLeft(routine.duree_repos || 30);
-    } else {
-      setIndex((i) => i + 1);
-      setPhase("travail");
-      setSecondsLeft(routine.duree_travail || 30);
-    }
-  };
+  const passer = () => { playBeep(); suivant(); };
 
   if (phase === "fini") {
     return (
@@ -65,26 +64,37 @@ export function RoutineMobilitePlayer({ routine, onClose }) {
     );
   }
 
-  const exerciceActuel = routine.exercices[index];
-  const prochainExercice = routine.exercices[index + 1];
+  // Pendant le repos et le changement de côté, on montre déjà l'exercice qui arrive.
+  const etape = phase === "travail" ? etapes[index] : etapes[index + 1];
+  const couleur = phase === "travail" ? "#6FA8FF" : phase === "cote" ? C.green : C.amber;
+  const titrePhase = phase === "travail" ? "Effort" : phase === "cote" ? "Change de côté" : "Repos · ensuite";
+  const numeroExercice = routine.exercices.indexOf(etape.nom) + 1;
 
   return (
     <div
       style={{
         position: "fixed", inset: 0, zIndex: 300, display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center", padding: 24,
-        background: phase === "travail" ? "#0A1E46" : "#1F1503",
+        background: phase === "travail" ? "#0A1E46" : phase === "cote" ? "#062A22" : "#1F1503",
         transition: "background 0.3s",
       }}
     >
-      <button onClick={onClose} style={{ position: "absolute", top: 20, right: 20, background: "transparent", border: "none", color: "rgba(255,255,255,0.6)" }}><X size={24} /></button>
-      <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: phase === "travail" ? "#6FA8FF" : C.amber, marginBottom: 10 }}>
-        {phase === "travail" ? "Effort" : "Repos"} · {index + 1}/{routine.exercices.length}
+      <button onClick={onClose} aria-label="Fermer" style={{ position: "absolute", top: 20, right: 20, background: "transparent", border: "none", color: "rgba(255,255,255,0.6)" }}><X size={24} /></button>
+      <div style={{ position: "absolute", top: 28, left: 24, right: 64, display: "flex", gap: 4 }}>
+        {routine.exercices.map((n, i) => (
+          <span key={i} style={{ flex: 1, height: 4, borderRadius: 4, background: i + 1 < numeroExercice || (i + 1 === numeroExercice && phase === "travail") ? couleur : "rgba(255,255,255,0.15)", transition: "background .3s" }} />
+        ))}
       </div>
-      <div style={{ fontFamily: FONT_MONO, fontSize: 72, fontWeight: 800, color: "#FFFFFF", lineHeight: 1 }}>{secondsLeft}</div>
-      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 800, color: "#FFFFFF", marginTop: 20, textAlign: "center" }}>{exerciceActuel}</div>
-      {phase === "repos" && prochainExercice && (
-        <div style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 8 }}>Ensuite : {prochainExercice}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: couleur, marginBottom: 10 }}>
+        {titrePhase} · {numeroExercice}/{routine.exercices.length}
+      </div>
+      <div style={{ fontFamily: FONT_MONO, fontSize: 76, fontWeight: 800, color: "#FFFFFF", lineHeight: 1 }}>{secondsLeft}</div>
+      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 21, fontWeight: 800, color: "#FFFFFF", marginTop: 22, textAlign: "center" }}>{etape.nom}</div>
+      {etape.cote && (
+        <div style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#06171F", background: couleur, borderRadius: 999, padding: "4px 12px" }}>Côté {etape.cote}</div>
+      )}
+      {MOBILITE_CONSIGNES[etape.nom] && (
+        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.72)", marginTop: 12, textAlign: "center", maxWidth: 330, lineHeight: 1.45 }}>{MOBILITE_CONSIGNES[etape.nom]}</div>
       )}
       <div style={{ display: "flex", gap: 10, marginTop: 32 }}>
         <button onClick={() => setPaused((p) => !p)} style={{ background: "rgba(255,255,255,0.14)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "12px 20px", fontWeight: 700 }}>{paused ? "Reprendre" : "Pause"}</button>
@@ -121,7 +131,7 @@ export function RoutinesListeClientModal({ routines, onLaunch, onPreview, onClos
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
                       <div style={{ fontSize: 11.5, color: C.textMuted }}>
-                        {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                        {resumeRoutine(r)}
                       </div>
                       <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                         {JOURS_SEMAINE.map((j) => (
@@ -169,13 +179,16 @@ export function RoutinePreviewModal({ routine, onClose }) {
           </div>
         </div>
         <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 8 }}>
-          {routine.exercices.length} exercice{routine.exercices.length > 1 ? "s" : ""} · {routine.duree_travail}s effort / {routine.duree_repos}s repos
+          {resumeRoutine(routine)} · {routine.duree_travail} s effort / {routine.duree_repos} s repos
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {routine.exercices.map((ex, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 10, background: C.surface }}>
+            <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 10px", borderRadius: 10, background: C.surface }}>
               <div style={{ width: 20, height: 20, borderRadius: "50%", background: C.blueSoft, color: C.blue, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{i + 1}</div>
-              <div style={{ fontSize: 13, color: C.text }}>{ex}</div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 13, color: C.text }}>{ex}{MOBILITE_DEUX_COTES.has(ex) && <span style={{ color: C.textDim }}> · 2 côtés</span>}</div>
+                {MOBILITE_CONSIGNES[ex] && <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 2, lineHeight: 1.4 }}>{MOBILITE_CONSIGNES[ex]}</div>}
+              </div>
             </div>
           ))}
         </div>
@@ -184,23 +197,58 @@ export function RoutinePreviewModal({ routine, onClose }) {
   );
 }
 
-// Formulaire coach : composer une routine de mobilité en piochant dans MOBILITE_CATALOGUE,
-// choisir les jours où elle doit apparaître sur l'accueil du client, et les durées du
-// minuteur effort/repos.
+// Formulaire : composer une routine de mobilité (coach pour un client, ou pour soi).
+// En haut l'ordre de la routine (déplacer, glisser pour retirer), en bas le catalogue
+// par zone. Un modèle tout prêt remplit tout d'un coup.
+const BLEU = "#8CBEFF";
+const TITRE = { fontSize: 12.5, color: C.textMuted, fontWeight: 700, marginBottom: 7 };
+
+function Compteur({ label, valeur, onChange, min, max, pas = 5 }) {
+  const v = Number(valeur) || 0;
+  const bouton = { width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, padding: 0 };
+  return (
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={TITRE}>{label}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(110,150,255,0.25)", borderRadius: 14, padding: 4 }}>
+        <button type="button" aria-label={`Moins de ${label.toLowerCase()}`} onClick={() => onChange(Math.max(min, v - pas))} style={bouton}><Minus size={16} /></button>
+        <div style={{ flex: 1, textAlign: "center", fontFamily: FONT_MONO, fontSize: 17, fontWeight: 800, color: C.text }}>{v}<span style={{ fontSize: 12, color: C.textMuted, fontFamily: "inherit" }}> s</span></div>
+        <button type="button" aria-label={`Plus de ${label.toLowerCase()}`} onClick={() => onChange(Math.min(max, v + pas))} style={bouton}><Plus size={16} /></button>
+      </div>
+    </div>
+  );
+}
+
 export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
   const [nom, setNom] = useState(routineActuelle?.nom || "");
   const [jours, setJours] = useState(routineActuelle?.jours || []);
   const [dureeTravail, setDureeTravail] = useState(routineActuelle?.duree_travail || 30);
-  const [dureeRepos, setDureeRepos] = useState(routineActuelle?.duree_repos || 30);
+  const [dureeRepos, setDureeRepos] = useState(routineActuelle?.duree_repos ?? 15);
   const [exercices, setExercices] = useState(routineActuelle?.exercices || []);
+  const [zone, setZone] = useState(Object.keys(MOBILITE_CATALOGUE)[0]);
   const [saving, setSaving] = useState(false);
   const [erreur, setErreur] = useState(null);
   const [manqueMessage, setManqueMessage] = useState(null);
+  const lignes = useRef({});
+  const { tenu, commencer } = useDeplacement();
 
-  const toggleJour = (j) => setJours((prev) => (prev.includes(j) ? prev.filter((x) => x !== j) : [...prev, j]));
+  const toggleJour = (j) => setJours((prev) => (prev.includes(j) ? prev.filter((x) => x !== j) : JOURS_SEMAINE.filter((x) => x === j || prev.includes(x))));
   const toggleExercice = (nomEx) => setExercices((prev) => (prev.includes(nomEx) ? prev.filter((x) => x !== nomEx) : [...prev, nomEx]));
+  const debut = (e, nomEx) => commencer(e, {
+    cle: nomEx, cles: exercices, element: (c) => lignes.current[c], ecart: 6,
+    deposer: (de, vers) => setExercices((prev) => deplacerDans(prev, de, vers)),
+  });
+
+  const utiliserModele = async (m) => {
+    if (exercices.length && !(await demanderConfirmation(`Remplacer les ${exercices.length} exercices actuels par le modèle « ${m.nom} » ?`, { titre: "Utiliser le modèle", bouton: "Remplacer" }))) return;
+    setExercices(m.exercices);
+    setDureeTravail(m.duree_travail);
+    setDureeRepos(m.duree_repos);
+    if (!nom.trim()) setNom(m.nom);
+  };
 
   const valide = nom.trim() && exercices.length > 0 && jours.length > 0;
+  const total = dureeRoutine({ exercices, duree_travail: dureeTravail, duree_repos: dureeRepos });
+  const nbCotes = exercices.filter((x) => MOBILITE_DEUX_COTES.has(x)).length;
 
   const save = async () => {
     setErreur(null);
@@ -219,7 +267,7 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
         nom: nom.trim(),
         jours,
         duree_travail: parseInt(dureeTravail) || 30,
-        duree_repos: parseInt(dureeRepos) || 30,
+        duree_repos: parseInt(dureeRepos) || 0,
         exercices,
       });
     } catch (err) {
@@ -231,85 +279,105 @@ export function RoutineMobiliteModal({ routineActuelle, onSave, onClose }) {
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 20 }} onClick={onClose}>
-      <Card style={{ width: "100%", maxWidth: 420, maxHeight: "85vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
-        <SectionHead icon={RotateCcw} title={<>{routineActuelle ? "Modifier la routine" : "Nouvelle routine mobilité"}</>} />
+    <FeuilleBas titre={routineActuelle ? "Modifier la routine" : "Nouvelle routine"} couleur={BLEU} onClose={onClose} zIndex={200}>
+      {MOBILITE_MODELES.map((m) => (
+        <button key={m.nom} type="button" onClick={() => utiliserModele(m)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 12px", borderRadius: 16, marginBottom: 16, background: "rgba(140,190,255,0.08)", border: "1.5px dashed rgba(140,190,255,0.45)", cursor: "pointer" }}>
+          <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.16)" }}><Sparkles size={17} color={BLEU} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>Modèle : {m.nom}</span>
+            <span style={{ display: "block", fontSize: 12, color: C.textMuted, marginTop: 2 }}>{m.exercices.length} exercices · {formatDureeRoutine(dureeRoutine(m))} · {m.desc.toLowerCase()}</span>
+          </span>
+          <span style={{ fontSize: 12, fontWeight: 800, color: BLEU, flexShrink: 0 }}>Utiliser</span>
+        </button>
+      ))}
 
-        <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4, marginTop: 10 }}>Nom</div>
-        <input
-          value={nom}
-          onChange={(e) => setNom(e.target.value)}
-          placeholder="Ex : Mix chevilles + lombaires"
-          style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14, marginBottom: 14, boxSizing: "border-box" }}
-        />
+      <div style={TITRE}>Nom</div>
+      <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex : Dos et chevilles du matin" style={{ ...inputStyle, marginBottom: 16, boxSizing: "border-box" }} />
 
-        <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 6 }}>Jours</div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
-          {JOURS_SEMAINE.map((j) => (
-            <button
-              key={j}
-              onClick={() => toggleJour(j)}
-              style={{
-                background: jours.includes(j) ? C.blue : C.surface,
-                border: `1px solid ${jours.includes(j) ? C.blue : C.cardBorderLight}`,
-                color: jours.includes(j) ? "#06171F" : C.textMuted,
-                borderRadius: 8, padding: "7px 10px", fontSize: 12, fontWeight: 700,
-              }}
-            >
+      <div style={TITRE}>Jours</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5, marginBottom: 16 }}>
+        {JOURS_SEMAINE.map((j) => {
+          const actif = jours.includes(j);
+          return (
+            <button key={j} type="button" onClick={() => toggleJour(j)} style={{ padding: "10px 0", borderRadius: 12, fontSize: 12.5, fontWeight: 800, background: actif ? C.blue : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? C.blue : "rgba(255,255,255,0.1)"}`, color: actif ? "#FFFFFF" : C.textMuted, transition: "all .15s" }}>
               {JOURS_SEMAINE_LABEL[j]}
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Effort (sec)</div>
-            <input type="number" value={dureeTravail} onChange={(e) => setDureeTravail(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14, fontFamily: FONT_MONO, boxSizing: "border-box" }} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Repos (sec)</div>
-            <input type="number" value={dureeRepos} onChange={(e) => setDureeRepos(e.target.value)} style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14, fontFamily: FONT_MONO, boxSizing: "border-box" }} />
-          </div>
-        </div>
+      <div style={{ display: "flex", gap: 10, marginBottom: 8 }}>
+        <Compteur label="Effort" valeur={dureeTravail} onChange={setDureeTravail} min={10} max={180} />
+        <Compteur label="Repos" valeur={dureeRepos} onChange={setDureeRepos} min={0} max={120} />
+      </div>
+      <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 18 }}>
+        {exercices.length ? <>Durée totale <b style={{ color: C.text }}>{formatDureeRoutine(total)}</b>{nbCotes > 0 && ` · ${nbCotes} exercice${nbCotes > 1 ? "s" : ""} des deux côtés`}</> : "Le même temps pour chaque exercice."}
+      </div>
 
-        <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 6 }}>
-          Exercices ({exercices.length} sélectionné{exercices.length > 1 ? "s" : ""})
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, maxHeight: 260, overflowY: "auto", border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: 10 }}>
-          {Object.entries(MOBILITE_CATALOGUE).map(([zone, exs]) => (
-            <div key={zone}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: C.textDim, textTransform: "none", letterSpacing: 0, marginBottom: 4 }}>{zone}</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                {exs.map((exNom) => {
-                  const selected = exercices.includes(exNom);
-                  return (
-                    <button key={exNom} onClick={() => toggleExercice(exNom)} style={{ display: "flex", alignItems: "center", gap: 8, background: "transparent", border: "none", padding: "3px 0", textAlign: "left" }}>
-                      <div style={{ width: 16, height: 16, borderRadius: 4, border: `1.5px solid ${selected ? C.blue : C.cardBorderLight}`, background: selected ? C.blue : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        {selected && <Check size={11} color="#06171F" />}
-                      </div>
-                      <span style={{ fontSize: 12.5, color: C.text }}>{exNom}</span>
-                    </button>
-                  );
-                })}
-              </div>
+      <div style={{ ...TITRE, display: "flex", justifyContent: "space-between" }}>
+        <span>Ta routine</span>
+        {exercices.length > 0 && <span style={{ color: BLEU }}>{exercices.length} exercice{exercices.length > 1 ? "s" : ""}</span>}
+      </div>
+      {exercices.length === 0 ? (
+        <div style={{ fontSize: 13, color: C.textDim, padding: "14px 12px", borderRadius: 14, border: "1.5px dashed rgba(255,255,255,0.12)", textAlign: "center", marginBottom: 18 }}>Choisis les exercices plus bas, ou pars du modèle.</div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
+          {exercices.map((ex, i) => (
+            <div key={ex} ref={(el) => { lignes.current[ex] = el; }} style={{ position: "relative" }}>
+              <GlisserSupprimer rayon={14} actif={!tenu} onSupprimer={() => toggleExercice(ex)}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 10px 9px 4px", borderRadius: 14, background: tenu === ex ? "#22305A" : C.surface, border: `1px solid ${tenu === ex ? BLEU : C.cardBorderLight}`, boxShadow: tenu === ex ? "0 12px 26px rgba(0,0,0,0.5)" : "none" }}>
+                  <div data-poignee="" onPointerDown={(e) => debut(e, ex)} aria-label="Déplacer l'exercice" style={{ display: "flex", alignItems: "center", gap: 2, padding: "4px 2px", touchAction: "none", cursor: tenu === ex ? "grabbing" : "grab" }}>
+                    <GripVertical size={17} color={tenu === ex ? BLEU : C.textDim} />
+                    <span style={{ width: 24, height: 24, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900, color: "#06171F", background: BLEU }}>{i + 1}</span>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: C.text }}>{ex}</div>
+                  {MOBILITE_DEUX_COTES.has(ex) && <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, color: C.green, background: `${C.green}1A`, borderRadius: 999, padding: "3px 8px" }}>2 côtés</span>}
+                </div>
+              </GlisserSupprimer>
             </div>
           ))}
         </div>
+      )}
 
-        {manqueMessage && (
-          <div style={{ fontSize: 12.5, color: "#F5A623", marginBottom: 10, fontWeight: 600 }}>{manqueMessage}</div>
-        )}
-        {erreur && (
-          <div style={{ fontSize: 12.5, color: "#FF5A5A", marginBottom: 10, fontWeight: 600 }}>{erreur}</div>
-        )}
+      <div style={TITRE}>Ajouter des exercices</div>
+      <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8, marginRight: -16, paddingRight: 16 }}>
+        {Object.entries(MOBILITE_CATALOGUE).map(([z, exs]) => {
+          const actif = z === zone;
+          const n = exs.filter((x) => exercices.includes(x)).length;
+          return (
+            <button key={z} type="button" onClick={() => setZone(z)} style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap", background: actif ? `${BLEU}26` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? BLEU : "rgba(255,255,255,0.1)"}`, color: actif ? C.text : C.textMuted }}>
+              {z}
+              {n > 0 && <span style={{ minWidth: 17, height: 17, borderRadius: 9, fontSize: 10.5, display: "flex", alignItems: "center", justifyContent: "center", background: BLEU, color: "#06171F" }}>{n}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
+        {MOBILITE_CATALOGUE[zone].map((exNom) => {
+          const actif = exercices.includes(exNom);
+          return (
+            <button key={exNom} type="button" onClick={() => toggleExercice(exNom)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", padding: "10px 12px", borderRadius: 14, background: actif ? `${BLEU}14` : "rgba(255,255,255,0.03)", border: `1.5px solid ${actif ? `${BLEU}88` : "rgba(255,255,255,0.07)"}`, transition: "all .15s" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text }}>{exNom}</div>
+                {MOBILITE_CONSIGNES[exNom] && <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 2, lineHeight: 1.4 }}>{MOBILITE_CONSIGNES[exNom]}</div>}
+              </div>
+              <span style={{ width: 26, height: 26, borderRadius: 9, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: actif ? BLEU : "rgba(255,255,255,0.06)", border: `1.5px solid ${actif ? BLEU : "rgba(255,255,255,0.15)"}` }}>
+                {actif ? <Check size={14} color="#06171F" strokeWidth={3.5} /> : <Plus size={14} color={C.textMuted} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={onClose} disabled={saving} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.textMuted, borderRadius: 12, padding: "12px", fontWeight: 600, fontSize: 14 }}>Annuler</button>
-          <button onClick={save} disabled={saving} style={{ flex: 1, background: valide ? C.blue : C.surface, border: "none", color: valide ? "#06171F" : C.textDim, borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, opacity: saving ? 0.7 : 1 }}>
-            {saving ? "Enregistrement..." : "Enregistrer"}
-          </button>
-        </div>
-      </Card>
-    </div>
+      {manqueMessage && <div style={{ fontSize: 12.5, color: C.amber, marginBottom: 10, fontWeight: 600 }}>{manqueMessage}</div>}
+      {erreur && <div style={{ fontSize: 12.5, color: C.red, marginBottom: 10, fontWeight: 600 }}>{erreur}</div>}
+
+      <div style={{ display: "flex", gap: 8, position: "sticky", bottom: 0, paddingTop: 8, background: C.card }}>
+        <button type="button" onClick={onClose} disabled={saving} style={{ flex: 1, background: C.surface, border: `1px solid ${C.cardBorderLight}`, color: C.textMuted, borderRadius: 14, padding: "13px", fontWeight: 700, fontSize: 14 }}>Annuler</button>
+        <button type="button" onClick={save} disabled={saving} style={{ flex: 1.4, background: valide ? C.blue : C.surface, border: "none", color: valide ? "#FFFFFF" : C.textDim, borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14, opacity: saving ? 0.7 : 1 }}>
+          {saving ? "Enregistrement…" : "Enregistrer"}
+        </button>
+      </div>
+    </FeuilleBas>
   );
 }

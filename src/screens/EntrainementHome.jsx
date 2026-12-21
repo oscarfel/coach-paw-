@@ -1,4 +1,5 @@
 import { Apple, Award, Calendar, Check, ChevronRight, Dumbbell, Flame, Footprints, Lock, Play, Plus, RotateCcw, Target, TrendingUp, Wrench, X, Moon, ShoppingCart } from "lucide-react";
+import { resumeRoutine } from "../lib/routines";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { PastillesCourse } from "../components/course";
@@ -395,7 +396,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                         {routine.nom}
                       </div>
                       <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 3, textAlign: "left" }}>
-                        {routine.exercices.length} exercice{routine.exercices.length > 1 ? "s" : ""} · {routine.duree_travail}s effort / {routine.duree_repos}s repos
+                        {resumeRoutine(routine)}
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>

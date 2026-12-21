@@ -1,4 +1,5 @@
 import { AlertCircle, Apple, Bell, Calendar, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock, Dumbbell, Flame, Folder, Footprints, Plus, RotateCcw, Target, Trash2, TrendingDown, TrendingUp, User, X, Zap, Moon, Utensils } from "lucide-react";
+import { resumeRoutine } from "../lib/routines";
 import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { useEffect, useMemo, useState } from "react";
 import { CourbePoids } from "../components/graphiques";
@@ -833,7 +834,7 @@ export function ClientDetailView({ client, onBack, onLogout, fireToast, onDelete
                       <div>
                         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, marginBottom: 3 }}>{r.nom}</div>
                         <div style={{ fontSize: 11.5, color: C.textMuted }}>
-                          {r.exercices.length} exercice{r.exercices.length > 1 ? "s" : ""} · {r.duree_travail}s effort / {r.duree_repos}s repos
+                          {resumeRoutine(r)}
                         </div>
                         <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                           {JOURS_SEMAINE.map((j) => (

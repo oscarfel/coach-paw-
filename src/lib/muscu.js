@@ -5,12 +5,13 @@ import { C } from "./theme";
 // routines ("mix chevilles + lombaires", etc.) en piochant dedans — pas de gestion de
 // bibliothèque à faire de son côté, juste choisir et assembler.
 export const MOBILITE_CATALOGUE = {
-  "Chevilles": ["Cercles de cheville", "Flexion dorsale genou au mur", "Balancés talon-pointe", "Rotation de cheville assise"],
+  "Chevilles": ["Flexion dorsale genou au mur", "Accroupi profond", "Cercles de cheville", "Balancés talon-pointe", "Rotation de cheville assise"],
   "Genoux": ["Cercles de genou", "Fentes dynamiques légères", "Flexion-extension assise"],
-  "Hanches": ["Cercles de hanche", "Fentes avec rotation du buste", "90/90 hanche", "Balancés de jambe avant-arrière", "Balancés de jambe latéraux"],
+  "Hanches": ["Étirement fléchisseur de hanche", "90/90 hanche", "Cercles de hanche", "Fentes avec rotation du buste", "Balancés de jambe avant-arrière", "Balancés de jambe latéraux"],
   "Lombaires / dos": ["Chat-vache", "Rotation du tronc assis", "Extension lombaire douce (cobra)", "Torsion allongée au sol"],
   "Thoracique": ["Rotation thoracique à 4 pattes", "Ouverture de bras allongé sur le côté", "Extension thoracique sur banc"],
-  "Épaules": ["Cercles de bras", "Rotation externe avec élastique", "Étirement croisé de l'épaule", "Balancés de bras avant-arrière"],
+  "Épaules": ["Ouverture des épaules (posture du chiot)", "Cercles de bras", "Rotation externe avec élastique", "Étirement croisé de l'épaule", "Balancés de bras avant-arrière"],
+  "Pont": ["Pont fessier haut (niveau 1)", "Pont mains surélevées (niveau 2)", "Pont complet au sol (niveau 3)"],
   "Cou": ["Rotation lente du cou", "Flexion latérale du cou", "Rétraction du menton"],
   "Poignets": ["Cercles de poignet", "Étirement flexion/extension du poignet"],
 };
