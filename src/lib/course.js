@@ -9,7 +9,27 @@ export const COURSE_TYPES_BLOC = {
   seuil: { label: "Seuil", color: "#F5B833", niveau: 3 },
   fractionne: { label: "Fractionné", color: "#FF5D6C", niveau: 4 },
   retour_calme: { label: "Retour au calme", color: "#3AD6A0", niveau: 1 },
+  // Échauffement hors course (articulaire, gammes…) : réglé par le Oui/Non en haut du
+  // formulaire, toujours en premier, jamais dans la liste « Ajouter un bloc ».
+  prepa: { label: "Échauffement spécifique", color: "#A78BFA", niveau: 0, horsListe: true },
 };
+
+// Les types d'échauffement spécifique et leurs exercices (le coach décoche ce qu'il ne veut pas).
+export const COURSE_ECHAUFFEMENTS = {
+  articulaire: { label: "Articulaire", desc: "Réveiller les articulations", minutes: 5,
+    exercices: ["Cercles de chevilles", "Cercles de genoux", "Cercles de hanches", "Rotations du buste", "Cercles de bras"] },
+  dynamique: { label: "Mobilité dynamique", desc: "Délier les jambes avant de courir", minutes: 5,
+    exercices: ["Balancés de jambe avant-arrière", "Balancés de jambe latéraux", "Fentes avec rotation du buste", "Ouverture de hanche en marchant", "Montées sur pointe de pieds"] },
+  gammes: { label: "Gammes de course", desc: "Avant une séance rapide", minutes: 8,
+    exercices: ["Montées de genoux", "Talons-fesses", "Pas chassés", "Jambes tendues", "Foulées bondissantes", "3 lignes droites en accélération"] },
+  activation: { label: "Activation", desc: "Fessiers, mollets et gainage", minutes: 5,
+    exercices: ["Pont fessier", "Squats poids du corps", "Fentes marchées", "Mollets sur une marche", "Gainage planche 30 s"] },
+};
+
+export const nouvelEchauffement = (cle = "articulaire") => ({
+  id: nouvelIdBloc(), type: "prepa", prepa: cle, reps: 1, effort: COURSE_ECHAUFFEMENTS[cle].minutes, effortUnite: "min",
+  recup: 0, zone: null, allure: "", consigne: "", exercices: [...COURSE_ECHAUFFEMENTS[cle].exercices],
+});
 
 export const COURSE_BLOCS_REPETES = ["course_marche", "fractionne", "seuil", "allure_specifique"];
 
@@ -22,6 +42,7 @@ export const COURSE_DESC_BLOC = {
   seuil: "Répétitions longues, intenses mais contrôlées",
   fractionne: "Répétitions courtes et rapides avec récupération",
   retour_calme: "Retour au calme très facile pour finir",
+  prepa: "Articulaire, gammes ou activation avant de courir",
 };
 
 export const COURSE_OBJECTIFS = {
@@ -76,6 +97,7 @@ export function resumeBloc(b) {
   const effort = fmtEffort(b.effort, b.effortUnite);
   const reps = Number(b.reps) > 1 ? `${b.reps} × ` : "";
   const recup = Number(b.recup) > 0 ? ` · récup ${fmtEffort(b.recup, b.recupUnite || "min")}${b.recupType === "marche" ? " marche" : b.recupType === "trot" ? " trot" : ""}` : "";
+  if (b.type === "prepa") return [effort, COURSE_ECHAUFFEMENTS[b.prepa]?.label].filter(Boolean).join(" · ") || t.label;
   return `${reps}${effort || t.label}${recup}`;
 }
 

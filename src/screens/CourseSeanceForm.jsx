@@ -1,11 +1,11 @@
-import { ChevronDown, Footprints, GripVertical, Plus, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Footprints, GripVertical, Minus, Plus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { SchemaBlocsCourse } from "../components/course";
 import { ChoixDeroulant } from "../components/feuilles";
 import { GlisserSupprimer } from "../components/GlisserSupprimer";
 import { Card, Field, SectionHead } from "../components/ui";
 import { supprimerLignes } from "../lib/api";
-import { COURSE_BLOCS_REPETES, COURSE_DESC_BLOC, COURSE_TYPES_BLOC, COURSE_ZONES, ZONE_PAR_DEFAUT, estimerCourse, resumeBloc } from "../lib/course";
+import { COURSE_BLOCS_REPETES, COURSE_DESC_BLOC, COURSE_ECHAUFFEMENTS, COURSE_TYPES_BLOC, COURSE_ZONES, ZONE_PAR_DEFAUT, estimerCourse, nouvelEchauffement, resumeBloc } from "../lib/course";
 import { deplacerDans, useDeplacement } from "../lib/deplacement";
 import { aDejaGlisse } from "../lib/glisser";
 import { nouvelIdBloc } from "../lib/ids";
@@ -24,7 +24,10 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   const [nom, setNom] = useState(p.nom || "");
   const [jourFixe, setJourFixe] = useState(p.jour_fixe || p.jourFixe || "");
   const [consigne, setConsigne] = useState(p.course_consigne || p.courseConsigne || "");
-  const [blocs, setBlocs] = useState(blocsInit);
+  // L'échauffement spécifique est rangé en premier bloc (type « prepa ») mais réglé à part.
+  const [prepa, setPrepa] = useState(blocsInit.find((b) => b.type === "prepa") || null);
+  const [blocs, setBlocs] = useState(blocsInit.filter((b) => b.type !== "prepa"));
+  const tousBlocs = prepa ? [prepa, ...blocs] : blocs;
   const [ouvertId, setOuvertId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [choixBloc, setChoixBloc] = useState(false);
@@ -54,7 +57,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
   const enregistrer = async () => {
     if (!nom.trim()) { fireToast("Donne un nom à la séance"); return; }
     if (blocs.length === 0) { fireToast("Ajoute au moins un bloc"); return; }
-    const ligne = { nom: nom.trim(), muscle: "Course à pied", jour_fixe: jourFixe || null, type_seance: "course", course_blocs: blocs, course_consigne: consigne || null };
+    const ligne = { nom: nom.trim(), muscle: "Course à pied", jour_fixe: jourFixe || null, type_seance: "course", course_blocs: tousBlocs, course_consigne: consigne || null };
     if (modeLocal) { onLocalSave && onLocalSave(ligne); onClose(); return; }
     setSaving(true);
     try {
@@ -84,7 +87,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
     onClose();
   };
   const etiquette = { fontSize: 11.5, color: C.textMuted, fontWeight: 700, marginBottom: 4 };
-  const champ = { ...inputStyle, padding: "10px 12px", fontSize: 15 };
+  const champ = { ...inputStyle, padding: "10px 12px", fontSize: 15, boxSizing: "border-box" };
   const segment = (options, valeur, onChange, col) => (
     <div style={{ display: "flex", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, padding: 3, gap: 3 }}>
       {options.map(([v, l]) => (
@@ -94,7 +97,16 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
     </div>
   );
   const iconBtn = { width: 34, height: 34, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, padding: 0, flexShrink: 0 };
-  const { minutes, km } = estimerCourse(blocs);
+  const { minutes, km } = estimerCourse(tousBlocs);
+  const typesListe = Object.entries(COURSE_TYPES_BLOC).filter(([, v]) => !v.horsListe);
+  const VIOLET = COURSE_TYPES_BLOC.prepa.color;
+  const majPrepa = (champ, val) => setPrepa((pr) => ({ ...pr, [champ]: val }));
+  const choisirPrepa = (cle) => setPrepa((pr) => ({ ...nouvelEchauffement(cle), id: pr?.id || nouvelEchauffement(cle).id, consigne: pr?.consigne || "" }));
+  const basculerExo = (ex) => setPrepa((pr) => {
+    const liste = COURSE_ECHAUFFEMENTS[pr.prepa]?.exercices || [];
+    const sel = pr.exercices || [];
+    return { ...pr, exercices: sel.includes(ex) ? sel.filter((x) => x !== ex) : liste.filter((x) => x === ex || sel.includes(x)) };
+  });
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: modeLocal ? 230 : 100, padding: 16 }} onClick={onClose}>
@@ -116,7 +128,55 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: C.textMuted, fontWeight: 700, marginBottom: 8 }}>
               <span>Aperçu</span><span style={{ color: C.text }}>≈ {minutes} min{km ? ` · ${String(km).replace(".", ",")} km` : ""}</span>
             </div>
-            <SchemaBlocsCourse blocs={blocs} />
+            <SchemaBlocsCourse blocs={tousBlocs} />
+          </div>
+
+          {/* Échauffement spécifique : oui / non */}
+          <div style={{ borderRadius: 18, padding: 12, background: prepa ? `${VIOLET}12` : "rgba(255,255,255,0.03)", border: `1.5px solid ${prepa ? VIOLET : "rgba(255,255,255,0.08)"}`, transition: "all .15s" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 800, color: prepa ? VIOLET : C.text }}>Échauffement spécifique</div>
+                <div style={{ fontSize: 12, color: C.textMuted, marginTop: 1 }}>{prepa ? resumeBloc(prepa) : "Articulaire, gammes… avant de courir"}</div>
+              </div>
+              <div style={{ width: 120, flexShrink: 0 }}>
+                {segment([["non", "Non"], ["oui", "Oui"]], prepa ? "oui" : "non", (v) => setPrepa((pr) => (v === "oui" ? pr || nouvelEchauffement() : null)), VIOLET)}
+              </div>
+            </div>
+            {prepa && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                  {Object.entries(COURSE_ECHAUFFEMENTS).map(([k, e]) => {
+                    const actif = prepa.prepa === k;
+                    return (
+                      <button key={k} type="button" onClick={() => !actif && choisirPrepa(k)} style={{ textAlign: "left", padding: "9px 10px", borderRadius: 13, background: actif ? `${VIOLET}26` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? VIOLET : "rgba(255,255,255,0.09)"}` }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 800, color: actif ? C.text : C.textMuted }}>{e.label}</div>
+                        <div style={{ fontSize: 11.5, color: C.textDim, marginTop: 1 }}>{e.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ ...etiquette, flex: 1, marginBottom: 0 }}>Durée</div>
+                  <button type="button" aria-label="Une minute de moins" onClick={() => majPrepa("effort", Math.max(1, (Number(prepa.effort) || 1) - 1))} style={iconBtn}><Minus size={15} /></button>
+                  <div style={{ minWidth: 58, textAlign: "center", fontSize: 15, fontWeight: 800, color: C.text }}>{Number(prepa.effort) || 1} min</div>
+                  <button type="button" aria-label="Une minute de plus" onClick={() => majPrepa("effort", Math.min(30, (Number(prepa.effort) || 1) + 1))} style={iconBtn}><Plus size={15} /></button>
+                </div>
+                <div>
+                  <div style={etiquette}>Exercices (touche pour retirer ou remettre)</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {(COURSE_ECHAUFFEMENTS[prepa.prepa]?.exercices || []).map((ex) => {
+                      const actif = (prepa.exercices || []).includes(ex);
+                      return (
+                        <button key={ex} type="button" onClick={() => basculerExo(ex)} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 700, padding: "6px 10px", borderRadius: 999, color: actif ? C.text : C.textDim, background: actif ? `${VIOLET}26` : "transparent", border: `1.5px solid ${actif ? VIOLET : "rgba(255,255,255,0.12)"}`, textDecoration: actif ? "none" : "line-through" }}>
+                          {actif && <Check size={12} color={VIOLET} strokeWidth={3} />}{ex}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <input style={champ} value={prepa.consigne || ""} onChange={(e) => majPrepa("consigne", e.target.value)} placeholder="Consigne (optionnel) : ex : 10 de chaque" />
+              </div>
+            )}
           </div>
 
           {blocs.length === 0 && (
@@ -153,7 +213,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
                     <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
                       <div>
                         <ChoixDeroulant valeur={b.type} onChange={(v) => majBloc(b.id, "type", v)} couleur={t.color} label=""
-                          options={Object.entries(COURSE_TYPES_BLOC).map(([k, v]) => ({ value: k, label: v.label, desc: COURSE_DESC_BLOC[k] }))} />
+                          options={typesListe.map(([k, v]) => ({ value: k, label: v.label, desc: COURSE_DESC_BLOC[k] }))} />
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: repete ? "80px 1fr" : "1fr", gap: 8 }}>
                         {repete && <div><div style={etiquette}>Répétitions</div><input type="number" inputMode="numeric" style={{ ...champ, textAlign: "center", fontWeight: 800 }} value={b.reps} onChange={(e) => majBloc(b.id, "reps", e.target.value)} /></div>}
@@ -206,7 +266,7 @@ export function CourseSeanceForm({ clientId, editingProgramme, onClose, onCreate
                 <div style={{ width: 40, height: 4, borderRadius: 4, background: "rgba(255,255,255,0.2)", margin: "0 auto 12px" }} />
                 <div style={{ fontSize: 17, fontWeight: 800, color: C.text, marginBottom: 10 }}>Ajouter un bloc</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                  {Object.entries(COURSE_TYPES_BLOC).map(([k, v]) => (
+                  {typesListe.map(([k, v]) => (
                     <button key={k} type="button" onClick={() => { ajouter(k); setChoixBloc(false); }} style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", borderRadius: 14, cursor: "pointer", background: "rgba(255,255,255,0.04)", border: `1.5px solid ${v.color}55` }}>
                       <span style={{ width: 34, height: 34, borderRadius: 11, flexShrink: 0, background: `${v.color}22`, border: `1px solid ${v.color}88`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <span style={{ width: 10, height: 10, borderRadius: "50%", background: v.color, boxShadow: `0 0 8px ${v.color}` }} />

@@ -81,7 +81,12 @@ export function ListeBlocsCourse({ blocs }) {
               </div>
               <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, marginTop: 3 }}>{resumeBloc(b)}</div>
               {b.allure && <div style={{ fontSize: 13, color: C.textMuted, marginTop: 2 }}>Allure : <b style={{ color: C.text }}>{b.allure}</b></div>}
-              {b.consigne && <div style={{ fontSize: 13, color: C.textMuted, marginTop: 2 }}>{b.consigne}</div>}
+              {Array.isArray(b.exercices) && b.exercices.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
+                  {b.exercices.map((ex) => <span key={ex} style={{ fontSize: 12, fontWeight: 700, color: C.text, background: `${t.color}1A`, border: `1px solid ${t.color}55`, borderRadius: 999, padding: "3px 9px" }}>{ex}</span>)}
+                </div>
+              )}
+              {b.consigne && <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4 }}>{b.consigne}</div>}
             </div>
           </div>
         );
@@ -106,7 +111,7 @@ export function PlanSemaines({ plan, onOuvrir, semaineCourante = null }) {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {seances.map((s) => {
-                const principal = s.blocs.find((b) => !["echauffement", "retour_calme"].includes(b.type)) || s.blocs[0];
+                const principal = s.blocs.find((b) => !["echauffement", "retour_calme", "prepa"].includes(b.type)) || s.blocs[0];
                 return (
                   <button key={s.idx} type="button" onClick={() => onOuvrir && onOuvrir(s.idx)} style={{ display: "grid", gridTemplateColumns: "40px 1fr auto", gap: 10, alignItems: "center", textAlign: "left", padding: "9px 10px", borderRadius: 12, cursor: "pointer",
                     background: "rgba(255,255,255,0.04)", border: `1px solid ${s.fait ? "rgba(58,214,160,0.55)" : "rgba(255,255,255,0.07)"}` }}>
@@ -116,7 +121,7 @@ export function PlanSemaines({ plan, onOuvrir, semaineCourante = null }) {
                         <span style={{ fontSize: 13.5, fontWeight: 800, color: C.text }}>{String(s.nom).split(" · ")[0]}</span>
                         {principal?.zone && COURSE_ZONES[principal.zone] && <span style={{ fontSize: 11, fontWeight: 800, color: COURSE_ZONES[principal.zone].color }}>Z{principal.zone.slice(1)}</span>}
                       </div>
-                      <div style={{ fontSize: 12, color: C.textMuted, margin: "1px 0 5px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.blocs.filter((b) => !["echauffement", "retour_calme"].includes(b.type)).map(resumeBloc).join(" + ") || resumeBloc(s.blocs[0] || {})}</div>
+                      <div style={{ fontSize: 12, color: C.textMuted, margin: "1px 0 5px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.blocs.filter((b) => !["echauffement", "retour_calme", "prepa"].includes(b.type)).map(resumeBloc).join(" + ") || resumeBloc(s.blocs[0] || {})}</div>
                       <SchemaBlocsCourse blocs={s.blocs} hauteur={12} />
                     </div>
                     {s.fait ? <Check size={16} color={C.green} /> : <Edit3 size={15} color={C.textDim} />}
