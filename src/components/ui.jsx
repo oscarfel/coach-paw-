@@ -126,6 +126,12 @@ export const FontImports = () => (
     /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */
     @keyframes anneauIn { from { stroke-dashoffset: var(--circ); } }
     .cw-anneau { animation: anneauIn 1s cubic-bezier(.2,.8,.2,1) .1s backwards; }
+    /* Fin de séance : confettis qui tombent, icône qui surgit */
+    @keyframes confettiTombe { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate3d(var(--derive),105vh,0) rotate(var(--tours)); opacity: 0; } }
+    .cw-confetti { position: absolute; top: -20px; border-radius: 2px; animation: confettiTombe 2.2s cubic-bezier(.3,.2,.7,1) both; }
+    @keyframes surgit { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+    .cw-surgit { animation: surgit .55s cubic-bezier(.2,.8,.2,1) backwards; }
+    @media (prefers-reduced-motion: reduce) { .cw-surgit { animation: none; } }
     /* Retour au toucher : le bouton ou la carte cliquable s'enfonce légèrement */
     button { transition: transform .14s ease; }
     button:not(:disabled):active { transform: scale(.96); }

@@ -1,5 +1,6 @@
 import { Flame, RotateCcw, Send, Timer, Zap, Trophy } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Confettis } from "../components/Confettis";
 import { Card } from "../components/ui";
 import { playBeep, unlockAudio } from "../lib/audio";
 import { fmtTime, isoLocal } from "../lib/dates";
@@ -329,7 +330,9 @@ export function SessionView({ programme, history, setHistory, onFinish, onCancel
   if (finished) {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: 16, textAlign: "center" }}>
-        <div style={{ width: 72, height: 72, borderRadius: "50%", background: saveStatus === "error" ? C.redSoft : C.greenSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {/* Seulement si le client a validé lui-même et que l'envoi a réussi */}
+        {saveStatus === "ok" && !autoEnvoyee && <Confettis />}
+        <div key={saveStatus} className={saveStatus === "ok" ? "cw-surgit" : undefined} style={{ width: 72, height: 72, borderRadius: "50%", background: saveStatus === "error" ? C.redSoft : C.greenSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Send size={30} color={saveStatus === "error" ? C.red : C.green} />
         </div>
         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, color: C.textOnBg }}>

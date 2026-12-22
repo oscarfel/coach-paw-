@@ -1,5 +1,6 @@
 import { CheckCircle2, ChevronRight, ClipboardList, Footprints, Send, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Confettis } from "../components/Confettis";
 import { ListeBlocsCourse, SchemaBlocsCourse } from "../components/course";
 import { Card, Field, IconBadge, SectionHead } from "../components/ui";
 import { COURSE_BLOCS_REPETES, estimerCourse, fmtAllureSec, fmtDureeSec, resumeBloc } from "../lib/course";
@@ -56,7 +57,8 @@ export function CourseSessionView({ programme, onClose, onSubmit, fireToast }) {
     return (
       <div style={{ ...appShellStyle, justifyContent: "center" }}>
         <div style={{ width: "100%", maxWidth: 440, padding: 24, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-          <IconBadge icon={CheckCircle2} color="#3AD6A0" size={72} iconSize={36} />
+          <Confettis />
+          <div className="cw-surgit"><IconBadge icon={CheckCircle2} color="#3AD6A0" size={72} iconSize={36} /></div>
           <div style={{ fontSize: 24, fontWeight: 800, color: C.text }}>Course envoyée à ton coach 💪</div>
           <div style={{ fontSize: 15, color: C.textMuted }}>{String(km).replace(".", ",")} km en {fmtDureeSec(dureeSec)} · {fmtAllureSec(allureSec)}</div>
           <button onClick={onClose} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px 28px", fontWeight: 800, fontSize: 15 }}>Retour</button>
