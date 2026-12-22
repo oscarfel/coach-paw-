@@ -126,12 +126,11 @@ export const FontImports = () => (
     /* Anneaux de progression : se remplissent à l'affichage (--circ = circonférence) */
     @keyframes anneauIn { from { stroke-dashoffset: var(--circ); } }
     .cw-anneau { animation: anneauIn 1s cubic-bezier(.2,.8,.2,1) .1s backwards; }
-    /* Rebond élastique au toucher : le bouton s'enfonce vite, puis rebondit en dépassant
-       un peu sa taille au relâchement (courbe qui dépasse 1). */
-    button { transition: transform .42s cubic-bezier(.34,1.8,.5,1); }
-    button:not(:disabled):active { transform: scale(.93); transition-duration: .09s; transition-timing-function: ease-out; }
-    [data-carte][data-cliquable] { transition: transform .45s cubic-bezier(.34,1.6,.5,1); }
-    [data-carte][data-cliquable]:active { transform: scale(.975); transition-duration: .1s; transition-timing-function: ease-out; }
+    /* Retour au toucher : le bouton ou la carte cliquable s'enfonce légèrement */
+    button { transition: transform .14s ease; }
+    button:not(:disabled):active { transform: scale(.96); }
+    [data-carte][data-cliquable] { transition: transform .16s ease; }
+    [data-carte][data-cliquable]:active { transform: scale(.98); }
     /* Chargement : formes grises qui scintillent à la place du contenu */
     @keyframes scintille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .cw-squelette { background: linear-gradient(90deg, rgba(255,255,255,0.045) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.045) 75%); background-size: 200% 100%; animation: scintille 1.5s linear infinite; border-radius: 16px; }
