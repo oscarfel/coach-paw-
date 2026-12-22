@@ -299,35 +299,24 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {mode === "accueil" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div>
-            <div style={{ fontFamily: FONT_BODY, fontSize: 15, color: C.textOnBgMuted, fontWeight: 600, textAlign: "center" }}>
-              Bienvenue,
-            </div>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 38, lineHeight: 1.1, textAlign: "center", background: "linear-gradient(90deg, #7FA0FF, #4C7DF0 55%, #F5C542)", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>
-              {user.prenom}
-            </div>
-            <div style={{ position: "relative", marginTop: 0, minHeight: 34 }}>
-              <div style={{ position: "absolute", left: 0, right: 0, top: 0, fontSize: 13.5, color: C.textOnBgMuted, fontWeight: 600, textAlign: "center" }}>
-                {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {/* En-tête : date, prénom, palier du mois */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 2px 2px" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13, color: SOBRE.gris, fontWeight: 600 }}>
+                {(() => { const d = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return d.charAt(0).toUpperCase() + d.slice(1); })()}
               </div>
-              <button
-                onClick={() => setShowBadgeDetail(true)}
-                aria-label={`Palier du mois : ${tierInfo.label}`}
-                style={{ position: "absolute", right: 0, bottom: -10, width: 96, height: 96, padding: 0, background: "transparent", border: "none", cursor: "pointer" }}
-              >
-                <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: `conic-gradient(from 200deg, ${tierInfo.color}, #FFFFFF 16%, ${tierInfo.color} 34%, rgba(0,0,0,0.4) 58%, ${tierInfo.color} 80%, #FFFFFF 94%, ${tierInfo.color})`, boxShadow: `0 14px 28px rgba(0,0,0,0.65), 0 0 28px ${tierInfo.color}99` }} />
-                <div style={{ position: "absolute", inset: 6, borderRadius: "50%", background: `radial-gradient(circle at 35% 25%, ${tierInfo.color}66, #151C40 60%, #090E24)`, boxShadow: "inset 0 2px 6px rgba(255,255,255,0.3), inset 0 -10px 16px rgba(0,0,0,0.55)" }} />
-                <div style={{ position: "absolute", top: 10, left: 18, width: 46, height: 24, borderRadius: "50%", transform: "rotate(-20deg)", background: "linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0))" }} />
-                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 8, filter: `drop-shadow(0 4px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 8px ${tierInfo.color}aa)` }}>
-                  <TrophyIcon color={tierInfo.color} size={56} />
-                </div>
-                <div style={{ position: "absolute", left: "50%", bottom: -6, transform: "translateX(-50%)", fontSize: 14, fontWeight: 800, color: tierInfo.color, background: "linear-gradient(180deg, #16204A, #0A1029)", border: `1.5px solid ${tierInfo.color}`, borderRadius: 999, padding: "3px 11px", boxShadow: `0 4px 12px rgba(0,0,0,0.6), 0 0 12px ${tierInfo.color}88`, whiteSpace: "nowrap" }}>
-                  <ChiffreAnime cle="accueil-trophee" valeur={Math.round(badgeScore)} />%
-                </div>
-              </button>
+              <div style={{ fontFamily: FONT_DISPLAY, fontSize: 30, fontWeight: 800, color: C.text, lineHeight: 1.15, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                Bonjour {user.prenom}
+              </div>
             </div>
+            <button type="button" onClick={() => setShowBadgeDetail(true)} aria-label={`Palier du mois : ${tierInfo.label}`}
+              style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "7px 12px 7px 8px", borderRadius: 999, background: `${tierInfo.color}14`, border: `1px solid ${tierInfo.color}40` }}>
+              <TrophyIcon color={tierInfo.color} size={24} />
+              <span style={{ fontSize: 15, fontWeight: 800, color: tierInfo.color }}><ChiffreAnime cle="accueil-trophee" valeur={Math.round(badgeScore)} />%</span>
+            </button>
           </div>
+
           <CarteRoutine
             routinesDuJour={routinesDuJour}
             prochaineRoutine={prochaineRoutine}
@@ -338,189 +327,110 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             onManageRoutines={onManageRoutines}
             onVoirRoutines={onVoirRoutines}
           />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <Card style={{ padding: 14, cursor: "pointer", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Dumbbell size={14} color="#9DB8FF" />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Séances</span>
-              </div>
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-                <div style={{ fontSize: 52, color: C.text, fontWeight: 800, lineHeight: 1 }}><ChiffreAnime cle="accueil-seances" valeur={stats.seancesRealisees} /></div>
-                <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4, marginBottom: 10 }}>réalisées ce mois</div>
-                {objectifSeancesSemaine > 0 && (
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: seancesCetteSemaine >= objectifSeancesSemaine ? C.green : seancesCetteSemaine === 0 ? C.red : "#F5C542", background: seancesCetteSemaine >= objectifSeancesSemaine ? C.greenSoft : seancesCetteSemaine === 0 ? C.redSoft : "rgba(245,197,66,0.12)", border: `1px solid ${seancesCetteSemaine >= objectifSeancesSemaine ? "rgba(58,214,160,0.35)" : seancesCetteSemaine === 0 ? "rgba(255,93,108,0.35)" : "rgba(245,197,66,0.35)"}`, borderRadius: 999, padding: "4px 12px" }}>
-                    {seancesCetteSemaine}/{objectifSeancesSemaine} cette semaine
-                  </div>
-                )}
-              </div>
-            </Card>
-            <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("nutrition")}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Flame size={14} color="#FF9F43" />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Calories</span>
-              </div>
-              <div style={{ fontSize: 34, color: C.text, fontWeight: 800, lineHeight: 1.1 }}>
-                <ChiffreAnime cle="accueil-calories" valeur={Math.round(caloriesConsommees)} /> <span style={{ fontSize: 14, color: C.textMuted, fontWeight: 600 }}>kcal</span>
-              </div>
-              <div style={{ fontSize: 11, color: C.textDim, marginBottom: 6 }}>
-                {caloriesObjectif ? `sur ${Math.round(caloriesObjectif)} kcal` : "objectif non défini"}
-              </div>
-              {caloriesObjectif > 0 && (
-                <div style={{ height: 8, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                  <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.min(100, (caloriesConsommees / caloriesObjectif) * 100)}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #7FA0FF)" }} />
+
+          {/* Prochaine séance : l'action principale de l'écran */}
+          <Card data-sobre="" style={{ ...SOBRE.carte, cursor: "pointer" }} onClick={() => setTab("seances")}>
+            <div style={SOBRE.titre}><Dumbbell size={14} /> Prochaine séance</div>
+            {customProgrammes && customProgrammes.length > 0 ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 17, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{customProgrammes[0].nom}</div>
+                  <div style={{ fontSize: 12.5, color: SOBRE.gris, marginTop: 2 }}>{customProgrammes[0].muscle}</div>
                 </div>
-              )}
-              {streak > 0 && (
-                <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 8 }}>
-                  <Flame size={13} color={streakEnAttente ? C.textDim : C.amber} fill={streakEnAttente ? C.textDim : C.amber} />
-                  <span style={{ fontSize: 11.5, color: streakEnAttente ? C.textDim : C.amber, fontWeight: 700 }}>
-                    {streakEnAttente ? streak : `${streak} jour${streak > 1 ? "s" : ""} de suite`}
-                  </span>
-                </div>
-              )}
-            </Card>
-          </div>
-          <Card>
-            <SectionLabel icon={Target}>Objectif de poids</SectionLabel>
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 10 }}>
-              <div>
-                <div style={{ fontSize: 44, color: C.text, fontWeight: 800, lineHeight: 1.05 }}>
-                  <ChiffreAnime cle="accueil-poids" valeur={user.poidsActuel} /> <span style={{ fontSize: 18, color: C.textMuted, fontWeight: 700 }}>kg</span>
-                </div>
-                <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>Poids actuel</div>
+                <button type="button" onClick={(e) => { e.stopPropagation(); onStart(customProgrammes[0]); }} style={SOBRE.bouton}>
+                  <Play size={11} fill="#FFFFFF" /> Démarrer
+                </button>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 22, color: "#F5C542", fontWeight: 800 }}>
-                  {user.poidsObjectif} kg
-                </div>
-                <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
-                  {objectifAtteint ? "Objectif atteint 🎉" : `${poidsRestant} kg ${prise ? "à prendre" : "à perdre"}`}
-                </div>
-              </div>
-            </div>
-            <div style={{ height: 10, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-              <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.max(0, Math.min(100, progressPoids))}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)", transition: "width .4s ease" }} />
-            </div>
+            ) : (
+              <div style={{ fontSize: 14, color: SOBRE.gris }}>Aucune séance pour l'instant</div>
+            )}
           </Card>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12 }}>
-            <Card style={{ padding: 14, cursor: exerciceProgres ? "pointer" : "default" }} onClick={() => exerciceProgres && setShowProgresDetail(true)}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Dumbbell size={14} color={C.blue} />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Progrès</span>
-              </div>
-              {exerciceProgres ? (
-                <div>
-                  <div style={{ fontFamily: FONT_MONO, fontSize: 15, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{exerciceProgres.emoji} {exerciceProgres.nom}</div>
-                  <div style={{ fontSize: 11, color: C.textDim }}>nouveau progrès</div>
-                </div>
-              ) : (
-                <div>
-                  <div style={{ fontFamily: FONT_MONO, fontSize: 15, color: C.textMuted, fontWeight: 700 }}>—</div>
-                  <div style={{ fontSize: 11, color: C.textDim }}>continue comme ça</div>
-                </div>
-              )}
-            </Card>
-          </div>
+
+          {/* Séances du mois et dernier progrès */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("bilans")}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-                <TrendingUp size={14} color={C.blue} />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Poids</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 8 }}>
-                <div>
-                  <div style={{ fontFamily: FONT_MONO, fontSize: 22, color: C.text, fontWeight: 700, lineHeight: 1 }}>
-                    {user.poidsActuel} <span style={{ fontSize: 12, color: C.textMuted, fontWeight: 400 }}>kg</span>
-                  </div>
-                  <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Il y a 1 sem.</div>
+            <Card data-sobre="" style={{ ...SOBRE.carte, cursor: "pointer" }} onClick={() => setShowCalendrier(true)}>
+              <div style={SOBRE.titre}><Calendar size={14} /> Séances</div>
+              <div style={SOBRE.chiffre}><ChiffreAnime cle="accueil-seances" valeur={stats.seancesRealisees} /></div>
+              <div style={{ fontSize: 12.5, color: SOBRE.gris, marginTop: 2 }}>ce mois</div>
+              {objectifSeancesSemaine > 0 && (
+                <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 8, color: seancesCetteSemaine >= objectifSeancesSemaine ? C.green : C.amber }}>
+                  {seancesCetteSemaine}/{objectifSeancesSemaine} cette semaine
                 </div>
-                {poidsEvol7j !== null && poidsEvol7j !== 0 && (
-                  <div style={{
-                    fontSize: 11, fontWeight: 700,
-                    color: poidsTrendColor,
-                    background: poidsTrendColor === C.green ? C.greenSoft : C.redSoft,
-                    borderRadius: 8, padding: "3px 7px",
-                    display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap",
-                  }}>
-                    {poidsEvol7j < 0 ? "↓" : "↑"} {Math.abs(poidsEvol7j)} kg
-                  </div>
-                )}
-              </div>
-              {weightHistory && weightHistory.length >= 2 ? (
-                <div style={{ height: 40 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={weightHistory} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="homeWgrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={C.blue} stopOpacity={0.4} />
-                          <stop offset="100%" stopColor={C.blue} stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <Area
-                        type="monotone" dataKey="poids" stroke={C.blue} strokeWidth={2} fill="url(#homeWgrad)"
-                        isAnimationActive={false}
-                        dot={(props) => {
-                          const { cx, cy, index } = props;
-                          if (index !== weightHistory.length - 1) return <React.Fragment key={`d-${index}`} />;
-                          return <circle key="lastdot" cx={cx} cy={cy} r={3.5} fill={C.blue} stroke={C.card} strokeWidth={2} />;
-                        }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <div style={{ height: 40, display: "flex", alignItems: "center", fontSize: 11, color: C.textDim }}>Pas encore assez de données</div>
               )}
             </Card>
-            <Card style={{ padding: 14, cursor: "pointer" }} onClick={() => setTab("seances")}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Dumbbell size={14} color={C.blue} />
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Prochaine séance</span>
-              </div>
-              {customProgrammes && customProgrammes.length > 0 ? (
-                <div>
-                  <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {customProgrammes[0].nom}
-                  </div>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 8 }}>{customProgrammes[0].muscle}</div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onStart(customProgrammes[0]); }}
-                    style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "6px 12px", display: "flex", alignItems: "center", gap: 5, fontWeight: 800, fontSize: 11.5 }}
-                  >
-                    <Play size={11} fill="#06171F" /> Démarrer
-                  </button>
-                </div>
+            <Card data-sobre="" style={{ ...SOBRE.carte, cursor: exerciceProgres ? "pointer" : "default" }} onClick={() => exerciceProgres && setShowProgresDetail(true)}>
+              <div style={SOBRE.titre}><TrendingUp size={14} /> Progrès</div>
+              {exerciceProgres ? (
+                <>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: C.text, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{exerciceProgres.nom}</div>
+                  <div style={{ fontSize: 12.5, color: C.green, fontWeight: 700, marginTop: 6 }}>Nouveau record</div>
+                </>
               ) : (
-                <div style={{ fontSize: 12, color: C.textMuted }}>Aucune séance assignée</div>
+                <>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: SOBRE.gris }}>Rien de neuf</div>
+                  <div style={{ fontSize: 12.5, color: SOBRE.gris, marginTop: 6 }}>Continue comme ça</div>
+                </>
               )}
             </Card>
           </div>
-          <Card style={{ cursor: "pointer" }} onClick={() => setTab("nutrition")}>
-            <SectionLabel icon={Apple}>Nutrition du jour</SectionLabel>
+
+          {/* Nutrition du jour */}
+          <Card data-sobre="" style={{ ...SOBRE.carte, cursor: "pointer" }} onClick={() => setTab("nutrition")}>
+            <div style={{ ...SOBRE.titre, justifyContent: "space-between" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 6 }}><Apple size={14} /> Nutrition du jour</span>
+              {streak > 0 && (
+                <span style={{ display: "flex", alignItems: "center", gap: 4, color: streakEnAttente ? SOBRE.gris : C.amber, fontWeight: 700 }}>
+                  <Flame size={13} fill={streakEnAttente ? "none" : C.amber} /> {streak} j
+                </span>
+              )}
+            </div>
             <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <div style={{ position: "relative", width: 96, height: 96, flexShrink: 0 }}>
-                <svg width="96" height="96" viewBox="0 0 96 96">
-                  <circle cx="48" cy="48" r="40" fill="none" stroke={C.cardBorderLight} strokeWidth="9" />
-                  <circle
-                    cx="48" cy="48" r="40" fill="none" stroke={C.blue} strokeWidth="9"
-                    strokeDasharray={bigRingCirc} strokeDashoffset={bigRingOffset}
-                    strokeLinecap="round" transform="rotate(-90 48 48)"
-                    className={animAccueil.animer ? "cw-anneau" : undefined} style={{ transition: "stroke-dashoffset .4s ease", "--circ": bigRingCirc }}
-                  />
+              <div style={{ position: "relative", width: 88, height: 88, flexShrink: 0 }}>
+                <svg width="88" height="88" viewBox="0 0 96 96">
+                  <circle cx="48" cy="48" r="40" fill="none" stroke={SOBRE.piste} strokeWidth="8" />
+                  <circle cx="48" cy="48" r="40" fill="none" stroke={C.blue} strokeWidth="8"
+                    strokeDasharray={bigRingCirc} strokeDashoffset={bigRingOffset} strokeLinecap="round" transform="rotate(-90 48 48)"
+                    className={animAccueil.animer ? "cw-anneau" : undefined} style={{ transition: "stroke-dashoffset .4s ease", "--circ": bigRingCirc }} />
                 </svg>
                 <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ fontFamily: FONT_MONO, fontSize: 20, color: C.text, fontWeight: 700, lineHeight: 1 }}>
-                    {caloriesObjectif ? caloriesRestantes : "—"}
-                  </div>
-                  <div style={{ fontSize: 10.5, color: C.textDim, marginTop: 2 }}>restantes</div>
+                  <div style={{ fontSize: 19, color: C.text, fontWeight: 800, lineHeight: 1 }}>{caloriesObjectif ? caloriesRestantes : "—"}</div>
+                  <div style={{ fontSize: 10.5, color: SOBRE.gris, marginTop: 2 }}>restantes</div>
                 </div>
               </div>
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
-                {macroBar("Protéines", nutritionTotals.prot, objectifsNutrition?.prot || 0, C.blue)}
-                {macroBar("Glucides", nutritionTotals.gluc, objectifsNutrition?.gluc || 0, C.green)}
-                {macroBar("Lipides", nutritionTotals.lip, objectifsNutrition?.lip || 0, C.amber)}
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+                {[["Protéines", nutritionTotals.prot, objectifsNutrition?.prot || 0], ["Glucides", nutritionTotals.gluc, objectifsNutrition?.gluc || 0], ["Lipides", nutritionTotals.lip, objectifsNutrition?.lip || 0]].map(([label, val, obj]) => (
+                  <div key={label}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
+                      <span style={{ color: SOBRE.gris, fontWeight: 600 }}>{label}</span>
+                      <span style={{ color: C.text, fontWeight: 700 }}>{Math.round(val)}<span style={{ color: SOBRE.gris, fontWeight: 600 }}>/{obj} g</span></span>
+                    </div>
+                    <BarreSobre pct={obj ? (val / obj) * 100 : 0} couleur={obj && val > obj * 1.1 ? C.amber : C.blue} animer={animAccueil.animer} />
+                  </div>
+                ))}
               </div>
             </div>
+          </Card>
+
+          {/* Poids : actuel, objectif, évolution sur 7 jours */}
+          <Card data-sobre="" style={{ ...SOBRE.carte, cursor: "pointer" }} onClick={() => setTab("bilans")}>
+            <div style={{ ...SOBRE.titre, justifyContent: "space-between" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 6 }}><Target size={14} /> Poids</span>
+              {poidsEvol7j !== null && poidsEvol7j !== 0 && (
+                <span style={{ color: poidsTrendColor, fontWeight: 700 }}>{poidsEvol7j < 0 ? "↓" : "↑"} {Math.abs(poidsEvol7j)} kg en 7 j</span>
+              )}
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
+              <div>
+                <div style={SOBRE.chiffre}><ChiffreAnime cle="accueil-poids" valeur={user.poidsActuel} /><span style={{ fontSize: 15, color: SOBRE.gris, fontWeight: 700 }}> kg</span></div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 15, color: C.text, fontWeight: 800 }}>Objectif {user.poidsObjectif} kg</div>
+                <div style={{ fontSize: 12.5, color: objectifAtteint ? C.green : SOBRE.gris, marginTop: 2 }}>
+                  {objectifAtteint ? "Objectif atteint" : `${poidsRestant} kg ${prise ? "à prendre" : "à perdre"}`}
+                </div>
+              </div>
+            </div>
+            <BarreSobre pct={progressPoids} couleur={C.blue} animer={animAccueil.animer} hauteur={8} />
           </Card>
         </div>
       )}
@@ -815,12 +725,11 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
   const ligne = ({ key, onClick, actifIcone, sur, titre, droite, avecSemaine }) => (
     <div key={key} onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 12, cursor: onClick ? "pointer" : "default", textAlign: "left" }}>
       <div style={{ width: 42, height: 42, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-        background: actifIcone ? "linear-gradient(135deg, #5B8CFF, #2F5BD0)" : "rgba(255,255,255,0.06)",
-        boxShadow: actifIcone ? "0 6px 16px rgba(59,111,224,0.45), inset 0 1px 0 rgba(255,255,255,0.25)" : "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
-        <RotateCcw size={18} color={actifIcone ? "#FFFFFF" : C.textDim} />
+        background: actifIcone ? `${C.blue}29` : "rgba(255,255,255,0.05)" }}>
+        <RotateCcw size={18} color={actifIcone ? SOBRE.bleuClair : SOBRE.gris} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: actifIcone ? "#8CBEFF" : C.textDim }}>{sur}</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: SOBRE.gris }}>{sur}</div>
         <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>{titre}</div>
         {avecSemaine && semaine}
       </div>
@@ -836,7 +745,7 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
       droite: (
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
           {i === 0 && cle(onManageRoutines)}
-          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: "#FFFFFF", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", padding: "8px 14px", borderRadius: 999, boxShadow: "0 4px 14px rgba(59,111,224,0.45)" }}>
+          <span style={SOBRE.bouton}>
             <Play size={11} fill="#FFFFFF" /> Lancer
           </span>
         </div>
@@ -859,13 +768,13 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
     contenu = ligne({
       sur: "Routine", titre: isCoach ? "Aucune routine prévue" : "Pas encore de routine",
       droite: isCoach && (
-        <button type="button" onClick={() => onManageRoutines?.()} style={{ flexShrink: 0, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "8px 14px", fontWeight: 800, fontSize: 12.5 }}>Créer</button>
+        <button type="button" onClick={() => onManageRoutines?.()} style={SOBRE.bouton}>Créer</button>
       ),
     });
   }
 
   return (
-    <Card style={{ padding: 14 }}>
+    <Card data-sobre="" style={SOBRE.carte}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>{contenu}</div>
       {aFaire && autresRoutines && (
         <button type="button" onClick={() => onVoirRoutines?.()} style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 10, background: "transparent", border: "none", color: C.textMuted, fontWeight: 700, fontSize: 12, padding: 0 }}>
@@ -873,5 +782,25 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
         </button>
       )}
     </Card>
+  );
+}
+
+// Style « sobre » de l'accueil : surfaces plates, bordure presque invisible, un seul bleu,
+// la couleur seulement quand elle veut dire quelque chose (vert = bien, ambre = à surveiller).
+const SOBRE = {
+  carte: { padding: 14, borderRadius: 18, background: "#131931", border: "1px solid rgba(255,255,255,0.06)", boxShadow: "none" },
+  titre: { display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#8A93AD", marginBottom: 10 },
+  chiffre: { fontSize: 34, fontWeight: 800, color: "#FFFFFF", lineHeight: 1 },
+  bouton: { flexShrink: 0, display: "flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#3B6FE0", border: "none", padding: "9px 15px", borderRadius: 999 },
+  gris: "#8A93AD",
+  bleuClair: "#7FA0FF",
+  piste: "rgba(255,255,255,0.07)",
+};
+
+function BarreSobre({ pct, couleur, animer, hauteur = 6 }) {
+  return (
+    <div style={{ height: hauteur, borderRadius: 999, background: SOBRE.piste, overflow: "hidden" }}>
+      <div className={animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.max(0, Math.min(100, pct || 0))}%`, borderRadius: 999, background: couleur, transition: "width .4s ease" }} />
+    </div>
   );
 }

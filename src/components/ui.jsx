@@ -97,6 +97,7 @@ export const FontImports = () => (
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor; mask-composite: exclude;
     }
+    [data-carte][data-sobre]::before { content: none; }
     /* Cartes : apparition en cascade (les 6 premières d'un même bloc, décalées) */
     [data-carte] { animation: carteIn .45s cubic-bezier(.2,.8,.2,1) backwards; }
     [data-carte]:nth-child(2) { animation-delay: .04s; }
