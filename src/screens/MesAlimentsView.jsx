@@ -166,7 +166,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
   const liste = aliments.filter((a) => (!filtre.trim() || a.nom.toLowerCase().includes(filtre.trim().toLowerCase())) && (dossier === "tous" || categorieAliment(a) === dossier));
   const compte = (k) => aliments.filter((a) => categorieAliment(a) === k).length;
   const dossierActif = CATEGORIES_ALIMENT.find((c) => c.key === dossier);
-  const btnPrimaire = { background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
+  const btnPrimaire = { background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
 
   return (
     <div style={{ textAlign: "left" }}>
@@ -228,7 +228,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6, marginBottom: 14 }}>
-        {[{ key: "tous", label: "Tous", emoji: "📁", color: "#66C2FF" }, ...CATEGORIES_ALIMENT].map((c) => {
+        {[{ key: "tous", label: "Tous", emoji: "📁", color: "#8CBEFF" }, ...CATEGORIES_ALIMENT].map((c) => {
           const actif = dossier === c.key;
           const n = c.key === "tous" ? aliments.length : compte(c.key);
           return (
@@ -256,7 +256,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: 14.5, color: C.text, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nom}</div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
-                      <span style={{ color: "#66C2FF" }}>P {fmt(a.prot)}</span>
+                      <span style={{ color: "#7FA0FF" }}>P {fmt(a.prot)}</span>
                       <span style={{ color: "#F5C542" }}>G {fmt(a.gluc)}</span>
                       <span style={{ color: "#F28C38" }}>L {fmt(a.lip)}</span>
                       {a.portion_g ? <span style={{ color: C.textMuted }}>portion {fmt(a.portion_g)} g</span> : null}
@@ -274,7 +274,7 @@ export function MesAlimentsView({ coachId, fireToast }) {
 
       {showForm && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 170, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={() => setShowForm(false)}>
-          <Card style={{ width: "100%", maxWidth: 400, maxHeight: "88vh", overflowY: "auto", textAlign: "left", border: "1.5px solid rgba(102,194,255,0.9)" }} onClick={(e) => e.stopPropagation()}>
+          <Card style={{ width: "100%", maxWidth: 400, maxHeight: "88vh", overflowY: "auto", textAlign: "left", border: "1.5px solid rgba(140,190,255,0.9)" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div style={{ flex: 1 }}><SectionHead icon={Apple} title={editId ? "Modifier l'aliment" : "Nouvel aliment"} /></div>
               <button onClick={() => setShowForm(false)} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: C.textMuted, borderRadius: 12, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" }}><X size={16} /></button>

@@ -87,7 +87,7 @@ export function TachesView({ coachId, fireToast }) {
       </div>
       <button
         onClick={openNew}
-        style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)" }}
+        style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}
       >
         <Plus size={20} strokeWidth={3} /> Créer une tâche
       </button>

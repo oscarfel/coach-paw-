@@ -237,8 +237,8 @@ export const NOUVEAUTE_STYLE = {
   course: { icon: Footprints, color: "#3AD6A0", tab: "programme" },
   poids: { icon: TrendingUp, color: "#F5B833", tab: "bilans" },
   nutrition: { icon: Apple, color: "#F28C38", tab: "nutrition" },
-  photo: { icon: Camera, color: "#66C2FF", tab: "bilans" },
+  photo: { icon: Camera, color: "#8CBEFF", tab: "bilans" },
   mensurations: { icon: Target, color: "#B794FF", tab: "bilans" },
-  bilan: { icon: ClipboardList, color: "#66C2FF", tab: "bilans" },
-  checkin: { icon: CheckCircle2, color: "#66C2FF", tab: "bilans" },
+  bilan: { icon: ClipboardList, color: "#8CBEFF", tab: "bilans" },
+  checkin: { icon: CheckCircle2, color: "#7FA0FF", tab: "bilans" },
 };

@@ -46,7 +46,7 @@ export function CaloriesSemaine({ semaine, sel, onSelect }) {
           const ratio = obj ? v / obj : 0;
           const futur = d > aujourdhui;
           const estAuj = d === aujourdhui, estSel = d === sel;
-          const col = ratio > 1.1 ? C.red : estAuj ? C.amber : ratio >= 0.9 ? C.green : "#66C2FF";
+          const col = ratio > 1.1 ? C.red : estAuj ? C.amber : ratio >= 0.9 ? C.green : "#7FA0FF";
           return (
             <button key={d} type="button" onClick={() => onSelect(estSel ? aujourdhui : d)} disabled={futur}
               style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: "transparent", border: "none", padding: 0, cursor: futur ? "default" : "pointer" }}>

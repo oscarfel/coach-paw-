@@ -207,7 +207,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
             <button
               onClick={() => creerRecette(true)}
               disabled={savingRecette || !nomRecette.trim()}
-              style={{ flex: 1, background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", opacity: savingRecette || !nomRecette.trim() ? 0.6 : 1 }}
+              style={{ flex: 1, background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", opacity: savingRecette || !nomRecette.trim() ? 0.6 : 1 }}
             >
               Créer et envoyer
             </button>
@@ -309,7 +309,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
               ))}
             </div>
           )}
-          <button onClick={enregistrerListeCourses} style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)" }}>Envoyer la liste</button>
+          <button onClick={enregistrerListeCourses} style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}>Envoyer la liste</button>
         </Card>
 
         {loading ? (
@@ -346,7 +346,7 @@ export function AlimentationView({ coachId, clients, fireToast, section }) {
         <input type="text" value={nomSupplement} onChange={(e) => setNomSupplement(e.target.value)} placeholder="Nom du supplément (ex : Whey protéine)" style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14.5, marginBottom: 8 }} />
         <input type="text" value={lienSupplement} onChange={(e) => setLienSupplement(e.target.value)} placeholder="Lien (ex : https://amazon.fr/...)" style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14.5, marginBottom: 8 }} />
         <input type="text" value={noteSupplement} onChange={(e) => setNoteSupplement(e.target.value)} placeholder="Note (ex : 1 dose après l'entraînement)" style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "9px 10px", color: C.text, fontSize: 14.5, marginBottom: 10 }} />
-        <button onClick={ajouterSupplement} style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)" }}>Ajouter le supplément</button>
+        <button onClick={ajouterSupplement} style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}>Ajouter le supplément</button>
       </Card>
 
       {loading ? (

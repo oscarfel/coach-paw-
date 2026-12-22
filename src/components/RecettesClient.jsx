@@ -23,12 +23,12 @@ export function RecettesClient({ recettes, onClose }) {
               const t = totauxRecette(items);
               const ouvert = ouverte === r.id;
               return (
-                <div key={r.id} style={{ borderRadius: 14, background: "rgba(255,255,255,0.04)", border: `1px solid ${ouvert ? "rgba(102,194,255,0.5)" : "rgba(255,255,255,0.08)"}` }}>
+                <div key={r.id} style={{ borderRadius: 14, background: "rgba(255,255,255,0.04)", border: `1px solid ${ouvert ? "rgba(140,190,255,0.5)" : "rgba(255,255,255,0.08)"}` }}>
                   <button type="button" onClick={() => setOuverte(ouvert ? null : r.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", textAlign: "left", padding: "11px 12px" }}>
-                    <ChefHat size={20} color="#66C2FF" />
+                    <ChefHat size={20} color="#8CBEFF" />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{r.nom}</div>
-                      {items.length > 0 && <div style={{ fontSize: 12, color: C.textDim, fontWeight: 700 }}>{Math.round(t.kcal)} kcal · <span style={{ color: "#66C2FF" }}>P {Math.round(t.prot)}</span> · <span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span> · <span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></div>}
+                      {items.length > 0 && <div style={{ fontSize: 12, color: C.textDim, fontWeight: 700 }}>{Math.round(t.kcal)} kcal · <span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span> · <span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span> · <span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></div>}
                     </div>
                     <ChevronDown size={16} color={C.textMuted} style={{ transform: ouvert ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
                   </button>
@@ -37,7 +37,7 @@ export function RecettesClient({ recettes, onClose }) {
                       {r.description && <div style={{ marginBottom: 8 }}>{r.description}</div>}
                       <div style={{ fontSize: 12, fontWeight: 800, color: C.text, marginBottom: 4 }}><Salad size={13} color="#3AD6A0" style={ICONE_LIGNE} />Ingrédients</div>
                       {items.length ? items.map((it, i) => <div key={i}>• {it.nom} — <b style={{ color: C.text }}>{it.grams} g</b></div>) : <div style={{ whiteSpace: "pre-line" }}>{r.ingredients}</div>}
-                      {r.instructions && (<><div style={{ fontSize: 12, fontWeight: 800, color: C.text, margin: "10px 0 4px" }}><ChefHat size={13} color="#66C2FF" style={ICONE_LIGNE} />Préparation</div><div style={{ whiteSpace: "pre-line" }}>{r.instructions}</div></>)}
+                      {r.instructions && (<><div style={{ fontSize: 12, fontWeight: 800, color: C.text, margin: "10px 0 4px" }}><ChefHat size={13} color="#8CBEFF" style={ICONE_LIGNE} />Préparation</div><div style={{ whiteSpace: "pre-line" }}>{r.instructions}</div></>)}
                       {items.length > 0 && <div style={{ fontSize: 12, color: C.textDim, marginTop: 10 }}>Pour l'ajouter à ta journée : dans un repas, ⋮ › « Ajouter une recette ».</div>}
                     </div>
                   )}

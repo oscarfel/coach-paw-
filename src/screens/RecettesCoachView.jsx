@@ -131,7 +131,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
 
   const champ = { ...inputStyle, padding: "10px 12px", fontSize: 15 };
   const etiquette = { fontSize: 12, color: C.textMuted, fontWeight: 700, marginBottom: 5 };
-  const couleurSource = (s) => (s === "Mes aliments" ? C.amber : s === "CIQUAL" ? C.green : "#66C2FF");
+  const couleurSource = (s) => (s === "Mes aliments" ? C.amber : s === "CIQUAL" ? C.green : "#8CBEFF");
   return (
     <>
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 160, padding: 16 }} onClick={onClose}>
@@ -160,7 +160,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
 
           {/* Totaux */}
           <div style={{ borderRadius: 16, padding: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, textAlign: "center" }}>
-            {[["kcal", Math.round(tot.kcal), C.text], ["Prot.", `${Math.round(tot.prot)} g`, "#66C2FF"], ["Gluc.", `${Math.round(tot.gluc)} g`, "#F5C542"], ["Lip.", `${Math.round(tot.lip)} g`, "#F28C38"]].map(([l, v, col]) => (
+            {[["kcal", Math.round(tot.kcal), C.text], ["Prot.", `${Math.round(tot.prot)} g`, "#7FA0FF"], ["Gluc.", `${Math.round(tot.gluc)} g`, "#F5C542"], ["Lip.", `${Math.round(tot.lip)} g`, "#F28C38"]].map(([l, v, col]) => (
               <div key={l}><div style={{ fontSize: 17, fontWeight: 900, color: col }}>{v}</div><div style={{ fontSize: 11, color: C.textDim, fontWeight: 700 }}>{l}</div></div>
             ))}
           </div>
@@ -173,7 +173,7 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
                 <div key={it.uid} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 12px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", animation: "carteIn .2s ease" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.nom}</div>
-                    <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>{it.kcal} kcal · <span style={{ color: "#66C2FF" }}>P {it.prot}</span> · <span style={{ color: "#F5C542" }}>G {it.gluc}</span> · <span style={{ color: "#F28C38" }}>L {it.lip}</span></div>
+                    <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>{it.kcal} kcal · <span style={{ color: "#7FA0FF" }}>P {it.prot}</span> · <span style={{ color: "#F5C542" }}>G {it.gluc}</span> · <span style={{ color: "#F28C38" }}>L {it.lip}</span></div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
                     <input type="number" inputMode="decimal" value={it.grams} onChange={(e) => changerGrammes(it.uid, e.target.value)} style={{ ...inputStyle, width: 64, padding: "7px 6px", textAlign: "center", fontWeight: 800, fontSize: 14 }} />
@@ -236,19 +236,19 @@ export function RecetteEditeur({ recette, coachId, clients, onClose, onSaved, fi
             <button onClick={() => enregistrer(r0.id ? undefined : "brouillon")} disabled={saving} style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               {r0.id ? "Enregistrer" : <><Folder size={15} /> Brouillon</>}
             </button>
-            <button onClick={() => setEnvoiOuvert(true)} disabled={saving} style={{ flex: 1.3, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, opacity: saving ? 0.6 : 1 }}>
+            <button onClick={() => setEnvoiOuvert(true)} disabled={saving} style={{ flex: 1.3, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, opacity: saving ? 0.6 : 1 }}>
               <Send size={15} /> {saving ? "..." : r0.envoyee !== false && r0.id ? "Renvoyer à…" : "Envoyer à…"}
             </button>
           </div>
         </div>
       </Card>
       {envoiOuvert && !conversion && (
-        <FeuilleBas titre="Envoyer la recette à…" couleur="#66C2FF" onClose={() => setEnvoiOuvert(false)}>
+        <FeuilleBas titre="Envoyer la recette à…" couleur="#8CBEFF" onClose={() => setEnvoiOuvert(false)}>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-            <OptionFeuille actif={false} couleur="#66C2FF" onClick={() => { setEnvoiOuvert(false); enregistrer("tous"); }} gauche={<span style={{ width: 34, display: "flex", justifyContent: "center" }}><Users size={20} color="#66C2FF" /></span>} titre="Tous mes clients" />
+            <OptionFeuille actif={false} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer("tous"); }} gauche={<span style={{ width: 34, display: "flex", justifyContent: "center" }}><Users size={20} color="#8CBEFF" /></span>} titre="Tous mes clients" />
             {clients.map((c) => (
-              <OptionFeuille key={c.id} actif={r0.client_id === c.id} couleur="#66C2FF" onClick={() => { setEnvoiOuvert(false); enregistrer(c.id); }}
-                gauche={<span style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(102,194,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, color: "#66C2FF" }}>{(c.prenom || "?").charAt(0)}</span>}
+              <OptionFeuille key={c.id} actif={r0.client_id === c.id} couleur="#8CBEFF" onClick={() => { setEnvoiOuvert(false); enregistrer(c.id); }}
+                gauche={<span style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(140,190,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, color: "#8CBEFF" }}>{(c.prenom || "?").charAt(0)}</span>}
                 titre={`${c.prenom || ""} ${c.nom || ""}`} />
             ))}
           </div>
@@ -328,8 +328,8 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, lineHeight: 1.25, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{r.nom}</div>
         <div style={{ marginTop: "auto", paddingTop: 8 }}>
           {kcal > 0 && <div style={{ fontSize: 17, fontWeight: 900, color: C.text }}>{kcal}<span style={{ fontSize: 12, fontWeight: 700, color: C.textMuted }}> kcal</span></div>}
-          {detaillee && <div style={{ display: "flex", gap: 8, fontSize: 12, fontWeight: 700, marginTop: 1 }}><span style={{ color: "#66C2FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></div>}
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: brouillon ? C.amber : "#66C2FF", marginTop: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{brouillon ? <><Folder size={12} style={ICONE_LIGNE} />Brouillon</> : <><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
+          {detaillee && <div style={{ display: "flex", gap: 8, fontSize: 12, fontWeight: 700, marginTop: 1 }}><span style={{ color: "#7FA0FF" }}>P {Math.round(t.prot)}</span><span style={{ color: "#F5C542" }}>G {Math.round(t.gluc)}</span><span style={{ color: "#F28C38" }}>L {Math.round(t.lip)}</span></div>}
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: brouillon ? C.amber : "#8CBEFF", marginTop: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{brouillon ? <><Folder size={12} style={ICONE_LIGNE} />Brouillon</> : <><Send size={12} style={ICONE_LIGNE} />{nomCible(r)}</>}</div>
         </div>
       </Card>
     );
@@ -338,7 +338,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
   return (
     <div style={{ textAlign: "left" }}>
       {edition && <RecetteEditeur recette={edition.id ? edition : null} envoiDirect={envoiDirect} coachId={coachId} clients={clients} onClose={() => setEdition(null)} onSaved={load} fireToast={fireToast} />}
-      <button onClick={() => ouvrir({})} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFF", borderRadius: 16, padding: 14, fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 12 }}>
+      <button onClick={() => ouvrir({})} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 16, padding: 14, fontWeight: 800, fontSize: 15.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 12 }}>
         <Plus size={18} /> Nouvelle recette
       </button>
 
@@ -357,10 +357,10 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
         <Search size={16} color={C.textDim} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
         <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Nom ou calories (ex : 350)" style={{ ...inputStyle, paddingLeft: 40 }} />
       </div>
-      {kcalCherchees && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#66C2FF", margin: "-3px 2px 10px" }}>Recettes entre {Math.max(0, kcalCherchees - 50)} et {kcalCherchees + 50} kcal</div>}
+      {kcalCherchees && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#8CBEFF", margin: "-3px 2px 10px" }}>Recettes entre {Math.max(0, kcalCherchees - 50)} et {kcalCherchees + 50} kcal</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 5, marginBottom: 6 }}>
-        {[{ key: "tous", label: "Tous", color: "#66C2FF" }, ...TYPES_RECETTE].map((t) => {
+        {[{ key: "tous", label: "Tous", color: "#8CBEFF" }, ...TYPES_RECETTE].map((t) => {
           const actif = typeFiltre === t.key;
           return (
             <button key={t.key} type="button" onClick={() => setTypeFiltre(t.key)} style={{ borderRadius: 12, padding: "9px 1px", fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap",
@@ -392,7 +392,7 @@ export function RecettesCoachView({ coachId, clients, fireToast }) {
 
       {actions && (
         <FeuilleBas titre={actions.nom} onClose={() => setActions(null)}>
-          <button type="button" onClick={() => ouvrir(actions, true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 18 }}>
+          <button type="button" onClick={() => ouvrir(actions, true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 18 }}>
             <Send size={16} /> {actions.envoyee !== false ? "Renvoyer à…" : "Envoyer à…"}
           </button>
           <div style={titreFiltre}>Ranger dans</div>

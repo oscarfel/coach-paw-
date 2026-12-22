@@ -91,7 +91,7 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
             <button
               onClick={() => fileRef.current && fileRef.current.click()}
               disabled={uploading}
-              style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: uploading ? 0.6 : 1 }}
+              style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: uploading ? 0.6 : 1 }}
             >
               <Upload size={16} /> {uploading ? "Envoi..." : "Envoyer un PDF"}
             </button>
@@ -107,7 +107,7 @@ export function OutilsView({ coachId, clients, fireToast, section }) {
                 return (
                   <GlisserSupprimer key={d.id} onSupprimer={() => remove(d.id)}>
                     <Card style={{ display: "flex", alignItems: "center", gap: 10, padding: 12 }}>
-                      <IconBadge icon={FileText} color="#66C2FF" size={42} iconSize={20} />
+                      <IconBadge icon={FileText} color="#7FA0FF" size={42} iconSize={20} />
                       <div style={{ flex: 1, textAlign: "left" }}>
                         <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600 }}>{d.nom}</div>
                         <div style={{ fontSize: 12.5, color: C.textMuted }}>{c ? `${c.prenom} ${c.nom}` : "Tous les clients"}</div>

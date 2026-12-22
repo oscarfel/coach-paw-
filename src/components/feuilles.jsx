@@ -4,7 +4,7 @@ import { inputStyle } from "../lib/styles";
 import { C } from "../lib/theme";
 
 // Feuille qui monte du bas (même style que les choix de la course)
-export function FeuilleBas({ titre, sousTitre, couleur = "#66C2FF", onClose, children, zIndex = 250, info = null }) {
+export function FeuilleBas({ titre, sousTitre, couleur = "#8CBEFF", onClose, children, zIndex = 250, info = null }) {
   const [voirInfo, setVoirInfo] = useState(false);
   return (
     <div style={{ position: "fixed", inset: 0, zIndex, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fondIn .18s ease" }} onClick={onClose}>
@@ -28,7 +28,7 @@ export function FeuilleBas({ titre, sousTitre, couleur = "#66C2FF", onClose, chi
 }
 
 // Une ligne d'option (pastille à gauche, texte, rond coché à droite)
-export function OptionFeuille({ actif, couleur = "#66C2FF", onClick, gauche, titre, desc, bas, multiple = false }) {
+export function OptionFeuille({ actif, couleur = "#8CBEFF", onClick, gauche, titre, desc, bas, multiple = false }) {
   return (
     <button type="button" onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "11px 14px", borderRadius: 14, cursor: "pointer",
       background: actif ? `${couleur}1F` : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? couleur : "rgba(255,255,255,0.08)"}`, boxShadow: actif ? `0 0 14px ${couleur}33` : "none", transition: "background .15s, border-color .15s" }}>
@@ -46,7 +46,7 @@ export function OptionFeuille({ actif, couleur = "#66C2FF", onClick, gauche, tit
 }
 
 // Le bouton « case » qui ouvre une feuille (même rendu que ChoixDeroulant)
-export function CaseChoix({ label, valeur, placeholder = "Choisir…", onClick, couleur = "#66C2FF", petit = false }) {
+export function CaseChoix({ label, valeur, placeholder = "Choisir…", onClick, couleur = "#8CBEFF", petit = false }) {
   return (
     <div style={{ minWidth: 0 }}>
       {label && <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 5, fontWeight: 700 }}>{label}</div>}
@@ -70,7 +70,7 @@ export function TuileChoix({ actif, couleur, onClick, children }) {
 }
 
 // Case de choix : affiche la sélection, et ouvre la liste des choix au toucher.
-export function ChoixDeroulant({ label, valeur, options, onChange, multiple = false, max = null, placeholder = "Choisir…", couleur = "#66C2FF" }) {
+export function ChoixDeroulant({ label, valeur, options, onChange, multiple = false, max = null, placeholder = "Choisir…", couleur = "#8CBEFF" }) {
   const [ouvert, setOuvert] = useState(false);
   const sel = multiple ? (valeur || []) : valeur;
   const libelle = multiple
@@ -111,7 +111,7 @@ export function ChoixDeroulant({ label, valeur, options, onChange, multiple = fa
                 );
               })}
             </div>
-            {multiple && <button type="button" onClick={() => setOuvert(false)} style={{ width: "100%", marginTop: 14, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 15 }}>Valider</button>}
+            {multiple && <button type="button" onClick={() => setOuvert(false)} style={{ width: "100%", marginTop: 14, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 15 }}>Valider</button>}
           </div>
         </div>
       )}

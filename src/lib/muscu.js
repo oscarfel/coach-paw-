@@ -42,11 +42,11 @@ export const RPE_INFOS = {
   8: "Dur · 2 reps en réserve", 8.5: "1 à 2 reps en réserve", 9: "Très dur · 1 rep en réserve", 9.5: "Peut-être 1 rep de plus", 10: "Maximal · plus aucune rep possible",
 };
 
-export const couleurRpe = (v) => { const n = Number(v); return n >= 9 ? "#FF5D6C" : n >= 8 ? "#F5B833" : n >= 7 ? "#66C2FF" : "#3AD6A0"; };
+export const couleurRpe = (v) => { const n = Number(v); return n >= 9 ? "#FF5D6C" : n >= 8 ? "#F5B833" : n >= 7 ? "#8CBEFF" : "#3AD6A0"; };
 
 export const TEMPO_VALEURS = ["10X0", "11X0", "1010", "20X0", "21X0", "2020", "30X0", "31X0"];
 
-export const TEMPO_PHASES = [["Descente", "#66C2FF"], ["Pause bas", "#7C88AD"], ["Montée", "#3AD6A0"], ["Pause haut", "#7C88AD"]];
+export const TEMPO_PHASES = [["Descente", "#8CBEFF"], ["Pause bas", "#7C88AD"], ["Montée", "#3AD6A0"], ["Pause haut", "#7C88AD"]];
 
 export const REPOS_VALEURS = [
   { label: "30s", val: 30 }, { label: "1m", val: 60 }, { label: "1m30", val: 90 },
@@ -59,7 +59,7 @@ export const REPOS_INFOS = {
   150: "Poly-articulaires lourds", 180: "Force", 210: "Force, charges lourdes", 240: "Force lourde", 300: "Force maximale",
 };
 
-export const infoFourchette = (r) => (r.max <= 6 ? ["Force", "#FF5D6C"] : r.max <= 9 ? ["Force / hypertrophie", "#F5B833"] : r.max <= 12 ? ["Hypertrophie", "#66C2FF"] : ["Endurance musculaire", "#3AD6A0"]);
+export const infoFourchette = (r) => (r.max <= 6 ? ["Force", "#FF5D6C"] : r.max <= 9 ? ["Force / hypertrophie", "#F5B833"] : r.max <= 12 ? ["Hypertrophie", "#8CBEFF"] : ["Endurance musculaire", "#3AD6A0"]);
 
 export function formatRepos(sec) {
   const trouve = REPOS_VALEURS.find((r) => r.val === sec);
@@ -71,7 +71,7 @@ export function formatRepos(sec) {
 }
 
 export const TYPES_SEANCE = [
-  { key: "muscu", label: "Musculation", desc: "Exercices, séries, charges et repos", icon: Dumbbell, color: "#66C2FF" },
+  { key: "muscu", label: "Musculation", desc: "Exercices, séries, charges et repos", icon: Dumbbell, color: "#8CBEFF" },
   { key: "course", label: "Course à pied", desc: "Séance en blocs : footing, fractionné, seuil, zones", icon: Footprints, color: "#3AD6A0" },
 ];
 

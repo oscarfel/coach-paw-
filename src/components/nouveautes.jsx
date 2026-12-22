@@ -66,7 +66,7 @@ export function DetailNutritionNouveaute({ n }) {
   return (
     <div style={{ padding: "10px 12px 12px", borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", gap: 9 }}>
       {ligne("Calories", total.kcal, objectif?.kcal, "#FFFFFF", "kcal")}
-      {ligne("Protéines", total.prot, objectif?.prot, "#66C2FF", "g")}
+      {ligne("Protéines", total.prot, objectif?.prot, "#7FA0FF", "g")}
       {ligne("Glucides", total.gluc, objectif?.gluc, "#F5C542", "g")}
       {ligne("Lipides", total.lip, objectif?.lip, "#F28C38", "g")}
     </div>
@@ -85,11 +85,11 @@ export function NouveautesClientModal({ client, evenements, onLu, onFermer, onOu
     <div style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(3,6,20,0.72)", backdropFilter: "blur(5px)", WebkitBackdropFilter: "blur(5px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 }} onClick={onFermer}>
       <style>{`@keyframes nouvIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }`}</style>
       <Card onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 400, maxHeight: "78vh", display: "flex", flexDirection: "column", padding: 0, textAlign: "left", animation: "nouvIn .3s ease",
-        border: "1.5px solid rgba(102,194,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 30px rgba(102,194,255,0.5), 0 18px 44px rgba(0,0,0,0.55)" }}>
+        border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 30px rgba(120,170,255,0.5), 0 18px 44px rgba(0,0,0,0.55)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 16px 12px" }}>
           <AvatarInitiales prenom={client.prenom} nom={client.nom} photo={client.photo_url} size={42} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12.5, color: "#66C2FF", fontWeight: 700 }}>Quoi de neuf ?</div>
+            <div style={{ fontSize: 12.5, color: "#8CBEFF", fontWeight: 700 }}>Quoi de neuf ?</div>
             <div style={{ fontSize: 18, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{client.prenom}</div>
           </div>
           <button onClick={onLu} style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 13px 8px 9px", borderRadius: 999, background: "rgba(58,214,160,0.14)", border: "1.5px solid rgba(58,214,160,0.75)", boxShadow: "0 0 12px rgba(58,214,160,0.4)", color: C.green, fontWeight: 800, fontSize: 14 }}>

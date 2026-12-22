@@ -304,7 +304,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             <div style={{ fontFamily: FONT_BODY, fontSize: 15, color: C.textOnBgMuted, fontWeight: 600, textAlign: "center" }}>
               Bienvenue,
             </div>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 38, lineHeight: 1.1, textAlign: "center", background: "linear-gradient(90deg, #66C2FF, #0099FF 55%, #F5C542)", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 38, lineHeight: 1.1, textAlign: "center", background: "linear-gradient(90deg, #7FA0FF, #4C7DF0 55%, #F5C542)", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>
               {user.prenom}
             </div>
             <div style={{ position: "relative", marginTop: 0, minHeight: 34 }}>
@@ -341,7 +341,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Card style={{ padding: 14, cursor: "pointer", display: "flex", flexDirection: "column" }} onClick={() => setShowCalendrier(true)}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                <Dumbbell size={14} color="#80CCFF" />
+                <Dumbbell size={14} color="#9DB8FF" />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Séances</span>
               </div>
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
@@ -367,7 +367,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               {caloriesObjectif > 0 && (
                 <div style={{ height: 8, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                  <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.min(100, (caloriesConsommees / caloriesObjectif) * 100)}%`, borderRadius: 999, background: "linear-gradient(90deg, #0099FF, #66C2FF)" }} />
+                  <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.min(100, (caloriesConsommees / caloriesObjectif) * 100)}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #7FA0FF)" }} />
                 </div>
               )}
               {streak > 0 && (
@@ -399,7 +399,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
             </div>
             <div style={{ height: 10, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-              <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.max(0, Math.min(100, progressPoids))}%`, borderRadius: 999, background: "linear-gradient(90deg, #0099FF, #F5C542)", transition: "width .4s ease" }} />
+              <div className={animAccueil.animer ? "cw-barre" : undefined} style={{ height: "100%", width: `${Math.max(0, Math.min(100, progressPoids))}%`, borderRadius: 999, background: "linear-gradient(90deg, #4C7DF0, #F5C542)", transition: "width .4s ease" }} />
             </div>
           </Card>
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12 }}>
@@ -485,9 +485,9 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 8 }}>{customProgrammes[0].muscle}</div>
                   <button
                     onClick={(e) => { e.stopPropagation(); onStart(customProgrammes[0]); }}
-                    style={{ background: C.rouge, backgroundImage: C.rougeDegrade, boxShadow: C.rougeOmbre, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "6px 12px", display: "flex", alignItems: "center", gap: 5, fontWeight: 800, fontSize: 11.5 }}
+                    style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "6px 12px", display: "flex", alignItems: "center", gap: 5, fontWeight: 800, fontSize: 11.5 }}
                   >
-                    <Play size={11} fill="#FFFFFF" /> Démarrer
+                    <Play size={11} fill="#06171F" /> Démarrer
                   </button>
                 </div>
               ) : (
@@ -558,7 +558,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                         <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                           background: estValide ? "rgba(58,214,160,0.2)" : (estAujourdhui ? "rgba(245,197,66,0.2)" : "rgba(255,255,255,0.06)"),
                           border: `1px solid ${estValide ? "rgba(58,214,160,0.5)" : (estAujourdhui ? "rgba(245,197,66,0.5)" : "rgba(255,255,255,0.08)")}` }}>
-                          {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color={estAujourdhui ? "#F5C542" : "#3AD6A0"} /> : <Dumbbell size={22} color={estAujourdhui ? "#F5C542" : "#80CCFF"} />) : <Moon size={20} color={C.textDim} />}
+                          {estValide ? <Check size={24} color={C.green} strokeWidth={3} /> : p ? (course ? <Footprints size={22} color={estAujourdhui ? "#F5C542" : "#3AD6A0"} /> : <Dumbbell size={22} color={estAujourdhui ? "#F5C542" : "#9DB8FF"} />) : <Moon size={20} color={C.textDim} />}
                         </div>
                         <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                           <div style={{ fontSize: 12.5, fontWeight: 700, color: estValide ? C.green : (estAujourdhui ? "#F5C542" : C.textMuted), textTransform: "capitalize", letterSpacing: 0 }}>
@@ -580,7 +580,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                         </div>
                         {p && (
                           <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, flexShrink: 0 }}>
-                            <button onClick={() => onStart(p)} style={{ background: course ? C.blue : C.rouge, backgroundImage: course ? "none" : C.rougeDegrade, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: course ? "0 4px 14px rgba(0,153,255,0.5)" : C.rougeOmbre }}>
+                            <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
                               <Play size={13} fill="#FFFFFF" /> {course ? "Voir" : "Démarrer"}
                             </button>
                             {peutCreer && (
@@ -601,7 +601,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
             </div>
             {programmesCycle.length > 0 && <div style={{ fontSize: 13, color: C.textMuted, textAlign: "left", margin: "-4px 0 12px" }}>Fais-les les jours que tu veux.</div>}
             {peutCreer && (
-              <button onClick={() => setShowSeanceForm(true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 10 }}>
+              <button onClick={() => setShowSeanceForm(true)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 10 }}>
                 <Plus size={16} /> Créer une séance
               </button>
             )}
@@ -639,7 +639,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   )}
                   <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                     background: faite ? "rgba(58,214,160,0.2)" : "rgba(255,255,255,0.06)", border: `1px solid ${faite ? "rgba(58,214,160,0.5)" : "rgba(255,255,255,0.08)"}` }}>
-                    {faite ? <Check size={24} color={C.green} strokeWidth={3} /> : course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#80CCFF" />}
+                    {faite ? <Check size={24} color={C.green} strokeWidth={3} /> : course ? <Footprints size={22} color="#3AD6A0" /> : <Dumbbell size={22} color="#9DB8FF" />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: faite ? C.green : C.textMuted }}>
@@ -655,7 +655,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                     </div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, flexShrink: 0 }}>
-                    <button onClick={() => onStart(p)} style={{ background: course ? C.blue : C.rouge, backgroundImage: course ? "none" : C.rougeDegrade, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: course ? "0 4px 14px rgba(0,153,255,0.5)" : C.rougeOmbre }}>
+                    <button onClick={() => onStart(p)} style={{ background: C.blue, border: "none", color: "#FFFFFF", borderRadius: 999, padding: "11px 18px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontWeight: 800, fontSize: 14, boxShadow: "0 4px 14px rgba(76,125,240,0.5)" }}>
                       <Play size={13} fill="#FFFFFF" /> {course ? "Voir" : "Démarrer"}
                     </button>
                     {peutCreer && (
@@ -719,7 +719,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}><Dumbbell size={14} color="#80CCFF" style={ICONE_LIGNE} />Progression en charge</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Dumbbell size={14} color="#9DB8FF" style={ICONE_LIGNE} />Progression en charge</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scoreCharge}/25</span>
                 </div>
                 <ProgressBar value={scoreCharge} max={25} color={C.red} height={6} />
@@ -727,14 +727,14 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}><ShoppingCart size={14} color="#66C2FF" style={ICONE_LIGNE} />Liste de courses (bonus)</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><ShoppingCart size={14} color="#8CBEFF" style={ICONE_LIGNE} />Liste de courses (bonus)</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{String(pointsCourses).replace(".", ",")}/{COURSES_POINTS_MAX}</span>
                 </div>
                 <ProgressBar value={pointsCourses} max={COURSES_POINTS_MAX} color={C.amber} height={6} />
                 <div style={{ fontSize: 11, color: C.textDim, marginTop: 4 }}>+0,5 point par article coché dans ta liste de courses ce mois-ci.</div>
               </div>
             </div>
-            <button onClick={() => setShowBadgeDetail(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 18 }}>Fermer</button>
+            <button onClick={() => setShowBadgeDetail(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 18 }}>Fermer</button>
           </Card>
         </div>
       )}
@@ -766,7 +766,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 ))}
               </div>
             )}
-            <button onClick={() => setShowProgresDetail(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 16 }}>Fermer</button>
+            <button onClick={() => setShowProgresDetail(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 16 }}>Fermer</button>
           </Card>
         </div>
       )}
@@ -775,7 +775,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
           <Card style={{ width: "100%", maxWidth: 380, maxHeight: "80vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
             <SectionLabel icon={Flame}>Séances du mois</SectionLabel>
             <CalendrierSeances recentSeances={recentSeances} />
-            <button onClick={() => setShowCalendrier(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 16 }}>Fermer</button>
+            <button onClick={() => setShowCalendrier(false)} style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 14, marginTop: 16 }}>Fermer</button>
           </Card>
         </div>
       )}
@@ -815,12 +815,12 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
   const ligne = ({ key, onClick, actifIcone, sur, titre, droite, avecSemaine }) => (
     <div key={key} onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 12, cursor: onClick ? "pointer" : "default", textAlign: "left" }}>
       <div style={{ width: 42, height: 42, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-        background: actifIcone ? "linear-gradient(135deg, #33ADFF, #0077E0)" : "rgba(255,255,255,0.06)",
-        boxShadow: actifIcone ? "0 6px 16px rgba(0,153,255,0.45), inset 0 1px 0 rgba(255,255,255,0.25)" : "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
+        background: actifIcone ? "linear-gradient(135deg, #5B8CFF, #2F5BD0)" : "rgba(255,255,255,0.06)",
+        boxShadow: actifIcone ? "0 6px 16px rgba(59,111,224,0.45), inset 0 1px 0 rgba(255,255,255,0.25)" : "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
         <RotateCcw size={18} color={actifIcone ? "#FFFFFF" : C.textDim} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: actifIcone ? "#66C2FF" : C.textDim }}>{sur}</div>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: actifIcone ? "#8CBEFF" : C.textDim }}>{sur}</div>
         <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>{titre}</div>
         {avecSemaine && semaine}
       </div>
@@ -836,7 +836,7 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
       droite: (
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
           {i === 0 && cle(onManageRoutines)}
-          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: "#FFFFFF", background: C.rouge, backgroundImage: C.rougeDegrade, padding: "8px 14px", borderRadius: 999, boxShadow: C.rougeOmbre }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: "#FFFFFF", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", padding: "8px 14px", borderRadius: 999, boxShadow: "0 4px 14px rgba(59,111,224,0.45)" }}>
             <Play size={11} fill="#FFFFFF" /> Lancer
           </span>
         </div>
@@ -859,7 +859,7 @@ function CarteRoutine({ routinesDuJour, prochaineRoutine, joursAvecRoutine, isCo
     contenu = ligne({
       sur: "Routine", titre: isCoach ? "Aucune routine prévue" : "Pas encore de routine",
       droite: isCoach && (
-        <button type="button" onClick={() => onManageRoutines?.()} style={{ flexShrink: 0, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "8px 14px", fontWeight: 800, fontSize: 12.5 }}>Créer</button>
+        <button type="button" onClick={() => onManageRoutines?.()} style={{ flexShrink: 0, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "8px 14px", fontWeight: 800, fontSize: 12.5 }}>Créer</button>
       ),
     });
   }

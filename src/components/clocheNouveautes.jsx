@@ -7,9 +7,9 @@ import { C } from "../lib/theme";
 const STYLE_TYPE = {
   note: { icone: MessageCircle, couleur: "#F5B833" },
   recette: { icone: ChefHat, couleur: "#3AD6A0" },
-  seance: { icone: Dumbbell, couleur: "#66C2FF" },
+  seance: { icone: Dumbbell, couleur: "#8CBEFF" },
   course: { icone: Footprints, couleur: "#A78BFA" },
-  document: { icone: FileText, couleur: "#66C2FF" },
+  document: { icone: FileText, couleur: "#8CBEFF" },
   courses: { icone: ShoppingCart, couleur: "#3AD6A0" },
 };
 
@@ -103,7 +103,7 @@ export function NouveautesClient({ profilRow, pret }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {aValider.map((e) => <LigneNouveaute key={cle(e)} e={e} coche={cochees.includes(cle(e))} onClick={() => basculer(e)} />)}
             </div>
-            <button onClick={valider} disabled={!toutCoche || validation} style={{ marginTop: 14, width: "100%", border: "none", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15, color: "#FFF", background: toutCoche ? "linear-gradient(135deg,#33ADFF,#0077E0)" : "rgba(255,255,255,0.08)", opacity: validation ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, transition: "all .2s" }}>
+            <button onClick={valider} disabled={!toutCoche || validation} style={{ marginTop: 14, width: "100%", border: "none", borderRadius: 14, padding: 13, fontWeight: 800, fontSize: 15, color: "#FFF", background: toutCoche ? "linear-gradient(135deg,#5B8CFF,#2F5BD0)" : "rgba(255,255,255,0.08)", opacity: validation ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, transition: "all .2s" }}>
               <Check size={17} /> {validation ? "..." : "Lu et validé"}
             </button>
           </Card>

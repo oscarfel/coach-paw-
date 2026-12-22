@@ -8,7 +8,7 @@ import { supabase } from "../supabaseClient";
 import { FeuilleBas } from "./feuilles";
 import { SqueletteListe } from "./ui";
 
-const DOSSIERS = [{ key: "tous", label: "Tous", emoji: "📁", color: "#66C2FF" }, ...CATEGORIES_ALIMENT];
+const DOSSIERS = [{ key: "tous", label: "Tous", emoji: "📁", color: "#8CBEFF" }, ...CATEGORIES_ALIMENT];
 
 // Feuille « Mes aliments » : on coche ceux à mettre dans la recette, par dossier.
 export function ChoixMesAliments({ coachId, onClose, onAjouter }) {
@@ -56,7 +56,7 @@ export function ChoixMesAliments({ coachId, onClose, onAjouter }) {
               background: actif ? "rgba(245,184,51,0.12)" : "rgba(255,255,255,0.04)", border: `1.5px solid ${actif ? C.amber : "rgba(255,255,255,0.08)"}` }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nom}</div>
-                <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>{Math.round(a.base.kcal)} kcal / 100 g · <span style={{ color: "#66C2FF" }}>P {a.base.prot}</span> · <span style={{ color: "#F5C542" }}>G {a.base.gluc}</span> · <span style={{ color: "#F28C38" }}>L {a.base.lip}</span></div>
+                <div style={{ fontSize: 11.5, color: C.textDim, fontWeight: 700 }}>{Math.round(a.base.kcal)} kcal / 100 g · <span style={{ color: "#7FA0FF" }}>P {a.base.prot}</span> · <span style={{ color: "#F5C542" }}>G {a.base.gluc}</span> · <span style={{ color: "#F28C38" }}>L {a.base.lip}</span></div>
               </div>
               <span style={{ width: 22, height: 22, borderRadius: 7, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${actif ? C.amber : "rgba(255,255,255,0.25)"}`, background: actif ? C.amber : "transparent" }}>{actif && <Check size={13} color="#06171F" strokeWidth={3.5} />}</span>
             </button>

@@ -120,7 +120,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
         onClick={() => setOpen(true)}
         style={{
           width: 44, height: 44, borderRadius: 14,
-          background: "rgba(255,255,255,0.06)", border: "1px solid rgba(64,170,255,0.18)",
+          background: "rgba(255,255,255,0.06)", border: "1px solid rgba(150,175,255,0.18)",
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0,
         }}
@@ -137,14 +137,14 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
               onClick={onClick || (() => go(tab))}
               style={{
                 position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "9px 12px", borderRadius: 16, width: "100%", textAlign: "left",
-                background: on ? "linear-gradient(90deg, rgba(0,153,255,0.32), rgba(0,153,255,0.08))" : "transparent",
-                border: on ? "1px solid rgba(0,153,255,0.3)" : "1px solid transparent",
+                background: on ? "linear-gradient(90deg, rgba(76,125,240,0.32), rgba(76,125,240,0.08))" : "transparent",
+                border: on ? "1px solid rgba(110,150,255,0.3)" : "1px solid transparent",
                 boxShadow: "none",
                 color: on ? "#FFFFFF" : C.textMuted, fontWeight: 700, fontSize: 15,
               }}
             >
-              <span style={{ width: 34, height: 34, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: on ? "#0099FF" : "rgba(255,255,255,0.06)", boxShadow: on ? "0 4px 12px rgba(0,153,255,0.55)" : "none" }}>
-                <Icon size={17} color={on ? "#FFFFFF" : "#80CCFF"} />
+              <span style={{ width: 34, height: 34, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: on ? "#4C7DF0" : "rgba(255,255,255,0.06)", boxShadow: on ? "0 4px 12px rgba(76,125,240,0.55)" : "none" }}>
+                <Icon size={17} color={on ? "#FFFFFF" : "#9DB8FF"} />
               </span>
               <span style={{ flex: 1 }}>{label}</span>
               {badge > 0 && <span style={{ background: C.red, color: "#FFFFFF", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "2px 8px", boxShadow: "none" }}>{badge}</span>}
@@ -155,12 +155,12 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
         const SubItem = ({ tab, icon: Icon, label }) => {
           const on = coachTab === tab;
           return (
-            <button onClick={() => go(tab)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 13, textAlign: "left", background: on ? "rgba(0,153,255,0.25)" : "transparent", border: on ? "1px solid rgba(0,153,255,0.5)" : "1px solid transparent", color: on ? "#FFFFFF" : C.textMuted, fontWeight: 600, fontSize: 14 }}>
-              <Icon size={15} color={on ? "#FFFFFF" : "#80CCFF"} /> {label}
+            <button onClick={() => go(tab)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 13, textAlign: "left", background: on ? "rgba(76,125,240,0.25)" : "transparent", border: on ? "1px solid rgba(110,150,255,0.5)" : "1px solid transparent", color: on ? "#FFFFFF" : C.textMuted, fontWeight: 600, fontSize: 14 }}>
+              <Icon size={15} color={on ? "#FFFFFF" : "#9DB8FF"} /> {label}
             </button>
           );
         };
-        const subWrap = { display: "flex", flexDirection: "column", gap: 4, paddingLeft: 12, borderLeft: "2px solid rgba(0,153,255,0.3)", marginLeft: 22, marginTop: 2, marginBottom: 4 };
+        const subWrap = { display: "flex", flexDirection: "column", gap: 4, paddingLeft: 12, borderLeft: "2px solid rgba(110,150,255,0.3)", marginLeft: 22, marginTop: 2, marginBottom: 4 };
         const titreSection = { fontSize: 12.5, color: C.textDim, fontWeight: 700, marginBottom: 10, paddingLeft: 4 };
         return (
         <div style={{ position: "fixed", inset: 0, zIndex: 150, display: "flex" }}>
@@ -169,7 +169,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
             style={{
               position: "relative", width: 292, maxWidth: "84%", height: "100%",
               background: "linear-gradient(180deg, #151D42 0%, #0B1230 100%)",
-              borderRight: "1px solid rgba(0,153,255,0.5)",
+              borderRight: "1px solid rgba(110,150,255,0.5)",
               boxShadow: "6px 0 40px rgba(0,0,0,0.6)",
               padding: "26px 16px 22px", display: "flex", flexDirection: "column", gap: 22,
               animation: "slideInLeft .25s ease", overflowY: "auto",
@@ -185,7 +185,7 @@ export function SideMenu({ viewMode, setViewMode, onLogout, showViewToggle, coac
             {showViewToggle && (
               <div>
                 <div style={titreSection}>Affichage</div>
-                <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(0,153,255,0.3)", borderRadius: 18, padding: "12px 14px" }}>
+                <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(110,150,255,0.3)", borderRadius: 18, padding: "12px 14px" }}>
                   <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
                 </div>
               </div>

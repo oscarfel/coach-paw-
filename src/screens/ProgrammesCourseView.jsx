@@ -157,7 +157,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
             <ChoixDeroulant label="Niveau" valeur={filtreNiveau} onChange={setFiltreNiveau} couleur={couleurNiveau[filtreNiveau] || VERT}
               options={[{ value: "tous", label: "Tous" }, ...Object.entries(COURSE_NIVEAUX).map(([k, l]) => ({ value: k, label: l }))]} />
-            <ChoixDeroulant label="Objectif" valeur={filtreObjectif} onChange={setFiltreObjectif} couleur="#66C2FF"
+            <ChoixDeroulant label="Objectif" valeur={filtreObjectif} onChange={setFiltreObjectif} couleur="#8CBEFF"
               options={[{ value: "tous", label: "Tous" }, ...Object.entries(COURSE_OBJECTIFS).map(([k, v]) => ({ value: k, label: v.label }))]} />
           </div>
           {loading ? (
@@ -181,7 +181,7 @@ export function ProgrammesCourseView({ coachId, clients, fireToast }) {
                             <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</div>
                             <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
                               {pastille(COURSE_NIVEAUX[p.niveau] || p.niveau, colN, `${colN}22`)}
-                              {pastille(COURSE_OBJECTIFS[p.objectif]?.label || p.objectif, "#66C2FF", "rgba(102,194,255,0.14)")}
+                              {pastille(COURSE_OBJECTIFS[p.objectif]?.label || p.objectif, "#8CBEFF", "rgba(140,190,255,0.14)")}
                               {pastille(`${p.seances_par_semaine || "?"}×/sem`)}
                               {pastille(`Mois ${p.mois || 1}`)}
                             </div>

@@ -486,7 +486,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                   <div style={{ fontSize: 14.5, color: C.text, fontWeight: 600, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.nom}</div>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", marginTop: 3, fontSize: 12 }}>
                     <span style={{ color: C.textMuted, fontWeight: 600 }}>{it.grams} g</span>
-                    <span style={{ color: "#66C2FF" }}>P {it.prot}</span>
+                    <span style={{ color: "#7FA0FF" }}>P {it.prot}</span>
                     <span style={{ color: "#F5C542" }}>G {it.gluc}</span>
                     <span style={{ color: "#F28C38" }}>L {it.lip}</span>
                   </div>
@@ -513,7 +513,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                 />
                 <button
                   onClick={() => { onUpdate(meal.key, editingItem.id, parseFloat(editGrams) || editingItem.grams); setEditingItem(null); }}
-                  style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5 }}
+                  style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5 }}
                 >
                   Enregistrer
                 </button>
@@ -523,7 +523,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
 
           <button
             onClick={() => setShowAddForm(true)}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: C.blueSoft, border: `1px dashed ${C.blueBorder}`, color: "#66C2FF", fontSize: 14, fontWeight: 700, padding: "11px 0", borderRadius: 14 }}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: C.blueSoft, border: `1px dashed ${C.blueBorder}`, color: "#7FA0FF", fontSize: 14, fontWeight: 700, padding: "11px 0", borderRadius: 14 }}
           >
             <Plus size={16} /> Ajouter un aliment
           </button>
@@ -531,7 +531,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
       )}
       {showDetailRepas && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 170, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }} onClick={() => setShowDetailRepas(false)}>
-          <Card style={{ width: "100%", maxWidth: 380, textAlign: "left", border: "1.5px solid rgba(102,194,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 26px rgba(102,194,255,0.5), 0 14px 36px rgba(0,0,0,0.5)" }} onClick={(e) => e.stopPropagation()}>
+          <Card style={{ width: "100%", maxWidth: 380, textAlign: "left", border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 26px rgba(120,170,255,0.5), 0 14px 36px rgba(0,0,0,0.5)" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ width: 42, height: 42, borderRadius: 14, background: C.blueSoft, border: `1px solid ${C.blueBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21 }}>{meal.emoji}</div>
@@ -557,18 +557,18 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                     {tuile(totalKcal, "kcal", "Calories", "#FFFFFF")}
                     {tuile(fmt1(totalGluc), "g", "Glucides", "#F5C542")}
-                    {tuile(fmt1(totalProt), "g", "Protéines", "#66C2FF")}
+                    {tuile(fmt1(totalProt), "g", "Protéines", "#7FA0FF")}
                     {tuile(fmt1(totalLip), "g", "Lipides", "#F28C38")}
                   </div>
                   {kT > 0 && (
                     <div style={{ marginTop: 16 }}>
                       <div style={{ display: "flex", height: 10, borderRadius: 999, overflow: "hidden", background: "rgba(255,255,255,0.06)" }}>
-                        <div style={{ width: `${pct(kP)}%`, background: "#66C2FF" }} />
+                        <div style={{ width: `${pct(kP)}%`, background: "#7FA0FF" }} />
                         <div style={{ width: `${pct(kG)}%`, background: "#F5C542" }} />
                         <div style={{ width: `${pct(kL)}%`, background: "#F28C38" }} />
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.textMuted, marginTop: 6, fontWeight: 600 }}>
-                        <span style={{ color: "#66C2FF" }}>P {Math.round(pct(kP))}%</span>
+                        <span style={{ color: "#7FA0FF" }}>P {Math.round(pct(kP))}%</span>
                         <span style={{ color: "#F5C542" }}>G {Math.round(pct(kG))}%</span>
                         <span style={{ color: "#F28C38" }}>L {Math.round(pct(kL))}%</span>
                       </div>
@@ -673,7 +673,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
 
               <div style={{ display: "flex", gap: 4, padding: 4, borderRadius: 16, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
                 {[["grammes", "Grammes"], ["portion", "Par portion"]].map(([k, lab]) => (
-                  <button key={k} onClick={() => setModeQuantite(k)} style={{ flex: 1, border: "none", borderRadius: 12, padding: "9px 6px", fontSize: 13.5, fontWeight: 700, background: modeQuantite === k ? C.blue : "transparent", color: modeQuantite === k ? "#FFFFFF" : C.textMuted, boxShadow: modeQuantite === k ? "0 2px 10px rgba(0,153,255,0.45)" : "none", transition: "all .15s ease" }}>
+                  <button key={k} onClick={() => setModeQuantite(k)} style={{ flex: 1, border: "none", borderRadius: 12, padding: "9px 6px", fontSize: 13.5, fontWeight: 700, background: modeQuantite === k ? C.blue : "transparent", color: modeQuantite === k ? "#FFFFFF" : C.textMuted, boxShadow: modeQuantite === k ? "0 2px 10px rgba(59,111,224,0.45)" : "none", transition: "all .15s ease" }}>
                     {lab}
                   </button>
                 ))}
@@ -777,7 +777,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
             <button
               onClick={copierDepuisDate}
               disabled={copiantHier}
-              style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: copiantHier ? 0.6 : 1 }}
+              style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: copiantHier ? 0.6 : 1 }}
             >
               {copiantHier ? "Copie en cours..." : `Copier ${meal.nom} du ${new Date(dateACopier).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`}
             </button>
@@ -810,7 +810,7 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
             <button
               onClick={enregistrerCommeRecette}
               disabled={savingRecette || !nomRecette.trim()}
-              style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: savingRecette || !nomRecette.trim() ? 0.6 : 1 }}
+              style={{ width: "100%", background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 12, padding: "12px", fontWeight: 800, fontSize: 13.5, opacity: savingRecette || !nomRecette.trim() ? 0.6 : 1 }}
             >
               {savingRecette ? "Enregistrement..." : "Enregistrer"}
             </button>
@@ -846,17 +846,17 @@ export function MealCard({ meal, items, onAdd, onRemove, onUpdate, fireToast, pr
                         </span>
                         <span style={{ fontSize: 11.5, fontWeight: 800, color: actif ? t.color : C.text, whiteSpace: "nowrap" }}>{t.label}</span>
                         <span style={{ position: "absolute", top: -6, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, fontSize: 11.5, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center",
-                          background: n ? (actif ? t.color : "#0099FF") : "rgba(255,255,255,0.12)", color: n ? (actif ? "#06171F" : "#FFF") : C.textDim }}>{n}</span>
+                          background: n ? (actif ? t.color : "#3B6FE0") : "rgba(255,255,255,0.12)", color: n ? (actif ? "#06171F" : "#FFF") : C.textDim }}>{n}</span>
                       </button>
                     );
                   })}
                 </div>
                 {(() => { const t = TRANCHES_KCAL.find((x) => x.key === trancheKcal); const n = [...recettesCoach, ...mesRecettes].filter((r) => t.test(kcalRecette(r))).length; return n === 0 ? <div style={{ fontSize: 13, color: C.textMuted, textAlign: "center", padding: 10 }}>Aucune recette dans ce dossier</div> : null; })()}
-                {recettesCoach.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && <div style={{ fontSize: 12, fontWeight: 800, color: "#66C2FF" }}><ChefHat size={13} style={ICONE_LIGNE} />Recettes de ton coach</div>}
+                {recettesCoach.some((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))) && <div style={{ fontSize: 12, fontWeight: 800, color: "#8CBEFF" }}><ChefHat size={13} style={ICONE_LIGNE} />Recettes de ton coach</div>}
                 {recettesCoach.filter((r) => TRANCHES_KCAL.find((x) => x.key === trancheKcal).test(kcalRecette(r))).map((r) => {
                   const t = totauxRecette(r.items);
                   return (
-                    <button key={`c${r.id}`} onClick={() => utiliserRecette(r)} style={{ background: "rgba(102,194,255,0.08)", border: "1px solid rgba(102,194,255,0.35)", borderRadius: 10, padding: "10px 12px", textAlign: "left" }}>
+                    <button key={`c${r.id}`} onClick={() => utiliserRecette(r)} style={{ background: "rgba(140,190,255,0.08)", border: "1px solid rgba(140,190,255,0.35)", borderRadius: 10, padding: "10px 12px", textAlign: "left" }}>
                       <div style={{ fontSize: 13.5, color: C.text, fontWeight: 700 }}>{(() => { const ty = TYPES_RECETTE.find((x) => x.key === typeRecette(r)); return ty ? <span style={{ marginRight: 5 }}>{ty.emoji}</span> : null; })()}{r.nom}</div>
                       <div style={{ fontSize: 11, color: C.textDim }}>{r.items.length} aliment(s) · {Math.round(t.kcal)} kcal · P {Math.round(t.prot)} · G {Math.round(t.gluc)} · L {Math.round(t.lip)}</div>
                     </button>

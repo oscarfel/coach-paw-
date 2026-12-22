@@ -209,7 +209,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           rows={2}
           style={{ width: "100%", background: C.surface, border: `1px solid ${C.cardBorderLight}`, borderRadius: 10, padding: "10px 12px", color: C.text, fontSize: 14.5, resize: "none", marginBottom: 14 }}
         />
-        <button onClick={creerSemaine} disabled={savingSemaine || !nomSemaine.trim()} style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", opacity: savingSemaine || !nomSemaine.trim() ? 0.6 : 1 }}>
+        <button onClick={creerSemaine} disabled={savingSemaine || !nomSemaine.trim()} style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", opacity: savingSemaine || !nomSemaine.trim() ? 0.6 : 1 }}>
           {savingSemaine ? "Création..." : "Créer et ajouter les séances"}
         </button>
       </div>
@@ -238,7 +238,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
               onClick={() => { setEditingModele(s); setFormMode("modele"); }}
               style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}
             >
-              <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(102,194,255,0.14)", border: "1px solid rgba(102,194,255,0.35)", color: "#66C2FF", fontWeight: 900, fontSize: 15 }}>{i + 1}</span>
+              <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(140,190,255,0.14)", border: "1px solid rgba(140,190,255,0.35)", color: "#8CBEFF", fontWeight: 900, fontSize: 15 }}>{i + 1}</span>
               <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                 <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15.5, color: C.text }}>{s.nom}</div>
                 <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{resume(s)}</div>
@@ -249,7 +249,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           <button
             type="button"
             onClick={() => { setEditingModele(null); setFormMode("modele"); }}
-            style={{ width: "100%", background: "rgba(102,194,255,0.06)", border: "1.5px dashed rgba(102,194,255,0.5)", color: "#66C2FF", borderRadius: 18, padding: 14, fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            style={{ width: "100%", background: "rgba(140,190,255,0.06)", border: "1.5px dashed rgba(140,190,255,0.5)", color: "#8CBEFF", borderRadius: 18, padding: 14, fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
           >
             <Plus size={16} /> Ajouter une séance sans jour
           </button>
@@ -330,7 +330,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
         <>
           <button
             onClick={() => { setEditingModele(null); setSelectedSemaine(null); setFormMode("modele"); }}
-            style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}
+            style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}
           >
             <Plus size={18} /> Créer un modèle
           </button>
@@ -344,7 +344,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
                 <GlisserSupprimer key={m.id} onSupprimer={() => remove(m.id)}>
                   <Card style={{ padding: 16 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, textAlign: "left" }}>
-                      <IconBadge icon={Dumbbell} color="#66C2FF" size={46} iconSize={22} />
+                      <IconBadge icon={Dumbbell} color="#7FA0FF" size={46} iconSize={22} />
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{m.nom}</div>
                         {m.muscle && <div style={{ fontSize: 13.5, color: C.textMuted, marginTop: 1 }}>{m.muscle}</div>}
@@ -372,7 +372,7 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
           </div>
           <button
             onClick={() => setFormMode("nouvelleSemaine")}
-            style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}
+            style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}
           >
             <Plus size={18} /> Créer une semaine type
           </button>
@@ -392,11 +392,11 @@ export function ProgrammesModelesView({ coachId, clients, fireToast }) {
                       <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                         <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: C.text }}>{s.nom}</div>
                         <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
-                          {[0,1,2,3,4,5,6].map((i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 999, background: i < nbSeances ? "linear-gradient(90deg, #0099FF, #F5C542)" : "rgba(255,255,255,0.1)" }} />)}
+                          {[0,1,2,3,4,5,6].map((i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 999, background: i < nbSeances ? "linear-gradient(90deg, #4C7DF0, #F5C542)" : "rgba(255,255,255,0.1)" }} />)}
                         </div>
                         <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{nbSeances} séance{nbSeances > 1 ? "s" : ""}{nbLibres > 0 && ` · ${nbLibres === nbSeances ? "sans jour fixe" : `${nbLibres} sans jour fixe`}`}</div>
                       </div>
-                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#80CCFF" /></div>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
                     </Card>
                   </GlisserSupprimer>
                 );

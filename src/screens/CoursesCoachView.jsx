@@ -132,8 +132,8 @@ export function CoursesCoachView({ coachId, clients, fireToast }) {
   const resumeCategories = (its) => grouperItemsCourse(its || []).map((g) => (
     <span key={g.key} style={{ fontSize: 11.5, fontWeight: 700, color: g.color, background: `${g.color}1A`, border: `1px solid ${g.color}55`, borderRadius: 999, padding: "2px 8px" }}>{g.emoji} {g.items.length}</span>
   ));
-  const btnPrimaire = { background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
-  const btnSecondaire = { background: "rgba(0,153,255,0.15)", border: "1px solid rgba(0,153,255,0.6)", color: "#B3E0FF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
+  const btnPrimaire = { background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
+  const btnSecondaire = { background: "rgba(59,111,224,0.15)", border: "1px solid rgba(110,150,255,0.6)", color: "#B9D0FF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14.5 };
 
   return (
     <div style={{ textAlign: "left" }}>

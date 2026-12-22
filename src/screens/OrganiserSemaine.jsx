@@ -98,7 +98,7 @@ export function OrganiserSemaine({ clientId, onClose, onCreated, fireToast }) {
   const jours = [...JOURS_SEMAINE, ""];
   const carteSeance = (s) => {
     const course = estSeanceCourse(s);
-    const col = course ? "#3AD6A0" : "#66C2FF";
+    const col = course ? "#3AD6A0" : "#8CBEFF";
     const bouge = (initial[s.id] ?? "") !== s.jour_fixe;
     const nbEx = (s.programme_exercices || []).length;
     return (
@@ -167,7 +167,7 @@ export function OrganiserSemaine({ clientId, onClose, onCreated, fireToast }) {
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           <button onClick={onClose} style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: C.text, borderRadius: 14, padding: "13px", fontWeight: 700, fontSize: 15 }}>Annuler</button>
-          <button onClick={enregistrer} disabled={saving} style={{ flex: 1.6, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
+          <button onClick={enregistrer} disabled={saving} style={{ flex: 1.6, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 15, opacity: saving ? 0.6 : 1 }}>
             {saving ? "Enregistrement..." : nbModifs ? `Enregistrer (${nbModifs})` : "Fermer"}
           </button>
         </div>

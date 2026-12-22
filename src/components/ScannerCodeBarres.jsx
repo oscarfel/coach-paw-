@@ -187,7 +187,7 @@ export function ScannerCodeBarres({ onClose, onScan }) {
 
         {/* Cadre de visée */}
         {!erreur && (
-          <div style={{ position: "absolute", left: "50%", top: "50%", width: "84%", maxWidth: 380, aspectRatio: "1.7 / 1", transform: "translate(-50%,-50%)", borderRadius: 22, boxShadow: "0 0 0 9999px rgba(0,0,0,0.5)", border: "2px solid rgba(102,194,255,0.95)", pointerEvents: "none" }}>
+          <div style={{ position: "absolute", left: "50%", top: "50%", width: "84%", maxWidth: 380, aspectRatio: "1.7 / 1", transform: "translate(-50%,-50%)", borderRadius: 22, boxShadow: "0 0 0 9999px rgba(0,0,0,0.5)", border: "2px solid rgba(140,190,255,0.95)", pointerEvents: "none" }}>
             <div style={{ position: "absolute", left: "6%", right: "6%", height: 2, background: "#FF5D6C", boxShadow: "0 0 12px #FF5D6C", animation: "scanLigne 2.2s ease-in-out infinite" }} />
           </div>
         )}
@@ -232,7 +232,7 @@ export function ScannerCodeBarres({ onClose, onScan }) {
 
         {/* Saisie manuelle : panneau vitré */}
         {saisie && (
-          <div onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 14, right: 14, bottom: "max(18px, env(safe-area-inset-bottom))", padding: 18, borderRadius: 24, background: "rgba(12,18,44,0.82)", border: "1.5px solid rgba(102,194,255,0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "0 0 26px rgba(0,153,255,0.45), 0 12px 32px rgba(0,0,0,0.5)" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 14, right: 14, bottom: "max(18px, env(safe-area-inset-bottom))", padding: 18, borderRadius: 24, background: "rgba(12,18,44,0.82)", border: "1.5px solid rgba(140,190,255,0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "0 0 26px rgba(76,125,240,0.45), 0 12px 32px rgba(0,0,0,0.5)" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
               <div style={{ fontSize: 17, fontWeight: 800, color: "#FFFFFF" }}>Saisir le code-barres</div>
               <button onClick={() => { setSaisie(false); setCodeSaisi(""); }} style={{ background: "transparent", border: "none", color: "#B9C4E0", padding: 4, display: "flex" }}><X size={20} /></button>
@@ -240,7 +240,7 @@ export function ScannerCodeBarres({ onClose, onScan }) {
             <div style={{ fontSize: 13, color: "#B9C4E0", marginBottom: 12 }}>Tape les chiffres écrits sous les barres.</div>
             <input autoFocus inputMode="numeric" value={codeSaisi} onChange={(e) => setCodeSaisi(e.target.value.replace(/\D/g, "").slice(0, 14))} onKeyDown={(e) => { if (e.key === "Enter") validerSaisie(); }} placeholder="3 017620 422003"
               style={{ ...inputStyle, fontSize: 22, fontWeight: 700, letterSpacing: "0.12em", textAlign: "center", padding: "14px", background: "rgba(255,255,255,0.08)" }} />
-            <button onClick={validerSaisie} style={{ width: "100%", marginTop: 12, background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 6px 20px rgba(0,153,255,0.5)", border: "none", color: "#FFF", borderRadius: 14, padding: "14px", fontSize: 15, fontWeight: 800 }}>Rechercher le produit</button>
+            <button onClick={validerSaisie} style={{ width: "100%", marginTop: 12, background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 6px 20px rgba(59,111,224,0.5)", border: "none", color: "#FFF", borderRadius: 14, padding: "14px", fontSize: 15, fontWeight: 800 }}>Rechercher le produit</button>
           </div>
         )}
       </div>

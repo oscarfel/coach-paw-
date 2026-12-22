@@ -23,25 +23,25 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <Card style={{ border: "1.5px solid rgba(102,194,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 22px rgba(102,194,255,0.55), 0 0 6px rgba(160,205,255,0.7), 0 10px 28px rgba(0,0,0,0.45)" }}>
+      <Card style={{ border: "1.5px solid rgba(140,190,255,0.9)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 0 22px rgba(120,170,255,0.55), 0 0 6px rgba(160,205,255,0.7), 0 10px 28px rgba(0,0,0,0.45)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, textAlign: "left" }}>
           <button
             onClick={() => photoFileRef.current && photoFileRef.current.click()}
             style={{
               width: 78, height: 78, borderRadius: "50%",
-              background: user.photoUrl ? `url(${user.photoUrl}) center/cover` : "linear-gradient(135deg, #0099FF, #005FA8)",
-              border: "2px solid #66C2FF", boxShadow: "0 0 18px rgba(102,194,255,0.7)", display: "flex", alignItems: "center", justifyContent: "center",
+              background: user.photoUrl ? `url(${user.photoUrl}) center/cover` : "linear-gradient(135deg, #4C7DF0, #2B3F8F)",
+              border: "2px solid #8CBEFF", boxShadow: "0 0 18px rgba(140,190,255,0.7)", display: "flex", alignItems: "center", justifyContent: "center",
               flexShrink: 0, position: "relative",
             }}
           >
             {!user.photoUrl && <User size={32} color="#fff" />}
-            <span style={{ position: "absolute", right: -2, bottom: -2, width: 26, height: 26, borderRadius: "50%", background: "linear-gradient(135deg,#33ADFF,#0077E0)", border: "2px solid #080B1A", display: "flex", alignItems: "center", justifyContent: "center" }}><Camera size={13} color="#fff" /></span>
+            <span style={{ position: "absolute", right: -2, bottom: -2, width: 26, height: 26, borderRadius: "50%", background: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", border: "2px solid #080B1A", display: "flex", alignItems: "center", justifyContent: "center" }}><Camera size={13} color="#fff" /></span>
           </button>
           <input ref={photoFileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; if (f && onChangePhoto) onChangePhoto(f); }} />
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, color: C.text }}>{user.prenom} {user.nom}</div>
             <div style={{ fontSize: 13, color: C.textMuted, marginTop: 2 }}>{user.age} ans · {user.taille} cm</div>
-            {user.objectifPrincipal && <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, fontSize: 12, fontWeight: 700, color: "#66C2FF", background: "rgba(102,194,255,0.12)", border: "1px solid rgba(102,194,255,0.4)", borderRadius: 999, padding: "3px 10px" }}><Target size={12} /> {user.objectifPrincipal}</div>}
+            {user.objectifPrincipal && <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, fontSize: 12, fontWeight: 700, color: "#8CBEFF", background: "rgba(140,190,255,0.12)", border: "1px solid rgba(140,190,255,0.4)", borderRadius: 999, padding: "3px 10px" }}><Target size={12} /> {user.objectifPrincipal}</div>}
           </div>
         </div>
       </Card>
@@ -60,7 +60,7 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
         return (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
             {tile("Poids actuel", pa != null ? pa.toString().replace(".", ",") : "–", " kg", "rgba(255,170,50,0.9)", TrendingUp)}
-            {tile("Objectif", po != null ? po.toString().replace(".", ",") : "–", " kg", "rgba(102,194,255,0.9)", Target)}
+            {tile("Objectif", po != null ? po.toString().replace(".", ",") : "–", " kg", "rgba(140,190,255,0.9)", Target)}
             {tile(ecart != null && ecart < 0 ? "À prendre" : "À perdre", ecart != null ? Math.abs(ecart).toFixed(1).replace(".", ",") : "–", " kg", "#3AD6A0", Flame)}
           </div>
         );
@@ -163,7 +163,7 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
               </div>
               <button
                 onClick={handleEnableNotifs}
-                style={{ width: "100%", background: "rgba(0,153,255,0.15)", border: "1px solid rgba(0,153,255,0.6)", color: "#B3E0FF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14, boxShadow: "0 0 16px rgba(0,153,255,0.35)" }}
+                style={{ width: "100%", background: "rgba(59,111,224,0.15)", border: "1px solid rgba(110,150,255,0.6)", color: "#B9D0FF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14, boxShadow: "0 0 16px rgba(76,125,240,0.35)" }}
               >
                 Activer les notifications
               </button>
@@ -172,7 +172,7 @@ export function Profil({ user, setUser, fireToast, onSave, documentsRecus, notif
         </Card>
       )}
 
-      <button onClick={onSave} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#33ADFF,#0077E0)", boxShadow: "0 4px 18px rgba(0,153,255,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14 }}>
+      <button onClick={onSave} style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 14, padding: "13px", fontWeight: 800, fontSize: 14 }}>
         Enregistrer les modifications
       </button>
 

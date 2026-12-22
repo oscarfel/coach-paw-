@@ -114,7 +114,7 @@ export function NotificationsView({ coachId, clients, fireToast }) {
             />
           )}
 
-          <button onClick={send} disabled={sending} style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(0,153,255,0.5)", opacity: sending ? 0.6 : 1 }}>
+          <button onClick={send} disabled={sending} style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, boxShadow: "0 6px 20px rgba(76,125,240,0.5)", opacity: sending ? 0.6 : 1 }}>
             {sending ? "Envoi..." : mode === "programmer" ? "Programmer l'envoi" : "Envoyer"}
           </button>
         </div>

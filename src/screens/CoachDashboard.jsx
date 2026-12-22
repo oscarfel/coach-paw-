@@ -346,7 +346,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
                           </div>
                         </div>
                       </div>
-                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#80CCFF" /></div>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><ChevronRight size={18} color="#9DB8FF" /></div>
                     </div>
                     {editingGroupeId === c.id ? (
                       <div style={{ display: "flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
@@ -427,9 +427,9 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 10, marginBottom: 14, alignItems: "stretch" }}>
               <Card style={{ padding: 12, cursor: "pointer" }} onClick={() => setGestionSuivi(true)}>
-                <IconBadge icon={User} color="#66C2FF" size={30} iconSize={15} />
+                <IconBadge icon={User} color="#7FA0FF" size={30} iconSize={15} />
                 <div style={{ fontSize: 28, color: C.text, fontWeight: 800, lineHeight: 1, marginTop: 10 }}><ChiffreAnime cle="coach-clients" valeur={clientsActifs.length} /></div>
-                <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Clients <span style={{ color: "#66C2FF" }}>· Gérer</span></div>
+                <div style={{ fontSize: 12, color: C.textMuted, fontWeight: 700, marginTop: 4 }}>Clients <span style={{ color: "#7FA0FF" }}>· Gérer</span></div>
               </Card>
               <Card style={{ padding: 12, border: bilansEnAttente.length > 0 ? "1px solid rgba(240,84,110,0.5)" : "1px solid rgba(58,214,160,0.4)" }}>
                 <IconBadge icon={bilansEnAttente.length > 0 ? AlertCircle : CheckCircle2} color={bilansEnAttente.length > 0 ? "#FF6B84" : "#3AD6A0"} size={30} iconSize={15} />
@@ -448,7 +448,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             {tachesApercu.length > 0 && (
               <Card style={{ marginBottom: 16 }}>
                 <SectionHead icon={ClipboardList} title="Tes prochaines tâches" count={tachesTotal} action={
-                  <button onClick={() => setCoachTab("taches")} style={{ background: "transparent", border: "none", color: "#66C2FF", fontSize: 13.5, fontWeight: 700, padding: 0 }}>Voir tout</button>
+                  <button onClick={() => setCoachTab("taches")} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13.5, fontWeight: 700, padding: 0 }}>Voir tout</button>
                 } />
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {tachesApercu.map((t) => (
@@ -464,7 +464,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             <Card style={{ marginBottom: 16, padding: 14 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                 <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>Clients en suivi <span style={{ color: C.textMuted, fontWeight: 700 }}>· {clientsSuivis.length}</span></div>
-                <button onClick={() => setGestionSuivi(true)} style={{ background: "transparent", border: "none", color: "#66C2FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>
+                <button onClick={() => setGestionSuivi(true)} style={{ background: "transparent", border: "none", color: "#7FA0FF", fontSize: 13, fontWeight: 700, padding: 0 }}>Gérer</button>
               </div>
               {clientsSuivis.length === 0 ? (
                 <div style={{ color: C.textMuted, fontSize: 13.5 }}>Aucun client en suivi</div>
@@ -473,7 +473,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
                   {[...clientsSuivis].sort(parActiviteRecente).slice(0, 5).map((c) => ligneClient(c))}
                 </div>
               )}
-              <button onClick={() => setCoachTab("clients")} style={{ width: "100%", marginTop: 10, background: "rgba(102,194,255,0.08)", border: "1px solid rgba(102,194,255,0.3)", color: "#66C2FF", borderRadius: 12, padding: "10px", fontSize: 13.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <button onClick={() => setCoachTab("clients")} style={{ width: "100%", marginTop: 10, background: "rgba(127,160,255,0.08)", border: "1px solid rgba(127,160,255,0.3)", color: "#7FA0FF", borderRadius: 12, padding: "10px", fontSize: 13.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <Search size={14} /> Voir et rechercher tous mes clients ({clientsActifs.length})
               </button>
             </Card>
@@ -512,7 +512,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
                       const estSeance = item.type === "seance";
                       return (
                         <div key={`${item.type}-${item.data.id}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <IconBadge icon={estSeance ? Dumbbell : ClipboardList} color={estSeance ? "#66C2FF" : "#3AD6A0"} size={36} iconSize={17} />
+                          <IconBadge icon={estSeance ? Dumbbell : ClipboardList} color={estSeance ? "#7FA0FF" : "#3AD6A0"} size={36} iconSize={17} />
                           <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                             <div style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.35 }}>
                               <span style={{ color: C.text, fontWeight: 800 }}>{c ? c.prenom : "Un client"}</span>{estSeance ? (item.data.enregistree_auto ? ` n'a pas validé « ${item.data.nom_programme} » (enregistrée auto)` : ` a terminé « ${item.data.nom_programme} »`) : " a rempli son bilan de semaine"}
@@ -533,7 +533,7 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
           <>
             <button
               onClick={() => setShowAddForm(true)}
-              style={{ width: "100%", background: "linear-gradient(90deg, #0099FF, #0099FF)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14, boxShadow: "0 6px 20px rgba(0,153,255,0.5)" }}
+              style={{ width: "100%", background: "linear-gradient(90deg, #4C7DF0, #3B6FE0)", border: "none", color: "#FFFFFF", borderRadius: 18, padding: "15px", fontWeight: 800, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14, boxShadow: "0 6px 20px rgba(76,125,240,0.5)" }}
             >
               <Plus size={20} strokeWidth={3} /> Ajouter un client
             </button>
@@ -549,13 +549,13 @@ export function CoachDashboard({ coachProfil, onLogout, fireToast, viewMode, set
             )}
 
             <div style={{ position: "relative", marginBottom: 10 }}>
-              <Search size={18} color="#80CCFF" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
+              <Search size={18} color="#9DB8FF" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher un client..."
-                style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(0,153,255,0.4)", borderRadius: 18, padding: "14px 14px 14px 42px", color: C.text, fontSize: 15 }}
+                style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(110,150,255,0.4)", borderRadius: 18, padding: "14px 14px 14px 42px", color: C.text, fontSize: 15 }}
               />
             </div>
 

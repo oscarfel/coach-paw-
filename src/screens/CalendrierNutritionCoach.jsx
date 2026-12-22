@@ -75,12 +75,12 @@ export function CalendrierNutritionCoach({ repas, plan }) {
             </div>
             {objK > 0 && (
               <div style={{ height: 10, borderRadius: 999, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 14 }}>
-                <div style={{ height: "100%", width: `${Math.min(100, (totalKcalJour / objK) * 100)}%`, borderRadius: 999, background: totalKcalJour > objK * 1.05 ? "linear-gradient(90deg, #F5C542, #FF6B84)" : "linear-gradient(90deg, #0099FF, #66C2FF)" }} />
+                <div style={{ height: "100%", width: `${Math.min(100, (totalKcalJour / objK) * 100)}%`, borderRadius: 999, background: totalKcalJour > objK * 1.05 ? "linear-gradient(90deg, #F5C542, #FF6B84)" : "linear-gradient(90deg, #4C7DF0, #7FA0FF)" }} />
               </div>
             )}
             {plan && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
-                <MacroRing label="Protéines" val={tot.p} obj={plan.prot} color="#66C2FF" />
+                <MacroRing label="Protéines" val={tot.p} obj={plan.prot} color="#7FA0FF" />
                 <MacroRing label="Glucides" val={tot.g} obj={plan.gluc} color="#3AD6A0" />
                 <MacroRing label="Lipides" val={tot.l} obj={plan.lip} color="#F5C542" />
               </div>
