@@ -654,7 +654,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
 
         if (poidsRes.data) {
           setWeightHistory(
-            poidsRes.data.filter((r) => Number(r.poids) >= 25 && Number(r.poids) <= 300).map((r) => ({ date: formatDateDisplay(r.date), poids: Number(r.poids) }))
+            poidsRes.data.filter((r) => Number(r.poids) >= 25 && Number(r.poids) <= 300).map((r) => ({ date: formatDateDisplay(r.date), jour: r.date, poids: Number(r.poids) }))
           );
         }
 
@@ -834,7 +834,7 @@ export function ClientApp({ profilRow, onLogout, fireToast, viewMode, setViewMod
         .eq("id", id);
       if (profilErr) throw profilErr;
 
-      setWeightHistory((h) => [...h, { date: displayDate, poids: w }]);
+      setWeightHistory((h) => [...h, { date: displayDate, jour: today, poids: w }]);
       setUser((u) => ({ ...u, poidsActuel: w }));
       fireToast("Poids enregistré", "green");
     } catch (err) {

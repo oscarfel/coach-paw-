@@ -13,6 +13,7 @@ import { SeanceForm } from "./SeanceForm";
 import { ChiffreAnime } from "../components/ChiffreAnime";
 import { useUneFoisParOuverture } from "../lib/animations";
 import { ICONE_LIGNE } from "../lib/styles";
+import { avancementPoids, ilYA, prochaineSeance, regulariteSeances } from "../lib/suiviAccueil";
 
 export function EntrainementHome({ user, stats, onStart, fireToast, customProgrammes, isCoach, peutCreer: peutCreerProp, coachIdBibliotheque, profilId, onSeanceCreated, weightHistory, recentSeances, setTab, mode = "accueil", meals, objectifsNutrition, streak = 0, streakEnAttente = false, routinesDuJour = [], onLaunchRoutine, onManageRoutines, prochaineRoutine = null, toutesRoutines = [], onVoirRoutines }) {
   const [showSeanceForm, setShowSeanceForm] = useState(false);
@@ -239,24 +240,29 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
     return { ...choisi, emoji };
   }, [tousLesProgres]);
 
-  // Objectif de poids : marche en perte ET en prise de masse. Le sens vient du poids de
-  // départ (objectif au-dessus = prise) ; sans poids de départ, l'objectif n'est « atteint »
-  // que si on est à moins de 0,1 kg.
-  const pActuel = Number(user.poidsActuel), pObjectif = Number(user.poidsObjectif), pDepart = Number(user.poidsDepart);
-  const departConnu = Number.isFinite(pDepart) && pDepart > 0 && pDepart !== pObjectif;
-  const prise = departConnu ? pObjectif > pDepart : pObjectif > pActuel;
-  const ecartObjectif = prise ? pObjectif - pActuel : pActuel - pObjectif; // > 0 : il reste du chemin
-  const objectifAtteint = Number.isFinite(ecartObjectif) && (departConnu ? ecartObjectif <= 0 : Math.abs(ecartObjectif) < 0.1);
-  const poidsRestant = Math.abs(ecartObjectif).toFixed(1);
-  // Barre et points du trophée : calcul d'origine inchangé (voir note : poids_depart
-  // n'est jamais enregistré, ce calcul est donc à revoir à part).
-  const progressPoids = Math.min(
-    100,
-    Math.max(
-      0,
-      ((user.poidsDepart - user.poidsActuel) / (user.poidsDepart - user.poidsObjectif)) * 100
-    )
+  // Objectif de poids : le point de départ est la première pesée (perte ET prise de masse)
+  const suiviPoids = useMemo(() => avancementPoids({
+    pesees: (weightHistory || []).map((w) => w.poids),
+    actuel: user.poidsActuel, objectif: user.poidsObjectif, departProfil: user.poidsDepart,
+  }), [weightHistory, user.poidsActuel, user.poidsObjectif, user.poidsDepart]);
+  const progressPoids = suiviPoids.pourcent;
+
+  const prochaine = useMemo(
+    () => prochaineSeance(customProgrammes, (p) => joursValidesCetteSemaine.has(`id:${p.id}`)),
+    [customProgrammes, joursValidesCetteSemaine]
   );
+
+  // Régularité sur 30 jours : il faut aussi les semaines passées des plans de course,
+  // absentes de customProgrammes (qui ne garde que la semaine en cours).
+  const [programmesPrevus, setProgrammesPrevus] = useState(null);
+  useEffect(() => {
+    if (!profilId || mode !== "accueil") return undefined;
+    let actif = true;
+    supabase.from("programmes").select("*").eq("profil_id", profilId)
+      .then(({ data, error }) => { if (actif && !error && data) setProgrammesPrevus(data); });
+    return () => { actif = false; };
+  }, [profilId, mode, customProgrammes]);
+  const regularite = useMemo(() => regulariteSeances(programmesPrevus || [], programmesPrevus ? recentSeances : []), [programmesPrevus, recentSeances]);
 
   // Bonus palier « liste de courses » : +0,5 pt par article coché ce mois-ci (max 5).
   const [pointsCourses, setPointsCourses] = useState(0);
@@ -275,9 +281,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
 
   // Score du palier mensuel (0-100), réparti en 4 blocs de 25 points
   const scorePoids = Math.round(Math.pow(Math.min(1, Math.max(0, progressPoids / 100)), 2) * 25);
-  const semainesEcoulees = Math.max(1, Math.ceil(new Date().getDate() / 7));
-  const objectifSeancesMois = objectifSeancesSemaine * semainesEcoulees;
-  const scoreSeances = objectifSeancesMois > 0 ? Math.round(Math.min(1, stats.seancesRealisees / objectifSeancesMois) * 25) : 0;
+  const scoreSeances = Math.round(regularite.ratio * 25);
   const scoreNutrition = Math.round(Math.min(1, streak / 10) * 25);
   const scoreCharge = Math.min(25, tousLesProgres.length * 0.5);
   const badgeScore = Math.min(100, scorePoids + scoreSeances + scoreNutrition + scoreCharge + pointsCourses);
@@ -394,7 +398,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   {user.poidsObjectif} kg
                 </div>
                 <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>
-                  {objectifAtteint ? "Objectif atteint 🎉" : `${poidsRestant} kg ${prise ? "à prendre" : "à perdre"}`}
+                  {suiviPoids.atteint ? "Objectif atteint 🎉" : suiviPoids.restant == null ? "" : `${suiviPoids.restant.toFixed(1)} kg ${suiviPoids.prise ? "à prendre" : "à perdre"}`}
                 </div>
               </div>
             </div>
@@ -432,7 +436,7 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                   <div style={{ fontFamily: FONT_MONO, fontSize: 22, color: C.text, fontWeight: 700, lineHeight: 1 }}>
                     {user.poidsActuel} <span style={{ fontSize: 12, color: C.textMuted, fontWeight: 400 }}>kg</span>
                   </div>
-                  <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>Il y a 1 sem.</div>
+                  <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>{weightHistory?.length ? ilYA(weightHistory[weightHistory.length - 1].jour) : "Aucune pesée"}</div>
                 </div>
                 {poidsEvol7j !== null && poidsEvol7j !== 0 && (
                   <div style={{
@@ -477,21 +481,21 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
                 <Dumbbell size={14} color={C.blue} />
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12.5, color: C.textMuted, fontWeight: 600, textTransform: "none", letterSpacing: 0 }}>Prochaine séance</span>
               </div>
-              {customProgrammes && customProgrammes.length > 0 ? (
+              {prochaine ? (
                 <div>
                   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {customProgrammes[0].nom}
+                    {prochaine.programme.nom}
                   </div>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 8 }}>{customProgrammes[0].muscle}</div>
+                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: prochaine.quand === "Aujourd'hui" ? "#F5C542" : C.textMuted, fontWeight: 700 }}>{prochaine.quand}</span>{prochaine.programme.muscle ? ` · ${prochaine.programme.muscle}` : ""}</div>
                   <button
-                    onClick={(e) => { e.stopPropagation(); onStart(customProgrammes[0]); }}
+                    onClick={(e) => { e.stopPropagation(); onStart(prochaine.programme); }}
                     style={{ background: C.blue, backgroundImage: "linear-gradient(135deg,#5B8CFF,#2F5BD0)", boxShadow: "0 4px 18px rgba(59,111,224,0.45)", border: "none", color: "#FFFFFF", borderRadius: 999, padding: "6px 12px", display: "flex", alignItems: "center", gap: 5, fontWeight: 800, fontSize: 11.5 }}
                   >
-                    <Play size={11} fill="#06171F" /> Démarrer
+                    <Play size={11} fill="#06171F" /> {prochaine.programme.typeSeance === "course" ? "Voir" : "Démarrer"}
                   </button>
                 </div>
               ) : (
-                <div style={{ fontSize: 12, color: C.textMuted }}>Aucune séance assignée</div>
+                <div style={{ fontSize: 12, color: C.textMuted }}>{customProgrammes?.length ? "Plus rien de prévu cette semaine" : "Aucune séance assignée"}</div>
               )}
             </Card>
           </div>
@@ -703,11 +707,11 @@ export function EntrainementHome({ user, stats, onStart, fireToast, customProgra
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
-                  <span style={{ color: C.text, fontWeight: 700 }}><Flame size={14} color="#FF9F43" style={ICONE_LIGNE} />Séances du mois</span>
+                  <span style={{ color: C.text, fontWeight: 700 }}><Flame size={14} color="#FF9F43" style={ICONE_LIGNE} />Régularité des séances</span>
                   <span style={{ fontFamily: FONT_MONO, color: C.textMuted }}>{scoreSeances}/25</span>
                 </div>
                 <ProgressBar value={scoreSeances} max={25} color={C.blue} height={6} />
-                <div style={{ fontSize: 11, color: C.textDim, marginTop: 4 }}>Termine toutes tes séances prévues ce mois-ci.</div>
+                <div style={{ fontSize: 11, color: C.textDim, marginTop: 4 }}>{regularite.prevues > 0 ? `${regularite.faites} séance${regularite.faites > 1 ? "s" : ""} faite${regularite.faites > 1 ? "s" : ""} sur ${regularite.prevues} prévue${regularite.prevues > 1 ? "s" : ""} ces 30 derniers jours.` : "Fais les séances prévues par ton programme (sur les 30 derniers jours)."}</div>
               </div>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
